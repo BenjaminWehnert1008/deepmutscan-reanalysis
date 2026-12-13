@@ -21,5 +21,15 @@ nextflow -version | grep -i version
 echo "Pulling ${PIPELINE} @ ${PIPELINE_REV} ..."
 nextflow pull "${PIPELINE}" -r "${PIPELINE_REV}"
 
+# provenance.config replaces the pipeline's plugin list, so the lock file must repeat it exactly.
+want="$(nextflow config "${PIPELINE}" -r "${PIPELINE_REV}" 2>/dev/null | sed -n "s/^plugins = \[\(.*\)\]/\1/p" | tr -d "' " | tr ',' '\n' | sort)"
+have="$(printf 'nf-schema@%s\nnf-co2footprint@%s\n' "${NFSCHEMA_VER}" "${NFCO2_VER}" | sort)"
+if [[ "${want}" != "${have}" ]]; then
+  echo "MISMATCH: the pipeline declares plugins [${want//$'\n'/ }] but pipeline.lock.yaml pins [${have//$'\n'/ }]." >&2
+  echo "          Copy the pipeline's versions into pipeline.lock.yaml (plugins:) and commit." >&2
+  exit 1
+fi
+echo "Plugins match the pipeline: ${want//$'\n'/ } (+ nf-prov@${NFPROV_VER})"
+
 echo
-echo "Setup done. Next: ./submit.sh smoke_test test   (small built-in test, ~15 min the first time)"
+echo "Setup done. Next: cluster/submit_run.sh --test   (small built-in test, also proves run capture)"

@@ -10,4 +10,11 @@ nextflow:
   version: 26.10.7              # pipeline requires >= 26.10.0 (nextflow.config manifest)
 plugins:
   nf-prov: 1.8.0                # 1.8.x needs Nextflow >= 26.10
+  # The pipeline's own plugins, copied from its nextflow.config at the pinned commit. They must be
+  # listed here because a `plugins {}` block in a -c config REPLACES the pipeline's list instead of
+  # adding to it; without them Nextflow resolves nf-schema to the latest release (3.x) and the
+  # pipeline dies at launch ("Missing process or function paramsSummaryLog"). setup.sh checks
+  # these against the pulled pipeline and refuses to continue if they differ.
+  nf-schema: 2.7.3
+  nf-co2footprint: 1.4.1
 containers: null                # SHA-256 digests, filled in from the first captured run

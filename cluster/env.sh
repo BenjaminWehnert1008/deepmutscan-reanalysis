@@ -15,6 +15,8 @@ _tag="$(_lock pipeline tag)"
 if [[ -n "${_tag}" && "${_tag}" != "null" ]]; then export PIPELINE_REV="${_tag}"; else export PIPELINE_REV="$(_lock pipeline commit)"; fi
 export NXF_VER="$(_lock nextflow version)"
 export NFPROV_VER="$(_lock plugins nf-prov)"
+export NFSCHEMA_VER="$(_lock plugins nf-schema)"        # the pipeline's own plugins: see pipeline.lock.yaml
+export NFCO2_VER="$(_lock plugins nf-co2footprint)"
 
 export NXF_HOME="${STATE_DIR}/env/nxf_home"                    # Nextflow runtime, plugins, pulled pipelines
 export NXF_SINGULARITY_CACHEDIR="${STATE_DIR}/env/singularity"  # container images, reused by every run
