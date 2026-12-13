@@ -53,7 +53,20 @@ if [[ -d "${OUTDIR}" ]]; then
   du -sb "${OUTDIR}" | cut -f1 > "${REC}/.outdir_bytes"
 fi
 
-# 6. Last lines of the error log for a failed run (a failure with a reason is a result).
+# 6. The small tables the paper's figures are built from, gzipped, so analysis/ never needs the
+#    full outdir: fitness, raw and corrected counts, error rates, error spectra and signatures.
+if [[ -d "${OUTDIR}" ]]; then
+  ( cd "${OUTDIR}" && find . -type f \( -path './fitness/default_results/fitness_estimation.tsv' \
+        -o -name 'variantCounts_filtered_by_library*.csv' -o -name 'seq_error_rate.csv' \
+        -o -name 'fdm_rates*.csv' -o -name 'fdm_evidence_summary.csv' -o -name 'fdm_prior_fit.csv' \
+        -o -name 'error_spectra.csv' -o -name 'error_signatures.csv' -o -name 'synonymous_wt.txt' \
+        -o -name 'aa_seq.txt' \) -print ) | while read -r f; do
+      mkdir -p "${REC}/tables/$(dirname "${f#./}")"
+      gzip -c "${OUTDIR}/${f#./}" > "${REC}/tables/${f#./}.gz"
+    done
+fi
+
+# 7. Last lines of the error log for a failed run (a failure with a reason is a result).
 if [[ "${RC}" != "0" ]]; then
   errlog=$(newest "${RUN_DIR}/logs/*.err"); [[ -n "${errlog}" ]] && tail -50 "${errlog}" > "${REC}/error_tail.txt"
 fi

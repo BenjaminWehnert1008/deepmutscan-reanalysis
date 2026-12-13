@@ -18,4 +18,5 @@ Arms: `fd` (error_correction false_doubles), `none`, `wildtype`, `sens-<what>`, 
 | `ro-crate-metadata.json` | Workflow Run RO-Crate from nf-prov |
 | `nextflow_attempts.tsv` | Every launch attempt in this run's folder (resumes included) |
 | `outputs.sha256` | SHA-256 of every output file; the files themselves are archived on Zenodo |
+| `tables/` | Gzipped copies of the tables the figures use: fitness_estimation.tsv, raw and corrected filtered counts, seq_error_rate.csv, fdm_rates*.csv, error spectra and signatures |
 | `error_tail.txt` | Last 50 lines of the error log, failed runs only |
