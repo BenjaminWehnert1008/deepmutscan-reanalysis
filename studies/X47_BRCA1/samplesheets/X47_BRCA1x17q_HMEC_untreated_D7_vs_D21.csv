@@ -1,0 +1,5 @@
+sample,type,replicate,file1,file2
+X47_BRCA1x17q_HMEC_untreated_D7_vs_D21,input,1,${READS}/ERR17622514_1.fastq.gz,${READS}/ERR17622514_2.fastq.gz
+X47_BRCA1x17q_HMEC_untreated_D7_vs_D21,input,2,${READS}/ERR17622519_1.fastq.gz,${READS}/ERR17622519_2.fastq.gz
+X47_BRCA1x17q_HMEC_untreated_D7_vs_D21,output,2,${READS}/ERR17622517_1.fastq.gz,${READS}/ERR17622517_2.fastq.gz
+X47_BRCA1x17q_HMEC_untreated_D7_vs_D21,output,1,${READS}/ERR17622512_1.fastq.gz,${READS}/ERR17622512_2.fastq.gz

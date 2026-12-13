@@ -1,0 +1,3 @@
+type	replicate	original_sample_label	file1
+input	1	E18NNEW rep1 lib	SRR29486467_1.fastq.gz
+output	1	E18NNEW rep1 D14	SRR29486469_1.fastq.gz

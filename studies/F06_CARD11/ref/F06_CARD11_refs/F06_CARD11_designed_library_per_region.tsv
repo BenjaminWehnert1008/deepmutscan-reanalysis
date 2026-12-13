@@ -1,0 +1,10 @@
+region	reference	reading_frame	designed_codon_positions	CARD11_residues	n_positions	n_designed_codons	nt1	nt2	nt3	pct_2or3nt	n_synonymous	syn_1nt	syn_2nt	n_stop	codon_csv
+3.1	F06_CARD11_region3_1.fa	32-121	1-8	3-10	8	253	31	105	117	87.7	9	9	0	8	F06_CARD11_region3_1_codons.csv
+3.2	F06_CARD11_region3_2.fa	32-121	8-25	10-27	18	563	101	255	207	82.1	12	11	1	18	F06_CARD11_region3_2_codons.csv
+3.3	F06_CARD11_region3_3.fa	1-156	14-27	27-40	14	440	68	192	180	84.5	16	12	3	14	F06_CARD11_region3_3_codons.csv
+3.4	F06_CARD11_region3_4.fa	1-156	27-44	40-57	18	565	91	249	225	83.9	17	14	3	18	F06_CARD11_region3_4_codons.csv
+3.5	F06_CARD11_region3_5.fa	2-127	26-42	57-73	17	536	74	228	234	86.2	22	19	2	17	F06_CARD11_region3_5_codons.csv
+4.1	PROVISIONAL_F06_CARD11_region4_1.fa	70-204	1-22	75-96	22	693	99	297	297	85.7	32	25	5	22	PROVISIONAL_F06_CARD11_region4_1_codons.csv
+4.2	PROVISIONAL_F06_CARD11_region4_2.fa	70-204	22-45	96-119	24	756	108	324	324	85.7	30	27	2	24	PROVISIONAL_F06_CARD11_region4_2_codons.csv
+5.1	F06_CARD11_region5_1.fa	31-144	1-15	121-135	15	474	60	198	216	87.3	17	16	1	15	F06_CARD11_region5_1_codons.csv
+5.2	F06_CARD11_region5_2.fa	31-144	15-26	135-146	12	376	64	168	144	83.0	8	8	0	12	F06_CARD11_region5_2_codons.csv

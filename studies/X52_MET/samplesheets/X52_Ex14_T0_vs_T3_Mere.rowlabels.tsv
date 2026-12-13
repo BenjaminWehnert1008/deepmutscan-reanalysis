@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	2	Ex14_R2T0_S175	SRR29860923_1.fastq.gz
+input	1	Ex14_R1T0_S138	SRR29861099_1.fastq.gz
+input	3	Ex14_R3T0_S210	SRR29861028_1.fastq.gz
+output	2	Ex14_R2T3_Mere_S207	SRR29860972_1.fastq.gz
+output	3	Ex14_R3T3_Mere_S244	SRR29860954_1.fastq.gz
+output	1	Ex14_R1T3_Mere_S172	SRR29860984_1.fastq.gz

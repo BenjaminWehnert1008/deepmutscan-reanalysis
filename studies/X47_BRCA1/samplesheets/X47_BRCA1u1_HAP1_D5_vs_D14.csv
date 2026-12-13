@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+X47_BRCA1u1_HAP1_D5_vs_D14,input,2,${READS}/ERR17622399_1.fastq.gz,${READS}/ERR17622399_2.fastq.gz
+X47_BRCA1u1_HAP1_D5_vs_D14,input,1,${READS}/ERR17622397_1.fastq.gz,${READS}/ERR17622397_2.fastq.gz
+X47_BRCA1u1_HAP1_D5_vs_D14,output,2,${READS}/ERR17622398_1.fastq.gz,${READS}/ERR17622398_2.fastq.gz
+X47_BRCA1u1_HAP1_D5_vs_D14,output,1,${READS}/ERR17622396_1.fastq.gz,${READS}/ERR17622396_2.fastq.gz
+X47_BRCA1u1_HAP1_D5_vs_D14,wildtype,1,${READS}/ERR17622395_1.fastq.gz,${READS}/ERR17622395_2.fastq.gz

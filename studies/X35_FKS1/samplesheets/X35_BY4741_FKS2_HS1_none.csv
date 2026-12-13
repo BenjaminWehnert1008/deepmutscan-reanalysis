@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X35_BY4741_FKS2_HS1_none,input,1,${READS}/SRR29468805_1.fastq.gz,${READS}/SRR29468805_2.fastq.gz
+X35_BY4741_FKS2_HS1_none,output,1,${READS}/SRR29468746_1.fastq.gz,${READS}/SRR29468746_2.fastq.gz
+X35_BY4741_FKS2_HS1_none,input,2,${READS}/SRR29468804_1.fastq.gz,${READS}/SRR29468804_2.fastq.gz
+X35_BY4741_FKS2_HS1_none,output,2,${READS}/SRR29468744_1.fastq.gz,${READS}/SRR29468744_2.fastq.gz
+X35_BY4741_FKS2_HS1_none,input,3,${READS}/SRR29468803_1.fastq.gz,${READS}/SRR29468803_2.fastq.gz
+X35_BY4741_FKS2_HS1_none,output,3,${READS}/SRR29468743_1.fastq.gz,${READS}/SRR29468743_2.fastq.gz

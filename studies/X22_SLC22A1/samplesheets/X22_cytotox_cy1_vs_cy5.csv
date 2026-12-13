@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X22_cytotox_cy1_vs_cy5,input,1,${READS}/SRR24837766_1.fastq.gz,${READS}/SRR24837766_2.fastq.gz
+X22_cytotox_cy1_vs_cy5,input,2,${READS}/SRR24837765_1.fastq.gz,${READS}/SRR24837765_2.fastq.gz
+X22_cytotox_cy1_vs_cy5,input,3,${READS}/SRR24837754_1.fastq.gz,${READS}/SRR24837754_2.fastq.gz
+X22_cytotox_cy1_vs_cy5,output,1,${READS}/SRR24837749_1.fastq.gz,${READS}/SRR24837749_2.fastq.gz
+X22_cytotox_cy1_vs_cy5,output,2,${READS}/SRR24837750_1.fastq.gz,${READS}/SRR24837750_2.fastq.gz
+X22_cytotox_cy1_vs_cy5,output,3,${READS}/SRR24837755_1.fastq.gz,${READS}/SRR24837755_2.fastq.gz

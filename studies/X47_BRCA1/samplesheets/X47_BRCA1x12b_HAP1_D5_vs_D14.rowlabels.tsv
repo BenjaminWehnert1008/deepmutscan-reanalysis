@@ -1,0 +1,6 @@
+type	replicate	original_sample_label	file1
+input	1	BRCA1x12brL43_D5	ERR17622367_1.fastq.gz
+input	2	BRCA1x12brL44_D5	ERR17622370_1.fastq.gz
+output	2	BRCA1x12brL44_D14	ERR17622369_1.fastq.gz
+output	1	BRCA1x12brL43_D14	ERR17622366_1.fastq.gz
+wildtype	1	BRCA1x12b_neg	ERR17622365_1.fastq.gz

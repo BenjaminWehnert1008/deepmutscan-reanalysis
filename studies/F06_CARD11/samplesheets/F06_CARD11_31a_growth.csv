@@ -1,0 +1,5 @@
+sample,type,replicate,file1,file2
+F06_CARD11_31a_growth,input,1,${READS}/F06_31a_t12_2_1.fastq.gz,${READS}/F06_31a_t12_2_2.fastq.gz
+F06_CARD11_31a_growth,output,1,${READS}/F06_31a_t12_d_1.fastq.gz,${READS}/F06_31a_t12_d_2.fastq.gz
+F06_CARD11_31a_growth,input,2,${READS}/F06_31a_t13_2_1.fastq.gz,${READS}/F06_31a_t13_2_2.fastq.gz
+F06_CARD11_31a_growth,output,2,${READS}/F06_31a_t13_d_1.fastq.gz,${READS}/F06_31a_t13_d_2.fastq.gz

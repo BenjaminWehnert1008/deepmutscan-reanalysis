@@ -1,0 +1,3 @@
+type	replicate	original_sample_label	file1
+input	1	E26NEW_Cas9_sg4 rep1 lib	SRR29486386_1.fastq.gz
+output	1	E26NEW_Cas9_sg4 rep1 D14	SRR29486436_1.fastq.gz

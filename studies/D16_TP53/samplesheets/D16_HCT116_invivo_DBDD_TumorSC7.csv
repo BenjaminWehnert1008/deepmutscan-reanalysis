@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+D16_HCT116_invivo_DBDD_TumorSC7,input,1,${READS}/SRR7233533_1.fastq.gz,${READS}/SRR7233533_2.fastq.gz
+D16_HCT116_invivo_DBDD_TumorSC7,output,1,${READS}/SRR7233542_1.fastq.gz,${READS}/SRR7233542_2.fastq.gz

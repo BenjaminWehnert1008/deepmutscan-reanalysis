@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+X18_PYL1_GluePCA_block1_16.660uM,input,1,${READS}/ERR15107469_1.fastq.gz,${READS}/ERR15107469_2.fastq.gz
+X18_PYL1_GluePCA_block1_16.660uM,output,1,${READS}/ERR15107475_1.fastq.gz,${READS}/ERR15107475_2.fastq.gz

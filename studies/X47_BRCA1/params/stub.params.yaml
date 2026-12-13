@@ -1,0 +1,350 @@
+# nf-core/deepmutscan params for X47 — BRCA1 (human)
+# Dace P, Forrester NM, Zanti M, Cubitt L, Terwagne C, Buckley M, van Veen EM, Wilson TS, Scaffidi P, Michailidou K, Findlay GM. "Saturation genome editing of BRCA1 across cell types accurately resolves
+#
+# COMPATIBILITY / TRIAGE VERDICT: MEDIUM. All three gates pass, the reference problem is solved by the authors' repo, the role mapping is unambiguous from the ENA library names, and the read layout is verified 2x151 paired - so the 8 coding HAP1 amplicons and the 4 HMEC targets (~18 runs) are genuinely runnable, with only ordinary preparation work left (per-amplicon reading frames, a custom codon CSV, overlap de-duplication across
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x3_PPEpatched.fa   # RESOLVED 23 Nov 2026 - ONE RUN PER REGION.
+                                  # *** USE THESE, NOT THE REPO'S FASTAs. *** The authors publish their
+                                  # alignment references at input_files/fasta/ in
+                                  # github.com/phoebedace/BRCA1_SGE_HAP1_HMEC, but those are the UNEDITED
+                                  # genome: every read carries the 2-3 PAM-blocking edits its repair template
+                                  # installed, so against the published FASTA every read would show 2-3 extra
+                                  # mismatches and every real single-codon variant would be annotated as
+                                  # multi-codon. The files here are the published FASTAs with the edits
+                                  # applied, from Supplementary Table 6 (sheet ST6 of
+                                  # data_for_plots/SUPPLEMENTARY_TABLES_1-8.xlsx), which gives each region's
+                                  # sequence with the edits in lower case AND their c. coordinates.
+reading_frame: "97-147"           # RESOLVED - exon 3. The 11 runnable regions:
+                                  #   exon 3          BRCA1x3     "97-147"   17 cod  res   28-44    codon +27
+                                  #   exon 5          BRCA1x5     "62-148"   29 cod  res   72-100   codon +71
+                                  #   exon 6          BRCA1x6a    "93-206"   38 cod  res  102-139   codon +101
+                                  #   exon 10 (5')    BRCA1x10a   "82-198"   39 cod  res  225-263   codon +224
+                                  #   exon 10 (mid 1) BRCA1x10h2  "62-196"   45 cod  res  367-411   codon +366
+                                  #   exon 10 (mid 2) BRCA1x10h   "40-171"   44 cod  res  838-881   codon +837
+                                  #   exon 10 (3')    BRCA1x10d   "67-153"   29 cod  res 1337-1365  codon +1336
+                                  #   exon 11         BRCA1x11    "65-151"   29 cod  res 1367-1395  codon +1366
+                                  #   exon 12 (5')    BRCA1x12a   "95-247"   51 cod  res 1396-1446  codon +1395
+                                  #   exon 12 (3')    BRCA1x12b   "2-166"    55 cod  res 1398-1452  codon +1397
+                                  #   exon 17         BRCA1x17    "85-159"   25 cod  res 1693-1717  codon +1692
+                                  # ***THREE REGIONS ARE NOT RUNNABLE***: promoter (BRCA1u1), 5' UTR (BRCA1x1)
+                                  # and intron 11 (BRCA1i11) contain no coding block, so there is no frame for
+                                  # deepmutscan to score. Their published variants are out of scope, like D19's
+                                  # intronic SNVs and D20's promoter amplicon.
+                                  # exon 12 (5') and (3') OVERLAP at residues 1398-1446 - de-duplicate before
+                                  # joining (runbook 3.11). Their translations are identical over all 49.
+                                  # VERIFIED THREE WAYS, 23 Nov 2026, zero disagreements in all three:
+                                  #   (a) the authors' own protPos/oAA columns  - 378 residues checked;
+                                  #   (b) the authors' own cHGVS reference bases - 1,142 positions checked;
+                                  #   (c) Findlay et al. 2018 (a DIFFERENT paper and library, shipped in the
+                                  #       same repo) over exons 3, 5 and 17 - 215 bases and 71 residues.
+                                  # Also: all 25 PAM edits applied with their stated reference base matching,
+                                  # including two (c.4357+15C>A, c.5152+22C>G) outside ST6's quoted excerpt
+                                  # whose positions came purely from the c. mapping - which confirms the
+                                  # mapping holds across the whole amplicon. Every edit is synonymous.
+mutagenesis_type: custom
+custom_codon_library: ./ref/X47_BRCA1_refs/codon_libraries/X47_BRCA1_BRCA1x3_codons.csv   # RESOLVED 23 Nov 2026
+                                  # ONE PER REGION, same 11 amplicon names. Built from the PATCHED reference:
+                                  # the reference codon plus the 9 codons one nucleotide away, 10 per row
+                                  # (asserted at build time), 401 rows over the 11 regions. Building them from
+                                  # the patched reference is what makes the allowed set match what the reads
+                                  # actually carry at the edited positions.
+error_correction: none
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PRJEB95141 (ENA BioProject) = ERP177890 (SRA study) = NCBI ProjectID 1532389. 111 paired runs,
+#   ERR17622348-ERR17622458, contiguous. Samples SAMEA123179461 onwards.
+#   THIS ACCESSION IS NOT IN THE PAPER. It is in the authors' analysis repo README: 'Raw sequencing data
+#   (fastq files) from SGE experiments are available on the European Nucleotide Archive' + PRJEB95141. The
+#   medRxiv preprint has no data-availability statement at all and an empty Supporting Information section -
+#   so this is another instance of runbook route 1 (the authors' own code, not the paper) being the highest-
+#   yield route.
+#
+# ACCESSION CHECK:
+#   GATE 1 PASSES, verified against a repository.
+#   (1) Queried https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJEB95141 . Returned 111 data
+#   rows (runs ERR17622348 to ERR17622458, no gaps). LibraryLayout: PAIRED for every row, single distinct
+#   value. avgLength: 302 for every row = 2x151. Platform ILLUMINA; Model values NextSeq 500, Illumina
+#   NovaSeq 6000, Illumina NovaSeq X. BioProject PRJEB95141, SRAStudy ERP177890, ProjectID 1532389, organism
+#   Homo sapiens TaxID 9606.
+#   (2) IDENTITY MATCH, not a gene-name match (the recorded trap). The 111 LibraryName values are the
+#   authors' own internal sample names and they match the repo's file naming and D17's replicate convention
+#   exactly: BRCA1x6a_hdrl, BRCA1x6a_neg, BRCA1x6arL44_D5, BRCA1x6arL44_D14, BRCA1x6arL44_RNAd5, ...
+#   BRCA1u1rL41_D5/_D14, BRCA1x1rL41_D5/_D14, BRCA1i11rL41_D5/_D14, BRCA1x10h2rL41..., plus the HMEC block
+#   BRCA1x12arHMEC3_D7/_D14/_D21, BRCA1x10arHMEC1_D7/_D14/_D21, and the olaparib arm BRCA1x10drHMEC1_D14o /
+#   _D21o. The rL41-rL45 replicate-library naming, the _hdrl/_HDRL donor-library and _neg control runs and
+#   the _RNAd5 cDNA arm are the same scheme as the 2018 BRCA1 SGE pipeline, and the amplicon stems (u1, x1,
+#   i11, x5, x6a, x10a, x10d, x10h, x10h2, x12a, x12b) are 1:1 with input_files/fasta/*.fa in
+#   phoebedace/BRCA1_SGE_HAP1_HMEC. Author (Dace), study and amplicon set all agree. This is the study.
+#   (3) Run arithmetic matches the published design: 11 HAP1 targets x (2 replicate libraries x 2-3 sample
+#   types + _HDRL + _neg) + 4 HMEC target-batches x (2 replicates x 3-5 timepoints + _HDRL + _neg) ~= 111.
+#   HAP1 coding targets have 8 runs each (2 reps x D5/D14/RNAd5 + HDRL + neg); the three non-coding targets
+#   and x10h2 have 6 each (no RNAd5 arm, as expected for regions with no transcript-level readout in this
+#   design).
+#   (4) The medRxiv .full text was read directly for a data-availability statement: there is none, the
+#   Supporting Information heading is empty, and the words
+#   SRA/ENA/BioProject/PRJ/GEO/dbGaP/EGA/MaveDB/Zenodo do not appear.
+#   (5) ENA portal API was NOT reachable from this session: both raw curl to www.ebi.ac.uk (403 CONNECT
+#   tunnel failed, the egress proxy refuses the host) and ~8 spaced WebFetch attempts (RATE_LIMIT_EXCEEDED
+#   every time) failed, so I could not pull the fastq_ftp paths or read_count/base_count fields. Those are
+#   the two things still worth one ENA filereport call on the cluster: https://www.ebi.ac.uk/ena/portal/api/
+#   filereport?accession=PRJEB95141&result=read_run&fields=run_accession,library_name,sample_title,library_l
+#   ayout,read_count,base_count,fastq_ftp,instrument_model&format=tsv . Note runbook 3.1's D15 warning:
+#   confirm with head -2 that the sequence line is 151 nt before launching.
+#
+# READ LAYOUT:
+#   PAIRED, 2x151. Verified in the repository, not from prose: SRA runinfo for PRJEB95141 reports
+#   LibraryLayout=PAIRED for all 111 runs and avgLength=302 for all of them, i.e. the summed spot length of
+#   the pair = 2x151. Platform ILLUMINA; three models in the project: NextSeq 500, Illumina NovaSeq 6000,
+#   Illumina NovaSeq X. The Methods say '300-cycle paired-end runs', consistent.
+#   Amplicon length is NOT stated anywhere I read, so mate overlap cannot be computed from published
+#   numbers. D17's mutagenised windows were 98-117 nt and SGE amplicons of this design are typically 200-300
+#   bp, which on 2x151 is either full or staggered overlap - both fine under --fastq_minovlen 10
+#   --fastq_allowmergestagger. Treat the amplicon length as a measurement to take off the first downloaded
+#   pair (runbook 3.1/3.2), not a risk.
+#
+# ROLE MAPPING:
+#   Clean, and readable straight off the ENA library names. One deepmutscan run per (target amplicon, cell
+#   line, post-selection timepoint).
+#   HAP1: type=input <- <target>rL4N_D5 (day-5 pre-selection gDNA); type=output <- <target>rL4N_D14 (day-14
+#   post-selection gDNA); replicate = the library index (rL41/rL42, or rL43/rL44, or rL44/rL45 depending on
+#   target) mapped to replicate 1 and 2, matched between input and output.
+#   HMEC: type=input <- <target>rHMECn_D7; type=output <- rHMECn_D14 in one run and rHMECn_D21 in a second
+#   run (runbook 3.7: never put two timepoints in one output role). The olaparib arm is two further runs:
+#   rHMEC1_D14o and rHMEC1_D21o against the same D7 input - which makes the drug arm non-independent of the
+#   untreated arm and must be said in any comparison.
+#   _HDRL / _hdrl (the HDR donor plasmid library, sequenced as a frequency reference): NOT a deepmutscan
+#   role as such. It is the authors' denominator for the positional editing-bias correction. It can be
+#   passed as a second 'input' in a parallel run to reproduce the authors' library-composition denominator
+#   (D17's dossier does exactly this).
+#   _neg (negative control, one per target): CANDIDATE type=wildtype, and this is the most interesting
+#   parameter in the study. In this pipeline family the negative control is the same amplicon from cells
+#   that did not receive the donor library, i.e. deep sequencing of the unedited endogenous locus - which is
+#   functionally the 'sequenced unmutated template' that --error_correction wildtype needs, and indel-only
+#   NHEJ reads would be discarded by the pipeline anyway. UNKNOWN - what would settle it: read the _neg
+#   handling in Pipeline.sh / custom_python_scripts/read_count_fractions.py, or just count the variant
+#   spectrum in one _neg FASTQ. If it holds, X47 would be the fourth study in the whole set with a sequenced
+#   WT template (CRITIQUE section 1 lists only D08, X17, X44) and, unlike those three, the authors did NOT
+#   themselves run a wildtype-subtraction error correction - which would make it the first NON-CIRCULAR
+#   place in the set to exercise --error_correction wildtype. That is worth a dedicated look.
+#   No bin, gate or timepoint role is needed: there is no FACS anywhere in this study, so none of the
+#   schema_input.json limitation in CRITIQUE section 2 applies.
+#
+# REFERENCE (--fasta):
+#   SOLVED, and by the highest-yield route (runbook 3.4 route 2, the authors' own code). The repo
+#   github.com/phoebedace/BRCA1_SGE_HAP1_HMEC ships input_files/fasta/ with one FASTA per amplicon - exactly
+#   14 files: BRCA1u1.fa, BRCA1x1.fa, BRCA1x3.fa, BRCA1x5.fa, BRCA1x6a.fa, BRCA1x10a.fa, BRCA1x10d.fa,
+#   BRCA1x10h.fa, BRCA1x10h2.fa, BRCA1x11.fa, BRCA1x12a.fa, BRCA1x12b.fa, BRCA1x17.fa, BRCA1i11.fa - plus
+#   input_files/BRCA1_editing_data.txt and input_files/amplicon_coords_hg19.txt (hg19 starts for all 14).
+#   This matters beyond X47: D17's single biggest blocker was that the as-edited amplicon references for 10
+#   of its 13 exons were unpublished, and its dossier already records that x3, x5 and x17 were recoverable
+#   from THIS repo. The repo therefore also supplies D17's x3/x5/x17 references and this study's own 11.
+#   NOT YET VERIFIED BY ME (I listed the repo tree but did not open a .fa): (a) whether the .fa files carry
+#   the fixed HDR/PAM marker substitutions - decisive, because a reference on the wrong haplotype makes
+#   every read a multi-codon mutant and it fails silently; D17's dossier says its independent re-derivation
+#   from this repo DID reproduce the marker edits for x3/x5/x17, which is strong but is not the same as
+#   checking x6a/x10*/x12*/u1/x1/i11; (b) whether the .fa is the PCR amplicon only or carries flanking
+#   genomic sequence. If it is amplicon-only, no padding is needed - the amplicon IS the sequenced construct
+#   (runbook 3.4 point 6), and the hg19 start coordinates let any extra flank be taken from hg19 rather than
+#   guessed.
+#
+# READING FRAME:
+#   THIS IS THE DECIDING PARAMETER, and it splits the study in two.
+#   STRUCTURALLY IMPOSSIBLE - 3 of the 11 HAP1 targets, and they are the study's headline novelty: BRCA1u1
+#   (proximal promoter), BRCA1x1 (5'UTR / non-coding exon 1) and BRCA1i11 (intron 11). These regions are not
+#   translated. There is no ORF, no codon, no synonymous class and no start-stop window divisible by 3, so
+#   --reading_frame cannot be given a value at all. deepmutscan's entire model is codon-level substitution
+#   against a reading frame, and its fitness step uses a synonymous variant as the wild-type proxy; neither
+#   exists here. This is NOT a missing-artefact blocker that a file would fix - it is out of scope by
+#   construction, the same way CRITIQUE section 5 already files 'splicing and non-coding targets
+#   (structurally out of scope, not merely unavailable)'. Do not paper over it: the promoter/5'UTR arms and
+#   the intron 11 arm cannot be run, and the 1-bp/5-bp deletion sub-library in the promoter and 5'UTR arms
+#   would be discarded as indels even if they could.
+#   RUNNABLE, with a known and quantifiable scope loss - the 8 coding amplicons (x5, x6a, x10a, x10d, x10h,
+#   x10h2, x12a, x12b) and the 4 HMEC targets (x10a, x10d, x12a x2). For each, --reading_frame must be set
+#   to the whole codons that fall INSIDE the exon within that amplicon's FASTA, 1-based inclusive and
+#   divisible by 3. VALUE: UNKNOWN for every amplicon - what would settle it: translate each
+#   input_files/fasta/*.fa against the hg19 start in amplicon_coords_hg19.txt and the NM_007294.3 exon
+#   boundaries (BRCA1 is minus-strand, so the FASTA orientation must be checked first), confirm no internal
+#   stop and that the translation matches BRCA1 P38398 over the exon, and record the offset to the paper's
+#   residue numbering. D17's equivalent numbers show the scale of the loss: per-exon windows were 98-117 nt
+#   but only 17-29 codons were in frame, i.e. 20-46 of ~100 window positions are intronic or splice-region
+#   and have no codon at all. Up to two codons per amplicon are additionally lost to codons split across the
+#   exon boundary, and for the four overlapping x10 amplicons and the two x12 amplicons the overlaps must be
+#   de-duplicated before the per-variant tables are joined (runbook 3.11).
+#   Net: the pipeline can score the coding SNVs and cannot score any of the intronic, splice-region,
+#   promoter, 5'UTR or non-coding-exon-1 SNVs - which is a large majority of what this particular paper is
+#   about.
+#
+# MUTAGENESIS TYPE:
+#   custom, with --custom_codon_library. The library is a designed all-possible-SNV HDR donor pool, not a
+#   degenerate-codon pool, so none of nnk/nns/nnh/nnn applies (runbook 3.6). The per-position codon CSV has
+#   to be generated from the authors' own variant list, not by hand.
+#
+# CUSTOM CODON LIBRARY:
+#   MUST BE GENERATED - one CSV per coding amplicon, header containing 'Position' then one row per codon
+#   position listing the allowed codons. Source material is already public and does not need the authors:
+#   data_for_plots/HAP1_variants_unfiltered.csv and HMEC_variants_unfiltered.csv in the repo, or
+#   data_for_plots/SUPPLEMENTARY_TABLES_1-8.xlsx (Supplementary Tables 1-3). Because the library is all-
+#   possible-SNV, the allowed set per codon is the 9 single-nucleotide neighbours of the WT codon,
+#   restricted to the positions inside the exon - derive it from the reference and cross-check against the
+#   published variant list rather than assuming.
+#
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/X47_BRCA1_refs
+#   saturation genome editing - 3,609 designed codons: 100.0% sit 1 nt from wild type, 0.0% at 2 nt, 0.0% at 3 nt.
+#   VERDICT: INERT. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so the candidate pool is EMPTY, no correction is applied, and corrected output will
+#   equal raw output. The failure is silent. Use `wildtype` where a wild-type-only sample
+#   exists, otherwise `none`, and say so in the paper rather than reporting a null effect.
+# ERROR CORRECTION:
+#   none for the primary result, with one real upside to test.
+#   false_doubles CANNOT engage. Verified reasoning from CRITIQUE section 1 and the R template: the
+#   candidate filter is varying_bases >= 3 & varying_bases < 5 & varying_codons == 2 and the reference set
+#   needs varying_bases > 1, so it requires programmed multi-nucleotide codon changes. An all-possible-SNV
+#   clinical library has none, by design. Do not report a false_doubles result here as evidence for claim 3.
+#   wildtype is a genuine candidate via the 15 _neg runs (one per target) - see role_mapping. UNKNOWN until
+#   the _neg content is checked, but if it holds this is the set's first non-circular test of
+#   --error_correction wildtype, because the authors' own scoring does not do a WT-subtraction error
+#   correction (their corrections are a synonymous-median normalisation and a loess positional-bias term).
+#
+# FITNESS AND SCALING:
+#   --fitness on. For the 8 coding amplicons the native anchors exist: D17 counted 544 synonymous and 138
+#   nonsense SNVs across its 13 exons (31-54 synonymous per exon), and an all-possible-SNV library over a
+#   coding exon necessarily contains synonymous SNVs, so the synonymous wild-type proxy is available. Add
+#   --dimsum and --mutscan for the estimator comparison. Keep --min_counts at 10 for the primary result.
+#   --pdb: leave unset for per-amplicon runs - codon 1 of the run is not residue 1 of BRCA1, and runbook
+#   3.12 records exactly this mistake.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   One run per (amplicon, cell line, post-selection timepoint): 8 HAP1 coding runs x 1 timepoint = 8; HMEC
+#   4 targets x (D14, D21) = 8; olaparib 2 more (x10d D14o, D21o). So roughly 18 runnable runs, each with 2
+#   matched replicates, plus up to 8 optional HAP1 RNA-arm runs (_RNAd5 as output against the D5 gDNA input)
+#   if the expression readout is wanted. 3 HAP1 non-coding targets (u1, x1, i11) are not runnable at all.
+#   The authors' day-5/HDR-library positional-bias loess and their global cross-exon re-anchoring are both
+#   outside the pipeline and must be done post hoc across the runs, as for D17.
+#   Indels: the promoter and 5'UTR libraries deliberately contain 1-bp and 5-bp deletions at every position;
+#   deepmutscan discards indel-containing reads, so those variants are unrecoverable. Same for any NHEJ
+#   indel alleles.
+#
+# LIBRARY DESIGN:
+#   Designed SNV-saturation HDR donor libraries, one per amplicon: 'HAP1 cells were edited to install an HDR
+#   library containing each possible SNV.' 3,843 SNVs scored in HAP1 and 2,157 in HMEC (seed brief, from the
+#   preprint). SNV-ONLY by design, i.e. no degenerate codons and no programmed multi-nucleotide codon
+#   changes.
+#   IMPORTANT extra arm: 'For 5'-UTR and promoter SGE regions, 1-bp and 5-bp deletions at every position
+#   were included in addition to SNVs.' deepmutscan discards indel-containing reads, so that whole deletion
+#   arm is lost - and it is lost in exactly the two regions that are already structurally out of scope (see
+#   param_reading_frame).
+#
+# PUBLISHED SCORES:
+#   GATE 3 PASSES, and the files are already public without going through the publisher. The preprint
+#   publishes HAP1 function scores in Supplementary Tables S1 and S2, HMEC function scores and evidence
+#   codes in S1 and S3, and breast-cancer risk estimates in S5. All of it is also in the authors' repo,
+#   which is the practical route: data_for_plots/SUPPLEMENTARY_TABLES_1-8.xlsx, plus the pre-threshold per-
+#   variant tables data_for_plots/HAP1_variants_unfiltered.csv and
+#   data_for_plots/HMEC_variants_unfiltered.csv and the threshold files HAP1_thresholds.csv /
+#   HMEC_thresholds.csv. 3,843 SNVs scored in HAP1 and 2,157 in HMEC (seed brief). I listed these files in
+#   the repo tree but did not open them, so the exact column names and score scale are UNKNOWN - one look at
+#   HAP1_variants_unfiltered.csv settles it.
+#
+# NORMALISATION / COMPARABILITY:
+#   The authors' recipe is the 2018 BRCA1 SGE recipe, re-implemented in HAP1_global.R / HMEC_global.R: per
+#   variant and per replicate library, a post/pre count ratio divided by the MEDIAN of the synonymous SNVs'
+#   ratios, replicates averaged, log2, plus a loess-smoothed positional editing-bias term derived from the
+#   day-5/HDR-plasmid-library ratio, then a rescaling so synonymous and nonsense medians match across
+#   regions (D17's dossier reconstructs this verbatim from the authors' own code; X47's repo carries the
+#   same structure). COMPARABILITY TO PIPELINE FITNESS: both scales put synonymous at 0; D17's published
+#   scale puts the nonsense median at -2.12 where the pipeline puts the stop median at -1, so expect a
+#   roughly 2x scale factor plus a position-dependent offset from the missing loess term, and re-anchor the
+#   separate runs together post hoc. For the non-coding regions the authors must have normalised against
+#   something other than synonymous variants - UNKNOWN, and moot, since those arms cannot be run.
+#
+# CLINICAL LABELS:
+#   Rich, and shipped with the code rather than only described: input_files/240913_clinvar.txt and
+#   input_files/ClinVar_BRCA1_210715_Single_nucleotide.txt (ClinVar), input_files/240626_AllOfUs_BRCA1.csv
+#   (population allele data), input_files/241024_EVE_scores_BRCA1_HUMAN.csv, input_files/AlphaMissense-
+#   Search-P38398_2.tsv, input_files/250703_SpliceAI_scores_500bp_all_vars.csv,
+#   input_files/250207_evidence_code_points.csv (an ACMG-style evidence-code mapping),
+#   input_files/BRCA1_assays_Lyra_et_al.xlsx (other published BRCA1 assays), and the paper's own breast-
+#   cancer risk estimates in Table S5. No ROC/AUC figure read by me: UNKNOWN - what would settle it is the
+#   preprint's Results text or Produce_figures.R. Caution per CRITIQUE section 7 point 4: re-label against
+#   one dated ClinVar snapshot rather than trusting the repo's 2021/2024 files, and note that the clinical
+#   value of this paper is concentrated in the splice/non-coding variants that the pipeline cannot score.
+#
+# WHAT IT ADDS TO THE SET:
+#   WHAT IT ADDS BEYOND D17 (the set already has BRCA1 SGE, so this has to be answered head-on):
+#   1. A SECOND CELL TYPE for the same gene and the same assay. D17 is HAP1 only. X47 re-runs x10a, x10d and
+#   x12a in primary-like HMEC with 3 timepoints. That is a within-gene, within-lab-lineage, cross-cell-type
+#   reproducibility test, and it is the only one of its kind in the set.
+#   2. NEW CODING TERRITORY. D17 covered exons 2-5 and 15-23 (RING + BRCT). X47's coding amplicons are exon
+#   6, the four overlapping amplicons of the large exon 10, and the two of exon 12 - coding regions of BRCA1
+#   never mapped by SGE. Exon 5 overlaps D17 and is a direct bridge for cross-study comparison, as is the
+#   re-use of the 2018 x3/x17 data in the repo.
+#   3. A DRUG-TREATMENT ARM (olaparib) - the set has no other SGE study with a pharmacological selection
+#   branch, and it maps onto the pipeline cleanly as two extra outputs against the same input.
+#   4. IT UNBLOCKS D17. The repo's input_files/fasta/ + BRCA1_editing_data.txt + amplicon_coords_hg19.txt
+#   are the artefacts D17's dossier names as its number-one blocker for 10 of 13 exons. Even if X47 itself
+#   were dropped, this repo should be harvested.
+#   5. A possible NON-CIRCULAR test of --error_correction wildtype via the 15 _neg runs (see role_mapping) -
+#   the one thing CRITIQUE section 1 says the set does not have.
+#   WHAT IT DOES NOT ADD: nothing for claim 3's false_doubles (SNV-only), and nothing for claim 2's
+#   framework breadth - it is the same pre/post two-sample selection framework as the rest of the runnable
+#   set. And its own scientific novelty - the non-coding regulatory variants - is precisely the part
+#   deepmutscan cannot touch.
+#
+# BLOCKERS:
+#   1. NOT A BLOCKER BUT A HARD EXCLUSION - the promoter (BRCA1u1), 5'UTR/non-coding exon 1 (BRCA1x1) and
+#   intron 11 (BRCA1i11) arms. No reading frame exists, so no file and no fetch will make them runnable.
+#   Report them as out of scope, alongside the indel sub-library in u1/x1 that --fastq/indel handling
+#   discards.
+#   2. PER-AMPLICON --reading_frame coordinates for the 8 coding amplicons: not published, but fully
+#   derivable with no new artefact - translate each input_files/fasta/*.fa against its hg19 start in
+#   input_files/amplicon_coords_hg19.txt and the NM_007294.3 exon boundaries (minus strand: check FASTA
+#   orientation first). One scratch script, ~30 minutes.
+#   3. ONE ENA CALL still owed, because this session could not reach www.ebi.ac.uk at all (curl 403 at the
+#   proxy, ~8 WebFetch attempts all RATE_LIMIT_EXCEEDED): https://www.ebi.ac.uk/ena/portal/api/filereport?ac
+#   cession=PRJEB95141&result=read_run&fields=run_accession,library_name,sample_title,library_layout,read_co
+#   unt,base_count,fastq_ftp,instrument_model&format=tsv - to get the fastq_ftp paths and per-run depth. The
+#   run count (111), layout (PAIRED) and read length (302 = 2x151) are already confirmed via the SRA runinfo
+#   endpoint, so this is for download URLs and depth, not for the gate.
+#   4. CONFIRM THE PAM/HDR MARKER EDITS are in input_files/fasta/*.fa for the 11 amplicons I did not check
+#   (D17's dossier verified only x3, x5, x17 from this repo). Decisive and silent if wrong: open one .fa,
+#   align it to hg19 at the published start coordinate, and expect a small number of fixed substitutions.
+#   Also check whether the .fa is amplicon-only or carries flanks.
+#   5. CHECK WHAT THE 15 _neg RUNS CONTAIN (Pipeline.sh / read_count_fractions.py, or count the variant
+#   spectrum in one _neg FASTQ). This decides whether X47 can serve as the set's first non-circular
+#   --error_correction wildtype test.
+#   6. The exact amplicon length per target is unstated; take it off the first downloaded read pair (runbook
+#   3.1's head -2 check) rather than from the paper.
+#   7. Nothing is needed from the authors, and nothing is behind a paywall or a login. No Addgene, no
+#   Zenodo, no supplementary-zip request.
+#
+
+# =====================  X47 IS NOW PUBLISHED, NOT A PREPRINT  =====================
+# 23 Nov 2026. This stub and the study tables cite the medRxiv preprint
+# (doi 10.1101/2025.08.11.25333423) and note it has no data-availability statement and an empty
+# Supporting Information section. The peer-reviewed version exists:
+#   Dace P, Forrester NM, Zanti M, et al. "Saturation genome editing of BRCA1 across cell types
+#   improves interpretation of variant pathogenicity." Nature Genetics, 2026 Nov 11.
+#   doi 10.1038/s41588-026-02832-3   PMID 43015421
+# Source for that, so it can be re-checked: NCBI eutils esummary for PMID 43015421 (title, journal,
+# date, DOI and the author list all read off the record), not the Crick press release.
+# NOT in PMC yet: elink pubmed->pmc for 43015421 returns only pubmed_pmc_refs (a citing article), no
+# pubmed_pmc link, so the PMC Open Access mirror cannot serve its supplements today. journals'
+# own hosts and doi.org are blocked from this environment. WORTH RETRYING: a Nature Genetics paper
+# normally carries the data-availability statement and supplementary tables the preprint lacked, which
+# is exactly what X47 still needs - the published codon design and the promoter/5'UTR arm handling.
+# Re-run the PMC check in a few weeks, or ask Benni for the PDF and its supplements.

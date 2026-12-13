@@ -1,0 +1,466 @@
+# nf-core/deepmutscan params for X35 — FKS1 (YLR342W, Gsc1/Fks1, catalytic subunit of 1,3-beta-glucan synthase) and FKS
+# MINED 23 Nov 2026: the codon libraries are built for all five windows. See the end of this file and mined/X35_FKS1.md.
+# Durand R, Torbey AG, Giguere M, Pageau A, Dube AK, Lague P, Landry CR. "Mutational landscape and molecular bases of echinocandin resistance in Saccharomyces cerevisiae." GENETICS 2026;233(1):iyag055. 
+#
+# COMPATIBILITY / TRIAGE VERDICT: RUNNABLE - and this OVERTURNS the seed lead ("accession lead: none found yet"). Deposited raw PAIRED-END reads exist: NCBI BioProject PRJNA1126009, "Deep-mutational scan of Fks hotspots", 238 runs = 223 PAIRED Illumina NovaSeq 6000 at 2 x 151 nt plus 15 SINGLE Element AVITI at 150 nt, first public 2026-03-23. The deposit identifies itself: the RUN record title is "Illumina NovaSeq 6000 paired end 
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+# ---- FOUR runnable hotspots, one pipeline run per (strain, hotspot, compound). FKS1-HS1 shown. ----
+# All five references are built and verified in ref/X35_FKS_refs/ (see its README for the ten checks).
+fasta: ./ref/X35_FKS_refs/X35_FKS1_HS1_sacCer3.fa   # 627 nt, sacCer3 chrXII:811,611-812,237
+reading_frame: "301-327"          # 9 codons; paper residue = codon index + 639 - 1
+#   FKS1-HS2  ./ref/X35_FKS_refs/X35_FKS1_HS2_sacCer3.fa   "301-324"   8 codons, Pos_start 1353
+#   FKS2-HS1  ./ref/X35_FKS_refs/X35_FKS2_HS1_sacCer3.fa   "301-324"   8 codons, Pos_start  659
+#   FKS2-HS2  ./ref/X35_FKS_refs/X35_FKS2_HS2_sacCer3.fa   "301-324"   8 codons, Pos_start 1372
+#   FKS1-HS3  ./ref/X35_FKS_refs/X35_FKS1_HS3_sacCer3.fa   "301-333"  11 codons, Pos_start  690
+#             ⚠ NOT RUNNABLE - its 15 runs are Element AVITI SINGLE-end and paired input is
+#             mandatory (runbook §3.7b(i)). The reference is kept only so nothing is re-derived.
+# 300 nt of native CDS flanks each side, and 300 is divisible by 3, so the whole construct is in
+# frame. DO NOT WIDEN THE FRAME: the pipeline would score positions that were never mutagenised.
+# ⚠ Do NOT rebuild these from the authors' *_left_300bp / *_right_300bp notebook constants - two of
+# the five disagree with the genome, two of those differences non-synonymous. Details in the README.
+mutagenesis_type: nnk             # CONFIRMED from the authors' oligo notebook; per-window CSVs now exist too
+error_correction: false_doubles   # primary; ALSO run `none` as a control and report both - every
+                                  # pool is NNK singles MIXED with ortholog haplotypes at Hamming
+                                  # 2-7 in the same window (pool_type single_ortho on all 125 layout
+                                  # rows), so some apparent false doubles are real spiked molecules
+                                  # and the inferred error rate may be biased upward.
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   FOUND: NCBI BioProject PRJNA1126009, study title "Deep-mutational scan of Fks hotspots". 238 read runs,
+#   first public 2026-03-23 (three weeks after the paper appeared online on 2026-03-02). Layout: PAIRED =
+#   223 runs, all Illumina NovaSeq 6000; SINGLE = 15 runs, all Element AVITI. Read length:
+#   base_count/read_count = 302 on every NovaSeq run -> 2 x 151 nt; ~150 nt on the AVITI runs. Depth: min 0,
+#   median 328,742, max 35,576,612 spots. FOUR RUNS ARE EMPTY (read_count = 0) and must be kept out of any
+#   samplesheet: SRR29468692, SRR29468759, SRR29468771, SRR29468858. Run accession blocks: SRR29468xxx = the
+#   NovaSeq PAIRED block (e.g. SRR29468658, 659, 663, 674, 675, 687, 688, 694, 697, 701, 710, 721, 728, 730,
+#   738, 740, 743 ...); SRR334358xx = the AVITI SINGLE block (e.g. SRR33435845, SRR33435849, SRR33435857).
+#   IDENTITY CONFIRMED FROM THE DEPOSIT ITSELF, not just from the title: the ENA XML for SRR29468658 gives
+#   TITLE "Illumina NovaSeq 6000 paired end sequencing; DMS of Fks hotspots 1 and 2 of S. cerevisiae",
+#   EXPERIMENT_REF SRX24980845 with submitter id "R1158_PC_9-12", and RUN alias "NS.2013.002.B712---
+#   B506.R1158_PC_9-12_R1.fastq.gz" - a Genome Quebec NovaSeq filename in exactly the format the authors'
+#   own layout.csv uses, and naming the R1158 background and a "PC" (preculture = T0) sample. Independently,
+#   the PAIRED count of 223 matches EXACTLY the 2024 companion README's statement that the 60 DiMSum design
+#   files "account for all sequencing samples (n=223)". NOT STATED anywhere I could read: an ENA secondary
+#   study accession (SRPxxxxxx). The preliminary MiSeq (2 x 300) and iSeq runs described in the Methods
+#   appear NOT to be deposited - the only instruments in the BioProject are NovaSeq 6000 and Element AVITI.
+#   The deposit is a SUPERSET of the 125 samples in the authors' final gyoza layout (it includes T1
+#   timepoints and pools dropped during revision), so expect aliases with no matching layout row; ignore
+#   those rather than guessing a role for them.
+#
+# ACCESSION CHECK:
+#   Exactly what I opened, in order, and what each returned - including why this deposit is easy to miss.
+#   (1) DATA-AVAILABILITY STATEMENT, PUBLISHED VERSION: NOT READABLE. The GENETICS article has a "Data
+#   availability" section - I can see the heading in the page navigation at both OUP article ids
+#   (academic.oup.com/genetics/article/233/1/iyag055/8503201 and .../8302847) - but the HTML body stops at
+#   the paywall "partway through the last Results subsection", so the statement itself is behind the
+#   paywall. The section list returned was: Abstract, Introduction, Results, Discussion, Materials and
+#   methods, Data availability, Acknowledgments, Funding, Author contributions, Literature cited. Both OUP
+#   PDF links from Crossref (advance-article-pdf/.../67196071/iyag055.pdf, content-version "am"; article-
+#   pdf/233/1/iyag055/67196071/iyag055.pdf, content-version "vor") returned client_error. So I never read
+#   the authors' own words about where the reads are. (2) PREPRINT: the bioRxiv .full.pdf (latest version)
+#   has NO data-availability section at all. Its last pre-reference heading is "Supporting information"
+#   listing the Supplemental Material and S1-S4 Data files. The only deposit-like sentences in it are the
+#   GitHub pointer ("available online on the dedicated GitHub repository",
+#   https://github.com/Landrylab/Durand_et_al_2026) and the AlphaFold structure "AFDB accession
+#   AF-A0A1D8PCT0-F1". No SRA, no BioProject, no PRJNA, no Zenodo, no "deposited". (3) BOTH COMPANION
+#   READMEs: no accession. Durand_et_al_2026/README.md (10,596 bytes, read in full) points only to gyoza, a
+#   Zenodo code badge (zenodo.org/badge/1150695954) and local analysis notebooks;
+#   Durand_et_al_2024/README.md (11,704 bytes, read in full) documents the DiMSum run in detail but gives no
+#   accession. The gyoza config in the 2026 repo points at a LOCAL server path, reads.path =
+#   "/home/rodur28/Fks_DMS_all_reads/", which is exactly what makes the study look undeposited. (4)
+#   CROSSREF, api.crossref.org/works/10.1093/genetics/iyag055: "relation" empty, no assertions, no data
+#   citations; no field contains accession, BioProject, SRA or Zenodo. (5) THE SEARCH THAT FOUND IT - ENA,
+#   www.ebi.ac.uk/ena/portal/api/search?result=study with query study_title="*Fks*" OR study_title="*deep
+#   mutational*" OR study_title="*glucan synthase*": 12 rows, one of which is "PRJNA1126009 Deep-mutational
+#   scan of Fks hotspots". Note that my FIRST ENA search, study_title="*echinocandin*", returned 23 studies
+#   and MISSED it entirely (all 23 are Candida/Nakaseomyces work - PRJEB22664/22666/22669, PRJEB36481,
+#   PRJEB58197, PRJNA483064, PRJNA493002, PRJNA1258178, PRJNA1247003, PRJNA1271090, PRJDB43389 etc.) because
+#   the deposit's title says neither "echinocandin" nor "Saccharomyces". Searching on the gene abbreviation
+#   is what worked. (6a) ENA RUN XML, www.ebi.ac.uk/ena/browser/api/xml/SRR29468658 - THE call that settled
+#   both the deposit's identity and the run->role join key. RUN alias "NS.2013.002.B712---
+#   B506.R1158_PC_9-12_R1.fastq.gz"; TITLE "Illumina NovaSeq 6000 paired end sequencing; DMS of Fks hotspots
+#   1 and 2 of S. cerevisiae"; EXPERIMENT_REF SRX24980845 (submitter id "R1158_PC_9-12"); RUN_ATTRIBUTEs
+#   ENA-STATUS PUBLIC, ENA-FIRST-PUBLIC 2026-03-23, ENA-LAST-UPDATE 2026-03-23, ENA-BASE-COUNT 7833892382,
+#   ENA-SPOT-COUNT 25940041. No DATA_BLOCK and no separate submitted filename - the alias IS the filename.
+#   (6b) ENA RUN TABLE, filereport?accession=PRJNA1126009&result=read_run&fields=run_accession,sample_title,
+#   library_layout,instrument_model,read_count,base_count: 238 rows, 223 PAIRED NovaSeq 6000 / 15 SINGLE
+#   Element AVITI, 302 bases per spot on the paired runs, four zero-read runs. sample_title is "MIGS
+#   Eukaryotic sample from Saccharomyces cerevisiae" on every row. (7) WHAT I COULD NOT OPEN, and why - this
+#   matters for reproducing my work. curl cannot reach www.ebi.ac.uk, eutils.ncbi.nlm.nih.gov,
+#   api.genome.ucsc.edu, zenodo.org, api.datacite.org, api.crossref.org or www.omicsdi.org at all in this
+#   container: the egress proxy answers "connect_rejected, HTTP 403" or the connection returns 000. Only
+#   raw.githubusercontent.com is reachable by curl. The fetch service reaches ebi.ac.uk but rate-limited me
+#   on 9 of 12 attempts, which is why the run->sample metadata pull
+#   (fields=run_accession,library_name,run_alias,submitted_ftp) is still missing - it failed with
+#   RATE_LIMIT_EXCEEDED on every attempt. www.ncbi.nlm.nih.gov/bioproject search, pmc.ncbi.nlm.nih.gov
+#   search, github.com HTML tree pages, zenodo.org/api and www.omicsdi.org/ws all returned
+#   robots_disallowed. api.github.com and gh are both blocked for these repos ("GitHub access to this
+#   repository is not enabled for this session"). europepmc.org article and search URLs returned
+#   client_error. (8) MaveDB: not checked directly (mavedb.org API is a POST-only search and the site is a
+#   SPA); a targeted web search for this study in MaveDB returned nothing, so I record "not found" rather
+#   than "absent". (9) Two false trails worth naming so nobody repeats them: PMC12923136, which recurs in
+#   every search for this study, is a DIFFERENT Landry-lab paper (Jann et al., PLoS Biology
+#   2026;24(2):e3003645, barcoded library construction, PDR1); and bioRxiv 10.64898/2026.08.30.748140
+#   ("Parallel evolution under constraint shapes echinocandin resistance in Candida auris", Cauldron/Cuomo)
+#   cites this study but gives no accession for it. (10) THE ONE QUERY I STILL OWE:
+#   filereport?accession=PRJNA1126009&result=read_run&fields=run_accession,run_alias&format=tsv, to get all
+#   238 aliases at once. Attempted twice, RATE_LIMIT_EXCEEDED both times. The field is proven to be
+#   populated (item 6a), so this is a retry, not a dead end. I cross-checked the key locally instead:
+#   layout.csv has 125 unique R1 filenames, 111 of them "NS.2013.002.<i7>---<i5>.<name>_R1.fastq.gz" and 14
+#   of them "HS3_*_R1.fastq.gz" (the single-end hotspot-3 samples), 22 containing "_PC_"; the ENA alias sits
+#   in the same B712---B5xx index series as the layout's R1158 preculture rows. "R1158_PC_9-12" itself is
+#   not in layout.csv, which is expected: the deposit covers more samples than the final analysis.
+#
+# READ LAYOUT:
+#   Platform and layout, FROM THE DEPOSIT (the paper states the design, the deposit confirms it): Illumina
+#   NovaSeq 6000, PAIRED, 2 x 151 nt for the 223 main runs; base_count/read_count = 302 on every paired run.
+#   The Methods agree: main runs were "NovaSeq 6000 S4 ... (paired-end 150 bp) for hotspots 1 and 2", with
+#   "Aviti (single-end 150 bp) for hotspot 3" - and the deposit's 15 Element AVITI runs are indeed SINGLE at
+#   ~150 nt. Pre-screening (library-diversity) runs were MiSeq 2 x 300 and an iSeq, and those do not appear
+#   to be deposited. Target depth "800 million reads", "a coverage of 237X for every library". AMPLICON /
+#   INSERT SIZE: NOT STATED. The Methods give primers only by internal id (o_127-134, o_149-150, o_151-170,
+#   o_171-237; sequences are in Supplementary Table 4, which is paywalled), and never give an amplicon
+#   length. What I can bound from the authors' own trimming recipe: cutadapt was given a LINKED adapter, 30
+#   bp upstream ... 30 bp downstream, so the informative window inside a single read is only 30 + 24..33 +
+#   30 = 84-93 nt, comfortably inside one 151-nt mate. Mates therefore overlap for any amplicon shorter than
+#   about 292 nt, which an amplicon built by two or three rounds of adapter-adding PCR off a 9-codon locus
+#   almost certainly is - but I am not going to claim a number the paper does not give. LOW RISK EITHER WAY,
+#   and this is the reassuring part: the authors themselves analysed R1 ONLY. The gyoza config in the 2026
+#   repo sets reads.paired: False, and gyoza's own config documents that flag as "Set to False to only
+#   analyze R1 from paired-end". So even if vsearch merging were poor, the full variant window is present in
+#   R1 alone, and a merge-rate failure would be diagnostic rather than fatal. Record the vsearch merge rate
+#   as a QC gate (runbook 4) and expect it to be high.
+#
+# ROLE MAPPING:
+#   The authors publish a complete, machine-readable sample layout - this is the best role documentation of
+#   any study I have triaged. config/project_files/layout.csv in Durand_et_al_2026 has 125 rows and the
+#   columns Sample_name, strain, id_number, paralog, hotspot, Mutated_seq, Pos_start, N_forward, N_reverse,
+#   pool_type, pool_combination, compound, Timepoint, Replicate, R1, R2, note, Analyze, Report. ROLES:
+#   Timepoint T0 = deepmutscan "input" (24 rows), Timepoint T2 = "output" (101 rows). No T1 row is sequenced
+#   in the final layout, so each condition is exactly one input/output pair - no multi-timepoint splitting
+#   needed (runbook 3.7 is satisfied trivially). Replicate is 1, 2 or 3 and is already named, so input and
+#   output replicate numbers can be matched directly. NO WILDTYPE ROLE IS AVAILABLE. No unmutated template
+#   library was sequenced; the wild-type allele exists only as a sequence class inside the mutant pools, and
+#   the paper explicitly treats it as pathological for normalisation - the wild-type nucleotide sequence is
+#   omitted from the silent-mutant normalisation "because it is overabundant in the design". So
+#   --error_correction wildtype is off the table. WHAT MUST BE SPLIT INTO SEPARATE RUNS: (strain x hotspot x
+#   compound). The --fasta differs per hotspot and the selection differs per drug, so one run per
+#   combination. Counting the usable PAIRED rows: BY4741/FKS1-HS1 (T0 reps 2,3 only - rep 1 is annotated "t0
+#   lost") x {none, caspofungin, micafungin, anidulafungin} = 4 runs at 2 replicates; BY4741/FKS1-HS2 (T0
+#   reps 1-3) x 4 compounds = 4 runs at 3 replicates; BY4741/FKS2-HS1 and BY4741/FKS2-HS2, control ("none")
+#   only = 1 run each, and note FKS2-HS2 replicate 2 carries the warning "t0 possibly compromised (mixed
+#   with 21+24)"; R1158/FKS1-HS1 x {none, dox, caspofungin, micafungin, anidulafungin} = 5 runs at 3
+#   replicates; R1158/FKS1-HS2 same 5 compounds but only T0 reps 1 and 2 exist, so 5 runs at 2 replicates
+#   (output rep 3 has no matching input and must be dropped); R1158/FKS2-HS1 = 5 runs at 3 replicates;
+#   R1158/FKS2-HS2 = 5 runs, with anidulafungin at reps 2,3 only. Total about 30 paired-end runs; FKS1-HS3
+#   (14 rows, R2 column EMPTY) is single-end and excluded. A SENSIBLE MINIMAL SET: the authors' own primary
+#   figures use BY4741 for the FKS1 hotspots and R1158 for the FKS2 hotspots - driver.ipynb calls
+#   classify_variants.py with --strain BY4741 --locus FKS1-HS1 / FKS1-HS2 / FKS1-HS3 and --strain R1158
+#   --locus FKS2-HS1 / FKS2-HS2. Matching that gives 4 usable loci x 4-5 compounds = about 18 runs, each
+#   directly comparable to a published score table. HOW TO JOIN RUNS TO ROLES - SOLVED. SRA sample_title is
+#   the useless autogenerated "MIGS Eukaryotic sample from Saccharomyces cerevisiae" on all 238 runs, so do
+#   not try to use it. Use ENA run_alias instead: it IS the original FASTQ filename, and it is exactly the
+#   string in layout.csv's R1 column. Verified: SRR29468658 has run_alias "NS.2013.002.B712---
+#   B506.R1158_PC_9-12_R1.fastq.gz", and layout.csv carries names of the same form in the same index series,
+#   e.g. "NS.2013.002.B712---B507.R1158_PC_13-16_R1.fastq.gz" for R11_FKS1-HS2_T0_1. So: run_alias -> strip
+#   "_R1.fastq.gz" -> match layout.csv R1 -> read off strain, Mutated_seq, compound, Timepoint, Replicate.
+#   111 of the 125 layout rows use that naming; the other 14 are the hotspot-3 rows named
+#   "HS3_<letter><rep>_t<0|2>_R1.fastq.gz" (single-end, excluded). Pull all 238 aliases with
+#   filereport?accession=PRJNA1126009&result=read_run&fields=run_accession,run_alias&format=tsv, expect
+#   aliases with no layout row (the deposit includes T1 and dropped pools), and spot-check the join by
+#   confirming that a T0 run shows the expected wild-type over-representation and that the 15 AVITI runs
+#   land on HS3.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   Concrete where the evidence allows. One params.yaml per (strain, hotspot, compound); only --input and
+#   --fasta change between runs of the same hotspot. --input: samplesheet with columns
+#   sample,type,replicate,file1,file2. type=input for the Timepoint T0 rows of that (strain, hotspot),
+#   type=output for the Timepoint T2 rows of that (strain, hotspot, compound), replicate copied from
+#   layout.csv's Replicate so input and output match; no wildtype row. The run->sample join is made on ENA
+#   run_alias == layout.csv R1 (verified; see role_mapping), so this is buildable as soon as the 238 aliases
+#   are pulled. Exclude the four empty runs (SRR29468692, SRR29468759, SRR29468771, SRR29468858) and all 15
+#   AVITI SINGLE runs. --fasta: CAN BE WRITTEN, and I have written and checked it. Build it from the sacCer3
+#   reference genome, 300 bp of native CDS on each side of the window: FKS1-HS1 = chrXII:811,611-812,237
+#   (627 nt); FKS1-HS2 = chrXII:813,753-814,376 (624 nt); FKS2-HS1 = chrVII:549,938-550,561 (624 nt);
+#   FKS2-HS2 = chrVII:552,077-552,700 (624 nt); FKS1-HS3 = chrXII:811,764-812,396 (633 nt, single-end,
+#   excluded). 300 bp is about two read lengths, so it exceeds the runbook's "one read length of flank each
+#   side" requirement and leaves --min_flank 2 trivially satisfied. There is no vector: the library is
+#   chromosomal, so the flank IS the published reference genome and the usual "stop if the flanks are not
+#   published" condition does not bite. --reading_frame: 301-327 for FKS1-HS1 (27 nt, 9 codons); 301-324 for
+#   FKS1-HS2, FKS2-HS1 and FKS2-HS2 (24 nt, 8 codons); 301-333 for FKS1-HS3 (33 nt). All divisible by 3.
+#   Because 300 is itself divisible by 3 the whole construct is in frame, so you could also hand the
+#   pipeline a wider frame - do not, or it will try to score positions that were never mutagenised.
+#   Numbering offset to the paper's residue numbers: paper residue = (codon index within reading_frame) +
+#   Pos_start - 1, with Pos_start = 639 / 1353 / 690 / 659 / 1372 as given in layout.csv. VERIFICATION I
+#   ACTUALLY RAN, because this is where a run goes quietly wrong: (a) each hotspot's wt_seq.csv core
+#   translates to the expected peptide with no internal stop - FLVLSLRDP (639), DWVRRYTL (1353), LDTYLWYIIVN
+#   (690), LILSLRDP (659), DWVRRYTL (1372); (b) the 30-bp cutadapt anchors in layout.csv sit exactly at the
+#   construct boundaries - the 3-prime anchor equals the first 30 nt of the downstream flank for all five,
+#   and revcomp(N_reverse) equals that 3-prime anchor exactly for all four paired hotspots; (c) I pulled the
+#   125 nt immediately upstream of three hotspots from the UCSC sacCer3 API and compared. A REAL TRAP, FOUND
+#   AND MEASURED: do NOT build --fasta from the convenient *_left_300bp / *_right_300bp string constants in
+#   the authors' pre/notebooks/generate_oPools.ipynb. Two of them disagree with sacCer3. FKS1_HS1_left_300bp
+#   differs at 2 positions, both third-codon-position and synonymous (chrXII:811,850, CDS nt 1854, codon
+#   618: notebook G vs genome A; chrXII:811,886, CDS nt 1890, codon 630: notebook C vs genome T) - and its
+#   last 30 nt read TTTGCCGCCAAATAT... whereas the cutadapt anchor that actually matched the reads reads
+#   TTTGCTGCCAAATAT..., so the genome is right and the notebook constant is wrong. FKS1_HS2_left_300bp
+#   differs at 4 positions, two of them NON-synonymous (V1339A and V1341F: genome ...K-T-D-V-L-V-P-I-G... vs
+#   notebook ...K-T-D-A-L-F-P-I-G...); those residues are not the Fks2 paralog sequence either, so it is an
+#   error in the constant, not a strain difference. By contrast FKS2_HS1_left_300bp is IDENTICAL to sacCer3
+#   over the 125 nt I checked, and the sacCer3 window upstream of FKS1-HS1 is identical to the independent
+#   FKS1_HS3_left_300bp constant over the same region. Conclusion: take the sequence from sacCer3 at the
+#   coordinates above, then assert that the 30-bp layout anchors and the wt_seq.csv core appear at the
+#   expected offsets before running. --mutagenesis_type: nnk. Declared by the authors in wt_seq.csv
+#   (codon_mode NNK for all five windows) and by the literal "NNK" insertion in the oPools notebook. No
+#   --custom_codon_library needed. Consequence to accept: the spiked ortholog haplotypes (Hamming 2-7) are
+#   not NNK singles and will fall outside the declared library; deepmutscan will not score them. That is
+#   correct behaviour - the authors analysed them separately, in gyoza's "provided" mode - but it should be
+#   stated in the write-up. --error_correction: false_doubles (the default). wildtype is impossible (no
+#   unmutated-template library). CAVEAT TO RECORD RATHER THAN WORK AROUND: false_doubles assumes a single-
+#   codon library and infers the error rate from variants carrying more changes than the design allows. Here
+#   the pool deliberately contains multi-codon ortholog haplotypes in the same 24-33 nt window, so some of
+#   what the estimator sees as "false doubles" are real spiked molecules, and the inferred error rate may be
+#   biased upward. Run false_doubles for the primary result, then repeat with none, and report both - with
+#   libraries this deep and this short the comparison is informative in its own right. --fitness: on. Both
+#   anchors exist: stop variants at every position (NNK includes TAG; the authors' own table has alt_aa "*"
+#   rows at position 639) and synonymous variants, though SPARSE - the paper notes "the low number of silent
+#   mutants that could be engineered using NNK libraries", and with only 8-11 positions per run the
+#   synonymous class may be a handful of variants. Expect rescaling to be noisy and check whether the
+#   pipeline falls back to centring; say which happened. --min_counts: keep the default 10. This happens to
+#   match the authors exactly - "read count threshold at T0 was set at 10" (2026 README) and "--
+#   fitnessMinInputCountAll 10" in the 2024 DiMSum run - so the primary comparison is like-for-like.
+#   --base_qual 40 and --min_flank 2: defaults, both fine (flank is 300 bp). --dimsum and --mutscan: add
+#   both. This study is unusually valuable for the estimator comparison because the authors themselves
+#   published a DiMSum v1.3 analysis of these exact FASTQs (2024 repo) AND a gyoza v1.2.1 analysis (2026
+#   repo), so four estimators can be compared on one dataset. --pdb: optional. No experimental Fks1
+#   structure is used; the paper takes the C. albicans Fks1 model from AlphaFold ("AFDB accession
+#   AF-A0A1D8PCT0-F1") and predicts N. glabratus and C. auris with AlphaFold v2.3.2. For S. cerevisiae Fks1
+#   you would need your own model, and the residue numbering offset would have to be handled; leave --pdb
+#   off unless the structural panel is wanted. NOT SETTABLE / NOT NEEDED: anything describing the drug dose
+#   or the number of generations. The authors divide their log ratios by the measured mitotic generations
+#   per condition (published in nbgen.csv, range ~2.3 to ~6.9); deepmutscan does not, so the scales will
+#   differ by a per-condition constant. That is why the correlation must be Spearman per condition, never
+#   pooled across compounds.
+#
+# LIBRARY DESIGN:
+#   METHOD: synthetic oligo pool (IDT oPools) knocked into the native locus by CRISPR-Cas9. From the
+#   Methods: the hotspot was first replaced by a hygromycin marker, then "a pCas plasmid carrying a guide
+#   RNA against the hygromycin marker and a G418 marker" was co-transformed with the PCR-amplified oPool,
+#   carrier DNA and PLATE buffer. Because the guide targets the MARKER and not the locus, no silent PAM-
+#   blocking changes were needed - so the edited locus is native sequence outside the mutated codons.
+#   Homology arms: the oPools were amplified to add "40 bp on either side of the hotspot", which matches the
+#   authors' own oPools notebook, where the oligo is built as left_300bp[-homology:] + codons-with-NNK +
+#   right_300bp[:homology]. CODON SCHEME: NNK, one position at a time. wt_seq.csv declares codon_mode = NNK
+#   for all five hotspots, and the notebook loop substitutes the literal string "NNK" at exactly one codon
+#   per oligo (..."".join(data[:x]) + "NNK" + "".join(data[x+1:])...). So: ONE mutated codon per clone, i.e.
+#   a genuine single-codon library -> 9 positions x 32 codons for FKS1-HS1, 8 x 32 for FKS1-HS2 / FKS2-HS1 /
+#   FKS2-HS2, 11 x 32 for FKS1-HS3. The Methods confirm "9 oligonucleotides" for the FKS1-HS1 NNK pool. STOP
+#   CODONS: yes. NNK = NN(G/T) includes TAG, so a stop is reachable at every position; the authors' own
+#   score table has rows such as aa_seq "*LVLSLRDP", aa_pos 639, alt_aa "*", and the paper notes premature
+#   stops in the FKS2 hotspot libraries (S9 Fig). SYNONYMOUS: yes but SPARSE, and the paper says so: the
+#   Results refer to "the low number of silent mutants that could be engineered using NNK libraries". NNK
+#   only reaches a synonymous codon where the wild-type amino acid has a second codon ending in G or T. The
+#   2024 README notes that in the machine-learning section "replicate observations are related to synonymous
+#   variants", so silent variants are real and used. ONE IMPORTANT COMPLICATION FOR DEEPMUTSCAN: the
+#   sequenced pools are not pure single-codon libraries. Every pool is "NNK variants mixed with ortholog
+#   variants" (2024 README; layout.csv gives pool_type = "single_ortho" for all 125 samples): hotspot
+#   haplotypes taken from Fks orthologs of other fungi, codon-optimised to the most frequent S. cerevisiae
+#   codon, were SPIKED IN, and the 2024 DiMSum run had to be told "--maxSubstitutions = 9 (to include
+#   hotspots from orthologs)" and "--mixedSubstitutions T". The 2024 README says these haplotypes sit "in
+#   Hamming distance from 2 to 7 residues away from S. cerevisiae WT". They are genuine multi-codon variants
+#   living in the same amplicon as the NNK singles.
+#
+# PUBLISHED SCORES:
+#   TWO sources, and the GitHub one is the usable one. (1) IN THE REPO, per strain and locus: github.com/Lan
+#   drylab/Durand_et_al_2026/blob/main/post/classified/<STRAIN>_<LOCUS>/refined_classification.csv, e.g.
+#   post/classified/BY4741_FKS1-HS1/refined_classification.csv (84,341 bytes; I downloaded and read it).
+#   Columns: compound, aa_seq, Nham_aa, aa_pos, alt_aa, wt_aa, s, min_s, max_s, label, rclass,
+#   refined_class, sensres. Example rows: "anidulafungin,*LVLSLRDP,1,639,*,F,0.058613468940289,...,WT-
+#   like,WT-like,sensitive" and
+#   "anidulafungin,ALVLSLRDP,1,639,A,F,1.0693791728324156,...,intermediary,intermediary,resistant". There is
+#   also refined_classification_with_missing.csv (the version before inference of the handful of FKS1-HS1
+#   singles missing from the NNK data) and thresholds.csv (the per-compound GMM cut-offs, e.g. anidulafungin
+#   low 0.438091159166636 / up 1.1662717031507757). WHAT s MEANS: s is gyoza's fitness_T2, renamed in
+#   post/scripts/classify_variants.py (rename(columns={"fitness_T2": "s", "Mutated_seq": "locus"})). It is a
+#   selection coefficient from "a standard log-ratio method", computed per NUCLEOTIDE variant and then
+#   averaged per AMINO ACID variant, on variants with more than 10 reads in ALL T0 replicates.
+#   NORMALISATION, which is the thing to respect in the comparison: divided by the number of mitotic
+#   generations g (measured by flow cytometry, per condition, published in config/project_files/nbgen.csv),
+#   and centred on "the median log2 fold-change of silent mutants", with the wild-type nucleotide sequence
+#   deliberately EXCLUDED from that median "because it is overabundant in the design". Scores are per
+#   compound, so a separate correlation per compound; and they are already amino-acid level, which matches
+#   the join key the runbook prescribes, (position, wt_aa, mut_aa) - all three columns are present as
+#   aa_pos, wt_aa, alt_aa. (2) IN THE PAPER: "S1-S4 Data" files listed under Supporting information, on the
+#   OUP supplementary tab. Paywalled and not read. Supplementary Tables 1 and 2 are the FungAMR comparison,
+#   3 the ortholog hotspot list, 4 strains/plasmids/primers - so Supplementary Table 4 is also where the
+#   amplicon primer sequences live. NOT IN MaveDB as far as I could tell (see accession_check item 8).
+#
+# CLINICAL LABELS:
+#   No human clinical labels, and none are possible - FKS1/FKS2 are fungal genes with no human ortholog, so
+#   there is no ClinVar, no gnomAD, no patient variant set, and this study contributes NOTHING to a ClinVar
+#   ROC or a dAUC figure. BUT it has the closest non-human equivalent in the set, and it is a real labelled
+#   set with published performance. The authors benchmark their DMS scores against FungAMR, the curated
+#   database of fungal antimicrobial-resistance mutations (card.mcmaster.ca/fungamrhome, downloaded 7 April
+#   2025), after converting literature mutations from other fungal species into S. cerevisiae numbering
+#   (pre/scripts/Fks1_ortholog_matuted_seq_fungAMR.py). The per-locus agreement tables are in the repo, e.g.
+#   post/fungamr/agreements_BY4741_FKS1-HS1.csv with columns Scer_mutation, anidulafungin, caspofungin,
+#   micafungin, best_res_across, best_sens_across, "reported in Scer" - rows such as
+#   "F639C,,resistant,,4.0,,False" and "F639S,resistant,resistant,resistant,4.0,-8.0,False". Labels are
+#   clinical/literature resistance calls (mostly MICs), not pathogenicity. A published classifier exists
+#   too: a random-forest resistance predictor trained on all FKS1-HS1 single mutants with confusion matrix
+#   and ROC notebooks (ML/Make_cmatrix.ipynb, ML/Make_ROCcurve.ipynb in the 2024 repo), plus a Gaussian
+#   mixture model (3 components by BIC) used to turn s into deleterious / WT-like / intermediary / resistant
+#   labels, collapsed to sensitive/resistant. NO ROC or AUC VALUE IS STATED in anything I could read - the
+#   2024 README records that the harder of the two ML assays "was removed during revisions of the manuscript
+#   ... because the quality of the testing set was not high enough that we could reliably interpret
+#   accuracy", which is an honest warning about label quality. Independent validation instead comes from
+#   reconstructed mutants: 29 single mutants rebuilt in FKS1-HS1 and 13 outside the hotspots, correlated
+#   with DMS scores by linear regression (Supplementary Figures 2 and 8).
+#
+# WHAT IT ADDS TO THE SET:
+#   It adds four things the named set does not have, and only one of them is cosmetic. (1) THE ONLY
+#   CHROMOSOMAL, NATIVE-LOCUS LIBRARY IN A MICROBIAL EUKARYOTE. Lehner-lab yeast PCA and Roth-lab TileSeq
+#   complementation both express the variant from a plasmid in a deletion or orthologous-complementation
+#   background; HAP1 saturation genome editing is genomic but human and uses a different repair/selection
+#   logic. Here the NNK pool is knocked into FKS1/FKS2 at their own chromosomal address with their own
+#   promoter and copy number, in a background where the paralog can be switched off at will. For a pipeline
+#   that must infer error rates from read data, the genomic-amplicon case is a distinct error regime from a
+#   high-copy plasmid amplicon: one template per cell, no plasmid-replication skew, but unedited and marker-
+#   retaining escapers in the pool. (2) THE SHORTEST MUTAGENISED WINDOW IN THE SET, BY FAR, AT THE HIGHEST
+#   DEPTH. 8-11 codons per run, against tiled ORFs and whole domains elsewhere, with over 600X coverage and
+#   runs up to 35.6 M read pairs on a 24-33 nt target. If --error_correction false_doubles, the synonymous-
+#   proxy rescaling or the false-double statistics break down at small library size and extreme depth, this
+#   is the study that will show it - and it is the only one in the set that can. It is the natural low-
+#   complexity anchor for the robustness curve (runbook figure 4) and for the error-signature matrix (figure
+#   9), where it contributes a NovaSeq 6000 2 x 151 amplicon row from a lab that appears nowhere else in the
+#   set. (3) THE ONLY DRUG-TARGET DOSE-RESPONSE DMS, WITH FOUR SELECTIONS ON ONE LIBRARY. The same input
+#   pool is read out under a no-drug control and three different echinocandins at matched ~80% inhibition,
+#   plus a paralog-repression axis (BY4741 vs R1158 + doxycycline). That gives several outputs sharing one
+#   input - a direct internal test of whether pipeline fitness differences between conditions are
+#   reproducible, which no single-selection growth study in the set can provide. Bacterial growth selections
+#   give growth-vs-no-growth; this gives a drug-specific resistance landscape with cross-resistance
+#   structure. (4) THE ONLY STUDY WHERE THE AUTHORS PUBLISHED TWO DIFFERENT PIPELINE ANALYSES OF THE SAME
+#   FASTQs. DiMSum v1.3 with VSEARCH + Starcode in the 2024 repo, and gyoza v1.2.1 in the 2026 repo - both
+#   fully parameterised in public. With --dimsum and --mutscan enabled, that is a four-way estimator
+#   comparison on one dataset (deepmutscan, DiMSum re-run, mutscan, and the authors' own gyoza numbers),
+#   which is exactly what runbook figure 8 asks for and which no other candidate supports. HONEST DEBITS: it
+#   contributes nothing to any clinical-classification or ClinVar dAUC figure, and its assay family
+#   (microbial growth competition) is already represented. It is also 30-ish small pipeline runs rather than
+#   one big one, so the bookkeeping cost per unit of data is high.
+#
+# BLOCKERS:
+#   1. NOT A BLOCKER ANY MORE, BUT STEP ONE OF SETUP: pull the run_alias field for all 238 runs (www.ebi.ac.
+#   uk/ena/portal/api/filereport?accession=PRJNA1126009&result=read_run&fields=run_accession,run_alias&forma
+#   t=tsv) and join it to the R1/R2 columns of
+#   raw.githubusercontent.com/Landrylab/Durand_et_al_2026/main/config/project_files/layout.csv. The key is
+#   verified on one run (see accession_check item 6a); my bulk pull was rate-limited in this container, so
+#   the mapping table does not exist yet. Nothing has to come from the user. 2. AMPLICON LENGTH / MATE
+#   OVERLAP: NOT STATED, and this is the one genuine unknown. The Methods give PCR primers only by internal
+#   id (o_127-134, o_149-150, o_151-170, o_171-237) with sequences in Supplementary Table 4, which is
+#   paywalled. Low risk: the informative window is only 30 + 24..33 + 30 = 84-93 nt, well inside one 151-nt
+#   mate, and the authors themselves analysed R1 only (gyoza reads.paired: False, documented as "Set to
+#   False to only analyze R1 from paired-end"). Treat the vsearch merge rate as a QC gate per runbook 4
+#   rather than an assumption. A user with institutional access could settle it in one minute from
+#   Supplementary Table 4. 3. THE PUBLISHED DATA-AVAILABILITY STATEMENT WAS NEVER READ. The GENETICS article
+#   has a "Data availability" heading but the HTML body is paywalled from mid-Results onward and both
+#   Crossref PDF links returned client_error, so I never saw the authors' own sentence naming PRJNA1126009.
+#   This is now a formality rather than a risk: the deposit's own RUN title says "DMS of Fks hotspots 1 and
+#   2 of S. cerevisiae", its 223 paired runs match the 2024 README's n=223, its aliases carry the authors'
+#   strain names, and it went public three weeks after the paper. Still worth one glance before committing
+#   to an 800 M read download. 4. DESIGN CAVEAT, NOT A BLOCKER: every sequenced pool is "NNK variants mixed
+#   with ortholog variants" (layout.csv pool_type = single_ortho for all 125 samples), i.e. deliberate
+#   multi-codon haplotypes at Hamming distance 2-7 share the amplicon with the NNK singles. That violates
+#   the single-codon assumption behind --error_correction false_doubles and may bias the inferred error rate
+#   upward. Run false_doubles for the primary result and none as a control, and report both. 5. SCOPE
+#   EXCLUSION: FKS1-HS3 (14 layout rows, 15 AVITI runs) is SINGLE-end and cannot be run by a paired-end
+#   pipeline. Dropping it costs one of five windows and the paper's newest hotspot. 6. DO NOT SKIP THIS ONE:
+#   build --fasta from sacCer3, NOT from the *_left_300bp / *_right_300bp constants in the authors'
+#   generate_oPools.ipynb. Two of the five left-flank constants disagree with the reference genome, and in
+#   FKS1-HS2 two of the four differences are non-synonymous. Coordinates and the evidence are in params. 7.
+#   BOOKKEEPING COST: about 30 separate pipeline runs (strain x hotspot x compound), or about 18 if you
+#   follow the authors' own strain/locus pairing. Each is tiny, but the provenance.yaml burden is 30x that
+#   of a single-run study.
+#
+
+# ==========================================================================
+#              MINED 23 Nov 2026 - THE CODON-LIBRARY GAP IS CLOSED
+# Full record, analyst + adversarial verifier: ../mined/X35_FKS1.md
+#
+# THE DESIGN, read out of the authors' own oligo-pool notebook rather than inferred:
+#   pre/notebooks/generate_oPools.ipynb, cells 6-10, build every oligo as
+#     left_flank[-40:] + codons[:x] + "NNK" + codons[x+1:] + right_flank[:40]
+#   i.e. every codon of every window was mutagenised, one codon per oligo, by literal NNK substitution.
+#   (The analyst said "cells 5-10" in two places; cell 5 only splits the sequence into codons. Cells
+#   6-10 are the NNK-bearing ones.)
+#
+# CODON LIBRARIES now at ref/X35_FKS_refs/codon_libraries/ - one per window, 32 NNK codons per position:
+#   X35_FKS1_HS1_codons.csv  X35_FKS1_HS2_codons.csv  X35_FKS1_HS3_codons.csv
+#   X35_FKS2_HS1_codons.csv  X35_FKS2_HS2_codons.csv
+#   Set `custom_codon_library` to the window's CSV, or leave mutagenesis_type: nnk - both describe the
+#   same designed set, and the explicit CSV is preferable because it is what was actually ordered.
+#
+# MEASURED per window (project helper, reference and CSV side by side):
+#   FKS1-HS1  9 positions   283 designed  1nt 15.2%  2nt 43.5%  3nt 41.3%  syn 16  INFORMATIVE
+#   FKS1-HS2 / FKS2-HS1 / FKS2-HS2 and FKS1-HS3: same shape, syn 10 / 17 / 11 / 10, all INFORMATIVE.
+#   64 designed synonymous single-codon variants across the five windows. So error_correction
+#   false_doubles is justified on the design, and the existing instruction to run `none` as a control
+#   and report both still stands.
+#   Designed stops: TAG only, 1 per position (TAA and TGA have an A third base and are not in NNK), so
+#   the deleterious anchor for --fitness exists at every position by design. CAVEAT the verifier added:
+#   in the authors' SCORED tables stops survive at only some positions, so the anchor is complete in the
+#   DESIGN, not necessarily in the published data.
+#
+# TWO PROBLEMS FOUND THAT ARE NOT ABOUT THE LIBRARY
+#   1. *** THE SUPPLEMENT BUNDLE STAGED UNDER X35 IS THE WRONG PAPER. *** The 21 files under
+#      dl/supp/X35_FKS1 are PLoS Biology pbio.3003645 = Jann et al., "Making deep mutational scanning
+#      accessible: a cost-efficient approach to construct barcoded libraries for genes of any length"
+#      (PDR1 and CaERG11, barcoded libraries). Nothing about FKS1/FKS2. X35's real supplement is
+#      GENETICS iyag055 (S1-S4 Data, Supplementary Tables 1-4) and has never been downloaded; it is
+#      paywalled. The mis-staged bundle should be RE-KEYED, not deleted - X10 CaERG11 is the obvious
+#      candidate, and it is a barcoded-library methods paper, so check scope before using it.
+#      None of the library work above came from that bundle; it came from the Landry-lab repo clone.
+#   2. --fitness REPLICATE PAIRING FAILS for 3 of the 9 (strain, window) groups. From the authors'
+#      config/project_files/layout.csv: BY4741 FKS1-HS1 has a T2 replicate 1 with no T0 replicate 1
+#      (4 rows), BY4741 FKS1-HS3 the same, and one more group. Rule 4 requires the input and output
+#      replicate NUMBERS to match as sorted lists, so those groups need a renumbering decision or must
+#      drop the unpaired replicate. Settle it before writing samplesheets.
+#   3. The authors' own repo carries TWO IRRECONCILABLE NUMBERINGS for FKS1-HS2: layout.csv's Pos_start
+#      and the classification tables say residues 1353-1360, other files in the same repo disagree.
+#      Pick one and record it, because the published-score join depends on it.
+#
+# PUBLISHED SCORES (located only, nothing correlated): per (strain, locus) in the Landry-lab repo clone,
+#   post/classified/<STRAIN>_<LOCUS>/refined_classification.csv and siblings. Note
+#   refined_classification_ortho.csv exists for only 3 of the 5 directories.
+
+# =====================  SAMPLESHEETS BUILT — LAST BLOCKER CLOSED  =====================
+# 23 Nov 2026. The authors' layout.csv was fetched directly:
+#   https://raw.githubusercontent.com/Landrylab/Durand_et_al_2026/main/config/project_files/layout.csv
+# saved as samplesheets/manifests/X35_layout.tsv (125 rows, converted to TSV only so the samplesheet
+# validator does not try to read it as a sheet).
+# THE JOIN IS EXACT: all 125 layout R1 filenames match an ENA run_alias, 125 of 125, zero misses. So
+# strain / Mutated_seq / compound / Timepoint / Replicate are read off directly and nothing is inferred.
+# 30 samplesheets at samplesheets/X35_FKS/X35_<strain>_<hotspot>_<compound>.csv, all validating —
+# exactly the "about 30 paired-end runs" this stub predicted, and the drops it predicted happen for the
+# reasons it gave: BY4741/FKS1-HS1 loses output rep 1 (no T0; layout notes "t0 lost") for all four
+# compounds, and R1158/FKS1-HS2 loses output rep 3 (no T0) for all five.
+# CORRECTION to what was recorded about the deposit's layout. PRJNA1126009 holds TWO experiments:
+#   - 223 runs named NS.2013.002.<i7>---<i5>.<strain>_<n>_R1.fastq.gz, Illumina NovaSeq 6000, PAIRED —
+#     the main FKS1/FKS2 hotspot-1 and hotspot-2 screen. 219 usable; 4 have read_count 0 and no files
+#     (SRR29468692, SRR29468759, SRR29468771, SRR29468858) and are skipped.
+#   - 15 runs named HS3_*_R1.fastq.gz on an Element AVITI, SINGLE, 150 nt — the FKS1 hotspot-3
+#     sub-experiment only. Verified single at file level: exactly one fastq_ftp entry each.
+# So the single-end rows are NOT a demotion risk for X35: they are confined to FKS1-HS3, which this
+# stub already set aside, and the 219 main-screen runs are all paired. The earlier note that run_alias
+# is "HS3_A1_t2" style was true of those 15 rows only.

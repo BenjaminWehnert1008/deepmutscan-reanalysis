@@ -1,0 +1,13 @@
+# Never in git: reads, alignments, full pipeline outputs, Nextflow state
+*.fastq
+*.fastq.gz
+*.fq.gz
+*.bam
+*.bai
+*.cram
+work/
+.nextflow/
+.nextflow.log*
+**/results/pipeline_out/
+__pycache__/
+.DS_Store

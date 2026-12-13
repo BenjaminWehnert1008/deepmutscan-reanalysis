@@ -1,0 +1,5 @@
+sample,type,replicate,file1,file2
+X32_APH3II_Ami_1to4_S3S4_secondselection,input,1,${READS}/SRR1292901_1.fastq.gz,${READS}/SRR1292901_2.fastq.gz
+X32_APH3II_Ami_1to4_S3S4_secondselection,output,1,${READS}/SRR1293155_1.fastq.gz,${READS}/SRR1293155_2.fastq.gz
+X32_APH3II_Ami_1to4_S3S4_secondselection,input,2,${READS}/SRR1293147_1.fastq.gz,${READS}/SRR1293147_2.fastq.gz
+X32_APH3II_Ami_1to4_S3S4_secondselection,output,2,${READS}/SRR1293159_1.fastq.gz,${READS}/SRR1293159_2.fastq.gz

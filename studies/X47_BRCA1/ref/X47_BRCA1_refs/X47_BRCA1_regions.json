@@ -1,0 +1,259 @@
+[
+ {
+  "region": "exon 5",
+  "amplicon": "BRCA1x5",
+  "fasta": "X47_BRCA1_BRCA1x5_PPEpatched.fa",
+  "reading_frame": "62-148",
+  "codons": 29,
+  "res": "72-100",
+  "offset": 71,
+  "edits": [
+   [
+    "c.222A>G",
+    70,
+    "applied, reference base matched"
+   ],
+   [
+    "c.228T>C",
+    76,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 6",
+  "amplicon": "BRCA1x6a",
+  "fasta": "X47_BRCA1_BRCA1x6a_PPEpatched.fa",
+  "reading_frame": "93-206",
+  "codons": 38,
+  "res": "102-139",
+  "offset": 101,
+  "edits": [
+   [
+    "c.302-11G>C",
+    80,
+    "applied, reference base matched"
+   ],
+   [
+    "c.378A>G",
+    167,
+    "applied, reference base matched"
+   ],
+   [
+    "c.381T>C",
+    170,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 10 (5')",
+  "amplicon": "BRCA1x10a",
+  "fasta": "X47_BRCA1_BRCA1x10a_PPEpatched.fa",
+  "reading_frame": "82-198",
+  "codons": 39,
+  "res": "225-263",
+  "offset": 224,
+  "edits": [
+   [
+    "c.744C>G",
+    153,
+    "applied, reference base matched"
+   ],
+   [
+    "c.768G>A",
+    177,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 10 (mid 1)",
+  "amplicon": "BRCA1x10h2",
+  "fasta": "X47_BRCA1_BRCA1x10h2_PPEpatched.fa",
+  "reading_frame": "62-196",
+  "codons": 45,
+  "res": "367-411",
+  "offset": 366,
+  "edits": [
+   [
+    "c.1161C>G",
+    124,
+    "applied, reference base matched"
+   ],
+   [
+    "c.1203G>C",
+    166,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 10 (mid 2)",
+  "amplicon": "BRCA1x10h",
+  "fasta": "X47_BRCA1_BRCA1x10h_PPEpatched.fa",
+  "reading_frame": "40-171",
+  "codons": 44,
+  "res": "838-881",
+  "offset": 837,
+  "edits": [
+   [
+    "c.2523G>C",
+    51,
+    "applied, reference base matched"
+   ],
+   [
+    "c.2598C>G",
+    126,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 10 (3')",
+  "amplicon": "BRCA1x10d",
+  "fasta": "X47_BRCA1_BRCA1x10d_PPEpatched.fa",
+  "reading_frame": "67-153",
+  "codons": 29,
+  "res": "1337-1365",
+  "offset": 1336,
+  "edits": [
+   [
+    "c.4051T>C",
+    109,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4053G>C",
+    111,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4096+13G>C",
+    167,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 11",
+  "amplicon": "BRCA1x11",
+  "fasta": "X47_BRCA1_BRCA1x11_PPEpatched.fa",
+  "reading_frame": "65-151",
+  "codons": 29,
+  "res": "1367-1395",
+  "offset": 1366,
+  "edits": [
+   [
+    "c.4161T>G",
+    127,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4164G>A",
+    130,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 12 (5')",
+  "amplicon": "BRCA1x12a",
+  "fasta": "X47_BRCA1_BRCA1x12a_PPEpatched.fa",
+  "reading_frame": "95-247",
+  "codons": 51,
+  "res": "1396-1446",
+  "offset": 1395,
+  "edits": [
+   [
+    "c.4197C>G",
+    106,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4260G>A",
+    169,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4263T>C",
+    172,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 12 (3')",
+  "amplicon": "BRCA1x12b",
+  "fasta": "X47_BRCA1_BRCA1x12b_PPEpatched.fa",
+  "reading_frame": "2-166",
+  "codons": 55,
+  "res": "1398-1452",
+  "offset": 1397,
+  "edits": [
+   [
+    "c.4314C>G",
+    124,
+    "applied, reference base matched"
+   ],
+   [
+    "c.4357+15C>A",
+    182,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 17",
+  "amplicon": "BRCA1x17",
+  "fasta": "X47_BRCA1_BRCA1x17_PPEpatched.fa",
+  "reading_frame": "85-159",
+  "codons": 25,
+  "res": "1693-1717",
+  "offset": 1692,
+  "edits": [
+   [
+    "c.5097G>C",
+    105,
+    "applied, reference base matched"
+   ],
+   [
+    "c.5152+22C>G",
+    182,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ },
+ {
+  "region": "exon 3",
+  "amplicon": "BRCA1x3",
+  "fasta": "X47_BRCA1_BRCA1x3_PPEpatched.fa",
+  "reading_frame": "97-147",
+  "codons": 17,
+  "res": "28-44",
+  "offset": 27,
+  "edits": [
+   [
+    "c.108C>G",
+    123,
+    "applied, reference base matched"
+   ],
+   [
+    "c.134+23G>C",
+    172,
+    "applied, reference base matched"
+   ]
+  ],
+  "aa_changed_by_edits": 0
+ }
+]

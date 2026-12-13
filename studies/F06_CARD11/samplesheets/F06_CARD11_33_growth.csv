@@ -1,0 +1,11 @@
+sample,type,replicate,file1,file2
+F06_CARD11_33_growth,input,1,${READS}/F06_33_t9_2_1.fastq.gz,${READS}/F06_33_t9_2_2.fastq.gz
+F06_CARD11_33_growth,output,1,${READS}/F06_33_t9_d_1.fastq.gz,${READS}/F06_33_t9_d_2.fastq.gz
+F06_CARD11_33_growth,input,2,${READS}/F06_33_t11_2_1.fastq.gz,${READS}/F06_33_t11_2_2.fastq.gz
+F06_CARD11_33_growth,output,2,${READS}/F06_33_t11_d_1.fastq.gz,${READS}/F06_33_t11_d_2.fastq.gz
+F06_CARD11_33_growth,input,3,${READS}/F06_33_t12_2_1.fastq.gz,${READS}/F06_33_t12_2_2.fastq.gz
+F06_CARD11_33_growth,output,3,${READS}/F06_33_t12_d_1.fastq.gz,${READS}/F06_33_t12_d_2.fastq.gz
+F06_CARD11_33_growth,input,4,${READS}/F06_33_t13_2_1.fastq.gz,${READS}/F06_33_t13_2_2.fastq.gz
+F06_CARD11_33_growth,output,4,${READS}/F06_33_t13_d_1.fastq.gz,${READS}/F06_33_t13_d_2.fastq.gz
+F06_CARD11_33_growth,input,5,${READS}/F06_33_t14_2_1.fastq.gz,${READS}/F06_33_t14_2_2.fastq.gz
+F06_CARD11_33_growth,output,5,${READS}/F06_33_t14_d_1.fastq.gz,${READS}/F06_33_t14_d_2.fastq.gz

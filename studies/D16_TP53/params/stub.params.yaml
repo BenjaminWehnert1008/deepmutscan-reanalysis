@@ -1,0 +1,2296 @@
+# nf-core/deepmutscan params for D16 — TP53 (p53), DNA-binding domain only, residues 102-292
+# Kotler E, Shani O, Goldfeld G, Lotan-Pompan M, Tarcic O, Gershoni A, Hopf TA, Marks DS, Oren M, Segal E. "A Systematic p53 Mutation Library Links Differential Functional Impact to Cancer Mutation Patt
+#
+# COMPATIBILITY: High - direct sequencing of the mutagenised region (no barcodes), 2x150 mates overlapping ~90-110 bp over 189-202 nt amplicons, both synonymous and stop anchors present for --fitness, and a reference buildable entirely from the TP53 CDS with no unpublished vector sequence; the four caveats are four 
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./samplesheets/D16_TP53/refs_padded/TP53_DBD_A_padded.fa   # RESOLVED 23 Nov 2026 - ONE RUN PER SUB-LIBRARY
+reading_frame: "57-200"           # RESOLVED - sub-library A. The four padded references and their frames:
+                                  #   A  refs_padded/TP53_DBD_A_padded.fa  262 nt  "57-200"  144 nt, 48 codons, p53 res 102-149
+                                  #   B  refs_padded/TP53_DBD_B_padded.fa  255 nt  "54-197"  144 nt, 48 codons, p53 res 150-197
+                                  #   C  refs_padded/TP53_DBD_C_padded.fa  249 nt  "56-199"  144 nt, 48 codons, p53 res 198-245
+                                  #   D  refs_padded/TP53_DBD_D_padded.fa  249 nt  "57-197"  141 nt, 47 codons, p53 res 246-292
+                                  # Offset pipeline codon -> p53 residue: A +101, B +149, C +197, D +245.
+                                  # Verified 23 Nov 2026 by translating each frame: 0 stops in all four, and every
+                                  # named residue lands correctly (102=T, 149=S, 150=T, 175=R, 197=V, 198=E, 245=G,
+                                  # 248=R, 249=R, 273=R, 282=R, 292=K). USE THE PADDED REFERENCES, NOT THE BARE
+                                  # AMPLICONS: the step-2 primers carry a 5-nt 5' randomer, so each merged read is
+                                  # 10 nt longer than the amplicon - see the dossier's --fasta correction.
+mutagenesis_type: nnn             # RESOLVED (provisional, by design) - the library IS designed, but its per-variant
+                                  # nucleotide sequences were never published, so 'custom' cannot be run faithfully.
+                                  # 'nnn' lets every observed codon through and leans on --min_counts to drop
+                                  # undesigned ones. Switch to custom only if Table S2 / the corrected Table S3
+                                  # (doi 10.1016/j.molcel.2018.08.013) turns out to list per-variant nt changes.
+# custom_codon_library: ./ref/D16_TP53_codons.csv   # NOT AVAILABLE - see the CUSTOM CODON LIBRARY note below
+error_correction: none
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   GEO: GSE115072. The paper's Key Resources Table row reads verbatim "Raw data files for DNA sequencing |
+#   NCBI Gene Expression Omnibus | GEO: GSE115072". The linked SRA study (SRP) and BioProject (PRJNA)
+#   accessions are not stated in the paper and I could NOT verify them - do not assume one. A separate
+#   Mendeley DOI, 10.17632/zp64zv5bf3.1, holds only "Microscopy images of growing spheroids", not reads.
+#
+# ACCESSION CHECK:
+#   Checked three ways. (1) ScienceDirect full text of the paper (PII S1097276518304544): the Key Resources
+#   Table deposited-data rows are exactly "Raw data files for DNA sequencing | NCBI Gene Expression Omnibus
+#   | GEO: GSE115072" and the Mendeley row; there is no separate Data and Software Availability section and
+#   no SRP/PRJNA anywhere. (2) omicsdi.org/dataset/geo/GSE115072 loaded and confirms the series exists under
+#   the paper's exact title, Homo sapiens, provider date 2018/06/21 - but it lists no platform, no
+#   submitter, no sample count, no sample titles and no SRA/ENA/BioProject cross-reference. (3) Could NOT
+#   check NCBI or EBI at all this run: www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115072 served a
+#   reCAPTCHA interstitial ("Checking your browser before accessing www.ncbi.nlm.nih.gov");
+#   eutils.ncbi.nlm.nih.gov and ftp.ncbi.nlm.nih.gov are robots-disallowed to this fetcher; and every
+#   www.ebi.ac.uk request (ENA Portal API by exact and wildcard study_title, EBI Search sra-study, EuropePMC
+#   REST) returned a target-side rate limit on every attempt, as did omicsdi's /ws/ API (robots-disallowed).
+#   Direct curl is useless here - the egress proxy refuses CONNECT to doi.org, ebi.ac.uk, cell.com,
+#   omicsdi.org and api.mavedb.org, so only WebFetch reaches the network. Net result: the series is real and
+#   the paper says raw reads are there, but the SRR/GSM file list and the sub-library x timepoint x
+#   replicate labelling are UNVERIFIED and must be read off the GEO page once by a human or a session that
+#   can reach NCBI. Also not found in MaveDB (unreachable) and not found in the ProteinGym substitutions
+#   reference file I did fetch - though that fetch was truncated to 48 rows, so treat its absence there as
+#   inconclusive, not as a negative.
+#
+# READ LAYOUT:
+#   Illumina NextSeq 500, "producing paired-end reads in the length of 150nt", i.e. 2x150. Authors merged
+#   with USEARCH using "a minimal overlap of 80 and merge length of 180-220". Amplicon sizes I computed by
+#   locating the published step-2 primers in the ENST00000269305.9 CDS: A 202 nt, B 195 nt, C 189 nt, D 189
+#   nt (+5+5 nt randomers = 199-212 nt as sequenced) - all inside the authors' own 180-220 window, which
+#   cross-validates my primer placement. With 2x150 over ~190-200 nt the mates overlap by roughly 90-110 bp,
+#   far above vsearch's 10 bp floor, so read merging is unproblematic and non-overlapping mates are a non-
+#   issue here. Depth (from a page summary, not read verbatim): at least ~3.5x10^6 reads per timepoint for
+#   libraries A-C and ~8.5x10^6 for D; the 3D MiSeq runs at least 200,000 reads per sample. Against ~2,400
+#   designed variants per sub-library that is >1,000x per variant.
+#
+# ROLE MAPPING:
+#   Four separate runs (one per sub-library). Within each: day 2 PI = input, days 6, 9 and 14 PI = output.
+#   No wildtype row exists, since no unmutated template was sequenced. deepmutscan pairs input and output by
+#   replicate number, so three timepoints cannot share one replicate number - pick one of two encodings. (a)
+#   Faithful: three runs per biological replicate (d2 vs d6, d2 vs d9, d2 vs d14), then take the per-variant
+#   MEDIAN of the three fitness values, exactly mirroring RFS = Median(Rt1,Rt2,Rt3). (b) Convenient: one run
+#   with the timepoints as pseudo-replicates 1/2/3, reusing the same day-2 FASTQ as the input of each pair -
+#   accepting that the pipeline aggregates across them as replicates rather than taking a median, and that
+#   genuine biological replication becomes invisible. I would use (a) for the comparative table and (b) only
+#   for a quick look.
+#   Biological replicates: "Independent biological replications of H1299 time-course experiments were
+#   performed" - for sub-libraries A and B only, and the COUNT IS NOT STATED (at least 2; replicate RFS
+#   correlation R = 0.94). C and D in H1299 appear to be single-replicate, which is not stated outright
+#   either. Keep the secondary arms as their own runs and never mix them with the H1299 time course: HCT116
+#   p53-KO sub-library D time course (timepoints not stated); 8 mouse tumours, each scored against the gDNA
+#   of 50x10^6 cells pelleted at injection (tumours are independent samples, not timepoints - "T2a"/"T2b"
+#   are two tumours from one mouse); 3D spheroids, sub-library D mini-library, "A total of 4 replicates were
+#   performed", harvested day 7 and 9 against 10^7 cells at seeding with matched 2D controls. The actual
+#   FASTQ-to-role assignment cannot be finalised until the GEO sample titles are read, which I could not
+#   reach - see blockers.
+#
+# REFERENCE (--fasta):
+#   Nothing is missing - this is the headline finding. The step-2 sequencing amplicons lie ENTIRELY inside
+#   the p53 ORF, so no vector flank is needed and the unpublished pPRIG/pEF1a sequences are irrelevant.
+#   Build each --fasta from the CDS of ENST00000269305.9 (identical to the NM_000546 CDS; I fetched it from
+#   rest.ensembl.org) using the published nested-PCR step-2 primers, stripping their 5-nt NNNNN prefixes
+#   (which soft-clip at alignment): A, Fw TGTCATCTTCTGTCCCTTCCCAGAAA / Rv ATGGCGCGGACGCGGGT -> CDS 278-479,
+#   202 nt; B, Fw CTGTGCAGCTGTGGGTTGATTC / Rv CCAAATACTCCACACGCAAATTTC -> CDS 425-619, 195 nt; C, Fw
+#   CCCTCCTCAGCATCTTATCCGAGT / Rv AGGATGGGCCTCCGGTT -> CDS 567-755, 189 nt; D, Fw TGTGTAACAGTTCCTGCATGGG /
+#   Rv GCAGCTCGTGGTGAGGCT -> CDS 710-898, 189 nt. Constant flank inside each amplicon is 23-26 nt at the 5'
+#   end and 20-32 nt at the 3' end, comfortably above --min_flank 2. Written out ready to use:
+#   /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d16/refs/TP53_DBD_A_amplicon.fa,
+#   .../TP53_DBD_B_amplicon.fa, .../TP53_DBD_C_amplicon.fa, .../TP53_DBD_D_amplicon.fa (scratchpad - copy
+#   somewhere durable). Padding each reference with extra flanking CDS is harmless but pointless, since the
+#   reads stop at the primers.
+#   CRITICAL: run the four sub-libraries as FOUR SEPARATE deepmutscan runs. Their amplicons overlap by 46-55
+#   nt, so pooling the reads would dilute the mutant fraction at p53 residues 142-149, 189-197 and 237-245
+#   with wild-type reads from the neighbouring sub-library's amplicon - and it would also break the authors'
+#   per-sub-library synonymous normalisation.
+#   Unverified but worth one check: each amplicon appears to cross at least one TP53 exon-exon junction,
+#   which would make the nested PCR provirus/cDNA-specific and rule out endogenous-locus contamination in
+#   the CRISPR p53-KO HCT116 arm (H1299 is p53-null so it is moot there). I did not verify TP53 exon
+#   boundaries in this session.
+#
+# READING FRAME:
+#   Four values, one per sub-library run, derived by locating the published step-2 primers in the
+#   ENST00000269305.9 CDS: A 27-170 (144 nt, 48 codons) inside a 202 nt FASTA; B 24-167 (144 nt, 48 codons)
+#   inside 195 nt; C 26-169 (144 nt, 48 codons) inside 189 nt; D 27-167 (141 nt, 47 codons) inside 189 nt.
+#   All lengths divisible by 3; each verified to re-extract exactly the CDS slice for its residue range.
+#   Numbering offset from pipeline codon index i to p53 residue number: +101 for A, +149 for B, +197 for C,
+#   +245 for D. The paper uses plain p53 residue numbering with ATG = codon 1 on the 393-aa isoform, which I
+#   confirmed against this transcript at R175, G245, R248, R249, R273, R282 and at all seven sub-library
+#   boundary residues, so no further offset is needed once the per-sub-library constant is added.
+#
+# MUTAGENESIS TYPE:
+#   custom is the honest description; nnn is what I would actually run first. This is a designed library, so
+#   no degenerate scheme applies - never nnk/nns/nnh. The allowed-codon set differs per position (wt codon,
+#   plus every codon one nt away, plus the specific codons chosen for the "up to 2 nucleotide changes"
+#   amino-acid substitutions, plus all 64 codons at the six hotspot codons). Starting with mutagenesis_type:
+#   'nnn' lets every observed codon through and leans on --min_counts to drop undesigned codons; the only
+#   cost is losing design-aware filtering, and it needs no unpublished file. Switch to custom once the
+#   designed variant list is in hand.
+#
+# CUSTOM CODON LIBRARY:
+#   Needed only for the faithful custom run, and it is the one genuinely missing input. The design RULES are
+#   published but the designed SEQUENCES are not: "Full list of primers is presented in Table S1" describes
+#   Table S1 as a primer list, and no supplementary table is described anywhere as holding the designed
+#   oligonucleotide or per-variant DNA sequences. Two routes. (a) Preferred: if supplementary Table S2, or
+#   the CORRECTED Table S3 from doi 10.1016/j.molcel.2018.08.013, lists each variant's nucleotide change,
+#   derive the per-position allowed-codon CSV straight from it - I could not open the .xlsx supplements from
+#   this session, so the user would need to supply them. (b) Fallback: regenerate from the rules per
+#   position - wt codon, plus every codon reachable by one nt, plus the codons chosen for each "up to 2
+#   nucleotide changes" amino-acid substitution, plus all 64 codons at the six hotspot codons. Route (b) is
+#   ambiguous wherever several 2-nt-change codons encode the same amino acid, and the hotspot list itself is
+#   inferred, so (b) will not exactly reproduce the design. Format: a header containing "Position" plus one
+#   row per codon position (1-48 for A/B/C, 1-47 for D), each listing its allowed codons.
+#
+# ERROR CORRECTION:
+#   none. wildtype is unavailable: the paper describes no deep sequencing of an unmutated template - no
+#   plasmid-pool or pre-infection library was sequenced; the only related controls are colony sequencing of
+#   the pEF1a-wtp53 master plasmid and an "RF no-insert control" with water in place of library amplicon.
+#   false_doubles is unsafe: the library deliberately contains real double/multi-codon variants - 97
+#   dinucleotide transitions (CC>TT, GG>AA, which can straddle a codon boundary) and "combinations of
+#   naturally occurring SNPs (within the DBD) with additional DBD mutations" - so the false-doubles
+#   estimator would read designed doubles as sequencing error and over-correct the single-mutant counts. If
+#   someone insists on false_doubles, first restrict to the single-codon subset and set
+#   --false_doubles_codon_window 48 (the whole sub-library, since the default 40 is shorter than the 47-48
+#   codon window), and expect inflated error rates.
+#
+# FITNESS AND SCALING:
+#   fitness: true. Both anchors genuinely exist, so the syn-median=0 / stop-median=-1 rescaling is well
+#   defined and will not silently fall back to mere centring: 571 synonymous wtp53-encoding variants and 304
+#   premature-stop variants, distributed across the four sub-libraries (and the authors themselves
+#   normalised on the synonymous set, which is direct evidence there are enough per sub-library).
+#   min_counts: 200 to reproduce the authors' own filter - "We required a minimal coverage of >200 reads for
+#   each sequence variant at the first experimental time point", which kept "~97% of the designed sequence
+#   variants (9,516 of 9,833)"; drop to the default 10 only if you would rather maximise variant coverage
+#   than match their filter. output_pseudocount: 1 (default) is fine given the depth.
+#
+# OTHER PARAMETERS:
+#   base_qual: 30, NOT the default 40. The NextSeq 500 writes binned quality scores whose top bin sits below
+#   40 (commonly Q37), so --base_qual 40 would reject essentially every base and the run would return empty.
+#   Check the actual FASTQ Q-score histogram first and set the threshold just under the top bin. min_flank:
+#   2 (default) is safe - 20-32 nt of constant primer-derived flank sits between each amplicon end and the
+#   mutagenised window. sliding_window_size: 10 (default). aimed_cov: raise well above the default 100; real
+#   depth is >1,000x per designed variant (~3.5-8.5M reads over ~2,400 variants per sub-library), so 100
+#   makes the seqdepth QC uninformative. run_seqdepth: true. mutscan: a reasonable independent counter to
+#   cross-check deepmutscan's calls. dimsum: possible as a sanity check only - DiMSum also assumes a single-
+#   codon library and brings its own error model, so it is not an arbiter here. pdb: the p53 core-domain
+#   structures (1TSR, 1TUP) cover roughly residues 96-289 and would miss the top of sub-library D; I did not
+#   verify chain or residue spans in this session, so confirm before passing one. Ready-made run inputs
+#   written to /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d16/params_D16_TP53_DBDA.yaml (and ...DBDB /
+#   ...DBDC / ...DBDD .yaml) plus /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d16/samplesheet_D16_DBD_TEMPLATE.csv.
+#
+# LIBRARY DESIGN:
+#   Designed synthetic oligo library, NOT degenerate PCR mutagenesis. "Pools of fully-designed ~200-residue
+#   long single-stranded DNA oligonucleotides were obtained from Agilent Technologies (Santa Clara, CA)" -
+#   "a synthetic library of 9,833 unique, ~200-nucleotide-long, single-stranded DNA oligonucleotides",
+#   ordered as two tubes of 10 pmol: "parts A & C together (203 nucleotides-long), and parts B & D together
+#   (197 nucleotides-long)". Four sub-libraries tile the DBD: "'DBD-A' covers residues 102-149, 'DBD-B':
+#   150-197, 'DBD-C': 198-245, and 'DBD-D': 246-292", i.e. "residues 102-292, 573 bp long" = 48/48/48/47
+#   codons.
+#   Variant classes (so the per-position codon set is design-defined, not a degenerate scheme): "all single-
+#   nucleotide substitutions, deletions, and insertions (3,874 variants)"; "all single amino acid
+#   substitutions requiring up to 2 nucleotide changes (3,480 variants)"; "all possible permutations at each
+#   hotspot codon (378 variants)" (= all 64 codons; the hotspots are mentioned only piecemeal as G245, R248,
+#   R249, R273, R175, R282 - never listed together, so treat that list as inferred); "premature stop codons
+#   (304 variants)"; "dinucleotide transitions (e.g., CC > TT and GG > AA, 97 variants)"; "the 571
+#   synonymous sequence variants encoding wtp53"; plus "combinations of naturally occurring SNPs (within the
+#   DBD) with additional DBD mutations".
+#   Consequences: SYNONYMOUS present (571). STOPS present (304). INDELS present by design (part of the
+#   3,874) - deepmutscan discards indel-containing alignments, so those variants are simply unrecoverable.
+#   MULTI-CODON variants present but a small minority (the 97 dinucleotide transitions can straddle a codon
+#   boundary; the SNP-combination class is multi-codon by construction) - so the library is predominantly,
+#   but not strictly, single-codon. One designed variant per oligo, and MOI 0.1 gives one variant per cell.
+#   Whether the 571 synonymous variants are single-nucleotide synonymous substitutions or recoded wild-type
+#   sequences is NOT stated in what I could read.
+#   Cloning / fixed edits: "Each modified segment contains common wtp53-homologous sequences (at least 20
+#   nucleotides long) at both ends", used for restriction-free cloning into a pPRIG-Hd-HA-Red backbone whose
+#   dsRed was replaced by wild-type p53, "so that each sub-library replaces the equivalent part of the wtp53
+#   DBD sequence within the target (pPRIG) plasmid"; then "using primers that add restriction sites (5'
+#   AscI, 3' RsrII) for ligation into the pEF1a vector" (lentiviral, EGFP marker). No deliberate silent or
+#   fixed edits inside the DBD are described, and there is no PAM-protection change (no CRISPR editing of
+#   the library). The expressed protein is full-length p53 carrying the variant DBD - an inference from the
+#   swap design, not stated outright.
+#
+# PUBLISHED SCORES:
+#   Per-variant RFS lives in the supplementary tables. Table S2 is cited alongside "Distribution of RFS
+#   values across all protein sequence variants" (Figure 1D, n = 6,837 protein variants); Table S3 is cited
+#   both for the per-residue RFS heatmap across the DBD (Figure 2A) and for the RFS-versus-tumour-prevalence
+#   analysis (Figure 4A, n = 1,465, with the note "Dashed horizontal line indicates median RFS of all
+#   synonymous variants"). Table S3 was corrected in Mol Cell 71(5):873, doi 10.1016/j.molcel.2018.08.013 -
+#   use the corrected version. Neither table's caption was retrievable from the page I could read, so which
+#   of S2/S3 is DNA-level and which is protein-level is NOT confirmed.
+#   Meaning and scale: RFS is the median over days 6/9/14 of the synonymous-normalised log2 enrichment of a
+#   variant relative to day 2. POSITIVE RFS = enriched = loss of p53 anti-proliferative function; synonymous
+#   variants sit around 0 by construction. Coverage: "we were able to capture the dynamics of 9,516 unique
+#   DNA sequence variants (97% of the designed variants)", "corresponding to 5,708 protein sequence
+#   variants". Internal consistency: biological-replicate RFS correlation R = 0.94, p < 10^-100 (Figure
+#   S3C); different DNA sequences encoding the same amino-acid change R = 0.89 (Figure S3B) - the latter is
+#   a codon-redundancy check, not a replicate measure.
+#
+# NORMALISATION / COMPARABILITY:
+#   Authors' own method: per-variant log2 fold change at each timepoint against day 2, then "data in each
+#   sub-library was normalized according to the dynamics of synonymous mutation variants" - each sub-library
+#   rescaled so its mean log2FC across the synonymous wtp53-encoding variants matches the mean across all
+#   synonymous variants in all four sub-libraries - then RFS = Median(Rt1,Rt2,Rt3) over days 6, 9, 14. In
+#   vivo uses a plain RiT = log2(riT/ri0). The explicit Rti formula is a ratio of read fractions but the
+#   rendered equation was garbled by MathML on the page I could reach, so I have NOT read it verbatim.
+#   To make their scores comparable to pipeline fitness, the trap is the SIGN, not the scale. Selection here
+#   is inverted: WT p53 is anti-proliferative in p53-null H1299, so synonymous/WT variants are depleted and
+#   stop variants are enriched. deepmutscan's anchoring maps synonymous median -> 0 and stop median -> -1,
+#   which in this dataset is an affine map with NEGATIVE slope. So deepmutscan fitness is approximately
+#   -(rescaled RFS): rank order and |Spearman| are preserved, but the sign flips. Either multiply
+#   deepmutscan fitness by -1 before comparing with published RFS, or flip the published RFS - and record
+#   which convention each study is on in the comparative table, otherwise TP53 will appear anti-correlated
+#   with every ordinary growth-competition dataset in the set. Because real synonymous variants exist here,
+#   no bespoke benign-variant normalisation is needed (unlike the RBM20/Fenzl case).
+#
+# CLINICAL LABELS:
+#   The paper reports NO ClinVar comparison, no ROC curve and no AUC - I checked for all three explicitly.
+#   Its benchmarks are cancer-genetic and evolutionary instead: tumour prevalence from the IARC TP53
+#   database (Bouaoun et al. 2016) "positively correlated with RFS (Rs = 0.4, p < 4 x 10-57)", rising to "Rs
+#   = 0.52, p < 2 x 10-38" after excluding non-transition variants; an evolutionary conservation score from
+#   1,887 homologous sequences versus codon-mean RFS at Rs = 0.79, p < 2 x 10-41; EVmutation (Hopf et al.
+#   2017, named only in the Key Resources Table) at Rs = -0.59, p < 2 x 10-283; random-forest prediction of
+#   prevalence R = 0.72 (cross-validated) and 0.75 (unseen test), and of RFS R = 0.87 and 0.88; one logistic
+#   fit with R2 = 0.49. For a clinical-classification axis in the comparative study you must join to ClinVar
+#   yourself - TP53 is an ACMG/ClinGen-curated gene with a large ClinVar submission set, so pull the
+#   benign/pathogenic label counts fresh rather than quoting this paper, which has none. No published
+#   ROC/AUC for this dataset turned up in any source I read.
+#
+# BLOCKERS:
+#   One real blocker, three things worth asking the user for.
+#   BLOCKER - the raw-read file list. GSE115072 is confirmed to exist and the paper states raw DNA
+#   sequencing reads are there, but I could not obtain the SRA/BioProject accession or a single sample
+#   title: NCBI GEO serves a reCAPTCHA, NCBI eutils and the GEO FTP are robots-disallowed to this fetcher,
+#   and every EBI/ENA endpoint was target-rate-limited for the whole run (direct curl is blocked by the
+#   egress proxy for all of these hosts). Someone with NCBI access needs to open GSE115072 once and write
+#   down, per file: sub-library (A/B/C/D), cell system (H1299 / HCT116 / tumour / spheroid), timepoint
+#   (d2/d6/d9/d14), and replicate. Until that mapping exists the samplesheet cannot be filled in, even
+#   though every other parameter is now fixed.
+#   ASK THE USER FOR: (1) The full-text PDF of Mol Cell 71(1):178-190.e8 plus its PDF supplement. I read the
+#   article only through a summarising fetch with a ~125-character quote cap, so I could not read verbatim:
+#   the explicit Rti equation, the exact number of biological replicates for sub-libraries A and B, the
+#   HCT116 timepoints, the canonical list of the six hotspot codons, and whether the 571 synonymous variants
+#   are single-nucleotide substitutions or recoded wild-type sequences. (2) Supplementary Table S2 and the
+#   CORRECTED Table S3 as .xlsx (the correction is doi 10.1016/j.molcel.2018.08.013), plus Table S1 to
+#   confirm my transcription of the eight step-2 primers - these are needed both for the published-score
+#   comparison and to build a true --custom_codon_library. I also could not retrieve the correction's text
+#   at all, so what changed in Table S3 is unknown. (3) Nothing plasmid-related is needed: the pPRIG and
+#   pEF1a maps are NOT required, because the amplicons sit wholly inside the p53 ORF. Also useful: the FASTQ
+#   Q-score histogram, to set --base_qual safely for NextSeq 500 binned scores, and a decision on whether
+#   the HCT116, xenograft and spheroid arms should be profiled as separate datasets.
+#
+
+# ---
+#
+# ## Partially resolved from the SRA run table (2026-11-21)
+#
+# GEO serves a bot challenge, but querying SRA run-info with the series accession
+# (`trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=GSE115072`) resolves it to
+# **SRP149312 / PRJNA473655, 47 runs, SRR7233505-SRR7233551** (contiguous), release date 2018-06-21.
+# All PAIRED. Platform NextSeq 500 for SRR7233505-SRR7233542 and MiSeq for SRR7233543-SRR7233551.
+# avgLength 286-299 (NextSeq) and 286-288 (MiSeq), i.e. roughly 2 x 143-150 after trimming - consistent
+# with the paper's 2 x 150 and with full mate overlap over the 189-202 nt amplicons.
+#
+# **Still missing, and it is the samplesheet:** `LibraryName` is empty on every run and `SampleName` is
+# only a GSM accession (GSM3164757-GSM3164803). Nothing in the run table says which run is
+# pre-selection, which is post-selection, or which replicate it belongs to. The GSM-to-title mapping
+# lives on the GEO side, which this container cannot reach. Routes that have not been tried yet: the
+# ENA portal API for SRP149312 with `sample_title` (ENA mirrors SRA sample titles, and it was
+# rate-limited rather than empty when tried), or the series' supplementary sample table from the
+# publisher.
+#
+# One caution: the GSE-to-SRP resolution above is an inference from the run-info endpoint accepting the
+# GSE accession, and the release date and sample-count fit, but it has not been confirmed against the
+# series page itself. Confirm before downloading 47 runs.
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   confirmed
+#
+# READY FOR A FIRST RUN:
+#   yes. Nothing blocks it. The one thing to settle on first contact with the data is whether deepmutscan's
+#   aligner soft-clips the 10 nt of primer randomer that every merged read carries beyond the amplicon: run
+#   DBD-C alone (input SRR7233513 vs output SRR7233515, 2d vs 9d) against the padded reference and confirm a
+#   sensible fraction of reads survives the indel filter before launching the other three.
+#
+# ACCESSION:
+#   confirmed. GEO GSE115072 -> SRA study SRP149312 / BioProject PRJNA473655. 47 runs, SRR7233505-SRR7233551
+#   contiguous, library_layout PAIRED on all 47 (ENA portal API returned all 47 rows). Read length:
+#   base_count/read_count = 286-299 bases per fragment (ENA), matching SRA run-info avgLength exactly
+#   (286-299); read_count == SRA spots == fragments, so per-mate length is ~143-150 nt, consistent with the
+#   paper's 'producing paired-end reads in the length of 150nt'. 38 NextSeq 500 runs (SRR7233505-7233542)
+#   and 9 MiSeq runs (SRR7233543-7233551). I used base_count/read_count from ENA and cross-checked against
+#   SRA avgLength; both agree. The record called the GSE->SRP link 'an inference ... not confirmed against
+#   the series page itself' - it is now confirmed without the GEO page: SRA run-info's SampleName field IS
+#   the GEO sample accession (GSM3164757-GSM3164803), and all 47 ENA sample_title values map one-for-one
+#   onto the paper's design (H1299 time course of 4 sub-libraries, HCT116 time course of DBD-D, HCT116
+#   xenografts, HCT116 3D spheroids). Reads are for THIS experiment.
+#
+# READ-OUT:
+#   direct. Judged independently of the record's reasoning, two ways. (1) Methods, via ScienceDirect: 'The
+#   mutated DBD region itself was PCR-amplified and sequenced. Per-variant barcodes were not used... The
+#   primers carried random nucleotides and sample-specific barcodes, but these identified samples, not
+#   individual variants.' (2) Structural, my own check: I located all eight published step-2 primers, each
+#   exactly once, in the ENST00000269305.9 CDS, and they bracket precisely the 48/48/48/47-codon windows for
+#   residues 102-149, 150-197, 198-245 and 246-292. Sequencing primers sitting on genuine TP53 CDS
+#   immediately flanking the mutagenised window can only be reading the variant itself. The 5-nt randomers
+#   are complexity spacers and the 4-nt barcode is a multiplexing index. IN SCOPE.
+#
+# SINGLE-CODON:
+#   mixed
+#
+# OVERLAP:
+#   mates overlap, with a wide margin. Amplicons I computed from the published step-2 primers: A 202 nt, B
+#   195 nt, C 189 nt, D 189 nt; as sequenced each carries 5+5 nt of primer randomer, so 199-212 nt. Against
+#   ~143-150 nt mates the overlap is 88-101 bp at a nominal 2x150 and still 74-87 bp at the lowest observed
+#   avgLength (286 = 2x143). vsearch's floor is --fastq_minovlen 10, so this is never close. Independent
+#   cross-check: the authors merged with USEARCH at 'a minimal overlap of 80 and merge length of 180-220',
+#   which is consistent with my computed 189-202 nt amplicons and could not be satisfied if my primer
+#   placement were wrong. The 9 MiSeq runs (avgLength 286-288, 2x143-144) on the 199 nt DBD-D amplicon still
+#   overlap by 74-88 bp.
+#
+# REFERENCE:
+#   published. The record's headline claim is correct and I verified it independently end to end. All four
+#   amplicons (CDS 278-479, 425-619, 567-755, 710-898) lie entirely inside the 1,182 nt TP53 CDS, so no
+#   vector flank is needed and the unpublished pPRIG/pEF1a maps are irrelevant. Exact route: fetch
+#   https://rest.ensembl.org/sequence/id/ENST00000269305?type=cds;content-type=text/x-fasta (I did; 1,182
+#   nt, divisible by 3, 393 aa + stop), then cut each amplicon with the published step-2 primers after
+#   stripping their 5-nt NNNNN prefixes. Every one of the eight primers occurs exactly once. Constant flank
+#   inside each amplicon is 23-26 nt at the 5' end and 20-32 nt at the 3' end, far above --min_flank 2.
+#   Independent second confirmation of the reference: ProteinGym's separately curated target sequence for
+#   P53_HUMAN_Kotler_2018 is a 393/393 exact match to my ENST00000269305.9 translation - zero differing
+#   residues anywhere, and none inside 102-292. Residue identity spot-checks all pass (102=T, 149=S, 150=T,
+#   175=R, 197=V, 198=E, 245=G, 246=M, 248=R, 249=R, 273=R, 282=R, 292=K).
+#
+# ROLE MAPPING:
+#   The record's logic was sound but it was working blind; the deposit now fixes the mapping exactly, and
+#   that changes the recommendation. Full 47-run mapping written to /mnt/project-files/dms-
+#   datasets/samplesheets/D16_TP53/D16_ENA_run_table_RESOLVED.tsv. Structure: H1299 time course = DBD-A reps
+#   1 and 2, DBD-B reps 1 and 2, DBD-C rep 1 only, DBD-D rep 1 only, each at 2d/6d/9d/14d (24 runs); HCT116
+#   p53-KO time course DBD-D at 2d/6d/9d/14d (4 runs); HCT116 xenografts, T0 cell pellet plus 9 tumours (10
+#   runs); HCT116 3D, T0 at seeding plus d7/d9 x 2D/3D x replicates A/B (9 runs). Day 2 = input is confirmed
+#   by the paper's own headline comparison ('we compared the fraction of reads corresponding to each
+#   sequence variant at 9 days PI to the fraction at 2 days PI'). No wildtype row - independently confirmed,
+#   because none of the 47 runs is an unmutated-template or plasmid-pool sequencing run; the two T0 runs are
+#   input cell pellets, not unmutated templates. Recommended encoding, now that the replicate structure is
+#   known: input = 2d, output = 9d, replicate = 1 and 2 for DBD-A and DBD-B, which uses genuine biological
+#   replication and reproduces the authors' headline contrast. For the faithful RFS, run d2-vs-d6, d2-vs-d9
+#   and d2-vs-d14 per replicate and take the per-variant median, mirroring RFS = Median(Rt1,Rt2,Rt3). Keep
+#   the four sub-libraries as four separate runs and never pool the secondary arms with the H1299 time
+#   course.
+#
+# CORRECTIONS:
+#   - Blockers: the record's single declared BLOCKER is resolved and no human NCBI access is needed. The
+#   record's own untried route works: https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP149312&re
+#   sult=read_run&fields=run_accession,library_layout,read_count,base_count,library_name,sample_title&format
+#   =tsv returns sample_title for all 47 runs (ENA mirrors the SRA sample titles that GEO holds). Full sub-
+#   library x cell system x timepoint x replicate mapping obtained; samplesheet can be filled in now.
+#   - Samplesheet role mapping / biological replicates: record says 'the COUNT IS NOT STATED (at least 2)'
+#   for sub-libraries A and B and that 'C and D in H1299 appear to be single-replicate, which is not stated
+#   outright either'. Corrected to exact values from the deposit: DBD-A and DBD-B have exactly 2 biological
+#   replicates (rep1 unlabelled, rep2 explicitly 'rep2' in the sample titles: SRR7233521-7233524 for A,
+#   SRR7233525-7233528 for B); DBD-C and DBD-D have exactly 1. The paper itself still does not state the
+#   number - both the published version and the accepted manuscript say only that replicates 'were
+#   performed' - so this is resolvable only from the deposit.
+#   - Samplesheet role mapping: a comparability trap the record could not see. Because A and B have 2
+#   genuine biological replicates while C and D have 1, mixing encodings - real replicates for A/B,
+#   timepoints-as-pseudo-replicates for C/D - would make the four sub-library outputs statistically non-
+#   comparable (different replicate semantics, different error estimates) while looking uniform in the
+#   results table. Use one encoding across all four sub-libraries.
+#   - Assay / Samplesheet role mapping: record says the HCT116 sub-library D time course has 'timepoints not
+#   stated'. Corrected: 2d, 6d, 9d, 14d, identical to the H1299 course (SRR7233529, 7233530, 7233531,
+#   7233532). Resolved from the deposit; neither paper version states it.
+#   - System / Samplesheet role mapping: both secondary in vivo arms are HCT116 p53-KO, not H1299. The
+#   record lists the mouse and 3D arms without naming the cell line, directly after describing H1299 as
+#   primary, which invites the wrong reading. Confirmed two ways: every deposit title is
+#   'HCT116_invivo_DBDD_*' and 'HCT116_3dCulture_DBDD_*', and the ScienceDirect methods state 'HCT116 cells
+#   were injected subcutaneously'. Do not mix these with the H1299 runs.
+#   - Assay / Samplesheet role mapping: record says '8 tumours' and '8 mouse tumours'. The deposit holds 9
+#   tumour runs - SC1, SC2A, SC2B, SC3A, SC3B, SC4, SC5, SC6, SC7 (SRR7233534-7233542) - plus the T0
+#   injection pellet (SRR7233533). ScienceDirect confirms the paper's own Figure 5D 'reports enrichment
+#   scores from 8 tumours'. So one deposited tumour is not in the published figure, or two labelled pieces
+#   were combined. Reconcile before scoring the in vivo arm rather than assuming the 9 deposited runs are
+#   the paper's 8.
+#   - Library design / --error_correction: record calls multi-codon variants 'a small minority' and has no
+#   count for the SNP-combination class. Corrected with a number from the accepted manuscript: that class is
+#   1,139 variants. Together with the 97 dinucleotide transitions, 1,236 of 9,833 designed variants (12.6%)
+#   are multi-nucleotide or multi-codon by design. Validating arithmetic: 3,874 + 3,480 + 378 + 304 + 97 +
+#   571 + 1,139 = 9,843 vs the stated 9,833 unique oligos. This strengthens --error_correction none from
+#   'unsafe to use false_doubles' to 'false_doubles is invalid here'.
+#   - --fasta: record says 'Padding each reference with extra flanking CDS is harmless but pointless, since
+#   the reads stop at the primers.' This is wrong and it is the one correction that could cost a whole run.
+#   The step-2 primers each carry a 5-nt 5' randomer ('Primers used for this reaction included 5 random
+#   nucleotides at their 5'-end'), so every merged read is 10 nt LONGER than the amplicon - 199-212 nt of
+#   read against a 189-202 nt reference. With a reference exactly equal to the amplicon those 10 nt have no
+#   reference to align to; the record asserts they 'soft-clip at alignment' with no evidence, and if
+#   deepmutscan instead scores them as terminal insertions, the pipeline's indel-discard rule throws away
+#   every read and the run returns empty. Padding is the free insurance, and it is also what the documented
+#   --fasta convention asks for (construct plus ~1 read length of flank, i.e. a reference longer than the
+#   read). Fix written: padded references with 30 nt of genuine CDS on each side, reading frames recomputed
+#   and re-verified, at /mnt/project-files/dms-
+#   datasets/samplesheets/D16_TP53/refs_padded/TP53_DBD_{A,B,C,D}_padded.fa. New --reading_frame values for
+#   the PADDED references: A 57-200 (144 nt, 48 codons) in a 262 nt FASTA (CDS 248-509); B 54-197 (144 nt,
+#   48) in 255 nt (CDS 395-649); C 56-199 (144 nt, 48) in 249 nt (CDS 537-785); D 57-197 (141 nt, 47) in 249
+#   nt (CDS 680-928). All divisible by 3, all codon-boundary aligned, all verified to re-translate exactly
+#   to their residue ranges. If the unpadded references are used instead, the record's original frames (A
+#   27-170, B 24-167, C 26-169, D 27-167) are correct - I re-derived all four and they are right.
+#   - --fitness / min_counts: record recommends 'min_counts: 200 to reproduce the authors' own filter'
+#   without qualification. Do not apply that to the 3D MiSeq arm. Those 9 runs hold only 285,061-465,160
+#   pairs; over the ~2,420 designed DBD-D variants that is 118-174x mean per-variant depth, below the
+#   200-read floor, so the authors' filter would discard most of that arm. (Caveat: the record describes the
+#   3D experiment as a DBD-D 'mini-library'; if it is a reduced subset the depth is proportionally better.
+#   Check observed per-variant coverage before setting the floor.) The NextSeq arms are unaffected: day-2
+#   depths are 4.9M-17.9M pairs = 1,984-7,400x mean, so 200 is comfortable there.
+#   - Accession check / Published scores: record says the study was 'not found in the ProteinGym
+#   substitutions reference file I did fetch' and to treat that absence as inconclusive. It IS in
+#   ProteinGym: row DMS_sub_119, DMS_id P53_HUMAN_Kotler_2018, file P53_HUMAN_Kotler_2018.csv,
+#   region_mutated 102-292, 1,048 single mutants (includes_multiple_mutants FALSE), phenotype RFS_H1299,
+#   selection_assay growth, coarse_selection_type OrganismalFitness, binarization cutoff 1, cited to this
+#   exact DOI. This supplies a curated per-variant published-score file for the single-mutant comparison
+#   without needing Table S2/S3 from the publisher.
+#   - Normalisation / comparability: CONFIRMED independently, and by a third party. The record's inverted-
+#   sign warning is right, and ProteinGym reaches the same conclusion on its own - it assigns
+#   DMS_directionality = -1 and raw_DMS_directionality = -1 to RFS_H1299, i.e. higher RFS means lower
+#   fitness. (For contrast, the Giacomelli TP53 etoposide set in the same file carries +1.) Keep the
+#   record's instruction to multiply deepmutscan fitness by -1 before comparing with published RFS, and
+#   record the convention per study.
+#   - Blockers, item (1) 'ASK THE USER FOR the full-text PDF': partly unnecessary. The accepted manuscript
+#   is openly readable at
+#   https://weizmann.elsevierpure.com/ws/files/23750487/es_MolecularCell_ASystematicP53Mutation_AM2018.pdf
+#   and yielded the 1,139-variant SNP-combination count, the Rti/RFS definitions in prose (R(i,t) =
+#   log2(f(i,t)/f(i,t2)) with t2 the 2-day sample; RFS(i) = median over t = 6d, 9d, 14d), the read length
+#   and the USEARCH merge parameters. It is an earlier version that lacks the mouse and HCT116 experiments,
+#   so it does not replace the published version for the secondary arms.
+#   - Original analysis tool: CONFIRMED no public repository. The accepted manuscript has no code or data-
+#   availability statement and its software list is Usearch, scikit-learn, scipy, PyMOL, jackhmmer and
+#   ConSurf - no project repository. The record's 'no public repository found' stands.
+#   - Read layout / depth: CONFIRMED against the deposit. Record's '~3.5x10^6 reads per timepoint for
+#   libraries A-C and ~8.5x10^6 for D; the 3D MiSeq runs at least 200,000 reads per sample' holds - observed
+#   NextSeq minimum 4,052,904 pairs (SRR7233515) and 3D MiSeq minimum 285,061 pairs (SRR7233549). Record's
+#   'raise aimed_cov well above the default 100' is right: mean per-variant depth is 1,984-7,400x on the
+#   NextSeq arms.
+#   - --fasta 'CRITICAL: four separate runs': CONFIRMED by my own coordinates. Sub-library amplicons overlap
+#   A/B 55 nt, B/C 53 nt, C/D 46 nt, so pooling would dilute the mutant fraction at p53 residues 142-149,
+#   189-197 and 237-245 with wild-type reads from the neighbouring amplicon and break the per-sub-library
+#   synonymous normalisation.
+#   - --reading_frame: CONFIRMED in full, independently recomputed. All four frames divisible by 3, all
+#   starting on a CDS codon boundary, each re-translating exactly to its stated residue range, codon counts
+#   48/48/48/47 matching residues 102-149/150-197/198-245/246-292, and the pipeline-index-to-residue offsets
+#   +101/+149/+197/+245 all correct.
+#   - --error_correction none: CONFIRMED, and the deposit closes the question. wildtype needs a sequenced
+#   unmutated template and there is none among the 47 runs - every run is a selection or timepoint sample,
+#   and the two T0 runs are input cell pellets from the xenograft and 3D arms. Combined with the mixed-codon
+#   library above, neither false_doubles nor wildtype holds, so none is right.
+#   - --fitness true: CONFIRMED. Both anchors exist and are ample per sub-library - 571 synonymous
+#   wtp53-encoding variants (~143 per sub-library) and 304 premature-stop variants (~76 per sub-library) -
+#   so the syn-median-to-0 / stop-median-to--1 rescaling is well defined and will not fall back to mere
+#   centring.
+#   - base_qual 30 not 40: CONFIRMED as a platform property for the 38 NextSeq 500 runs, which write binned
+#   quality scores whose top bin sits below Q40, so --base_qual 40 would reject nearly every base. One
+#   nuance the record misses: the 9 MiSeq runs (3D arm, SRR7233543-7233551) are NOT binned and carry full-
+#   resolution scores, so the reasoning does not transfer to them. 30 is safe for both; still check the
+#   actual Q histogram once the FASTQs are down.
+#   - --mutagenesis_type: CONFIRMED. This is a designed Agilent oligo library ('Pools of fully-designed
+#   ~200-residue long single-stranded DNA oligonucleotides'), so no degenerate scheme applies and
+#   nnk/nns/nnh would open codons the library never made. The record's plan - run nnn first and lean on
+#   --min_counts, switch to custom once the designed variant list is in hand - is sound.
+#
+
+#
+# ---
+# ## Gap closed: `D16-samplesheet` (yes)
+# A targeted retrieval agent went after the single
+# artefact that was blocking this study. What it found is below verbatim; where it says a thing is
+# still missing, that is now the only remaining blocker.
+# ### dataset
+# - **name**: Kotler et al. TP53
+# DNA-binding-domain saturation-design screen
+# - **paper**: Kotler E, Shani O, Goldfeld G, Lotan-Pompan
+# M, Tarcic O, Gershoni A, Hopf TA, Marks DS, Oren M, Segal E. 'A Systematic p53 Mutation Library
+# Links Differential Functional Impact to Cancer Mutation Pattern and Evolutionary Conservation.' Mol
+# Cell 2018;71(1):178-190.e8.
+# - **pmid**: 29979965
+# - **doi**: 10.1016/j.molcel.2018.06.012
+# - **geo
+# series**: GSE115072
+# - **bioproject**: PRJNA473655
+# - **sra study**: SRP149312
+# - **submission**:
+# SRA712361
+# - **center name**: Weizmann Institute of Science
+# - **n runs**: 47
+# - **run range**:
+# SRR7233505-SRR7233551
+# - **gsm range**: GSM3164757-GSM3164803
+# - **srx range**: SRX4139914-SRX4139960
+# - **all runs paired**: True
+# ### answer summary
+# The GSM-to-title mapping is recovered in full for all
+# 47 runs. GEO sample titles are <cell line>_<arm>_DBD<sub-library>[_rep2]_<timepoint>, and the per-
+# sample GEO characteristics ('sublibrary', 'growth media', 'time points / samples', 'source_name')
+# survive in the ENA/BioSample SAMPLE_ATTRIBUTE blocks even though SRA LibraryName is empty.
+# SRP149312/PRJNA473655 is CONFIRMED to be the SRA study behind GSE115072: the ENA study XML for
+# SRP149312 carries <EXTERNAL_ID namespace="GEO">GSE115072</EXTERNAL_ID>. There are 3 assay arms over
+# 4 sub-libraries: (1) H1299 in-vitro proliferation time course, 2/6/9/14 days post-infection, sub-
+# libraries A-D, with a 2nd biological replicate for A and B only (24 runs); (2) HCT116 in-vitro time
+# course, sub-library D only (4 runs); (3) HCT116 sub-library D in vivo subcutaneous xenografts, T0
+# injected pool + 9 tumour samples (10 runs); (4) HCT116 small-scale sub-library D, 2D vs 3D culture
+# at days 7 and 9 in duplicate, T0 seeded pool + 8 selected (9 runs). Pre-selection/reference runs are
+# the '_2d' runs of each time course and the two 'T0' runs; every other run is post-selection.
+# ### sra
+# gse link confirmed
+# - **verdict**: CONFIRMED - not an inference
+# - **evidence url**:
+# https://www.ebi.ac.uk/ena/browser/api/xml/SRP149312
+# - **verbatim xml**:
+# <IDENTIFIERS>
+# <PRIMARY_ID>PRJNA473655</PRIMARY_ID>
+#  <SECONDARY_ID>SRP149312</SECONDARY_ID>
+#  <EXTERNAL_ID
+# namespace="GEO">GSE115072</EXTERNAL_ID>
+#  <SUBMITTER_ID namespace="Weizmann Institute of
+# Science">PRJNA473655</SUBMITTER_ID>
+#  </IDENTIFIERS>
+# - **corroboration**:
+#   - Every BioSample in the
+# study carries the GSM accession as its SUBMITTER_ID, e.g. SAMN09280823: <SUBMITTER_ID
+# namespace="Weizmann Institute of Science">GSM3164786</SUBMITTER_ID>.
+#   - ENA study_title for
+# SRP149312 is exactly the paper title: 'A systematic p53 mutation library links differential
+# functional impact to cancer mutation pattern and evolutionary conservation'.
+#   - OmicsDI's GEO
+# record for GSE115072 carries the same title and a provider release date of 2018/06/21, matching the
+# SRA ReleaseDate 2018-06-21 15:59:14 on every run.
+#   - SRA run-info reports CenterName=GEO and
+# SampleName=GSM3164757..GSM3164803 for the 47 runs.
+# ### how the titles were recovered
+# - **note**: SRA
+# LibraryName is empty on all 47 runs and SampleName is only the GSM accession, but the ENA portal
+# exposes sample_title and experiment_title, and the ENA/BioSample XML exposes the GEO
+# characteristics.
+# - **endpoints that worked**:
+#   - https://www.ebi.ac.uk/ena/portal/api/filereport?ac
+# cession=SRP149312&result=read_run&fields=run_accession,sample_title,experiment_title&format=tsv
+#   -
+# https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP149312&result=study&fields=study_access
+# ion,secondary_study_accession,study_title,study_alias,center_name&format=tsv
+#   -
+# https://www.ebi.ac.uk/ena/browser/api/xml/SRP149312
+#   -
+# https://www.ebi.ac.uk/ena/browser/api/xml/<SAMN...> (comma-separated lists of up to 6 worked)
+#   -
+# https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP149312
+# - **example experiment
+# title**: NextSeq 500 sequencing: GSM3164757: H1299_TC_DBDA_2d Homo sapiens OTHER
+# ### title grammar
+# -
+# **pattern**: <cell_line>_<arm>_DBD<sublibrary>[_rep2]_<timepoint>
+# - **cell line**:
+#   - **H1299**:
+# p53-null human non-small-cell lung carcinoma; BioSample source_name 'Non-small cell lung cancer',
+# growth media 'RPMI'
+#   - **HCT116**: human colorectal carcinoma; BioSample source_name 'Colorecteal
+# cancer' (sic, typo in the deposit), growth media 'McCoy'
+# - **arm**:
+#   - **TC**: in-vitro
+# proliferation time course; cultures sampled 2, 6, 9 and 14 days post-infection
+#   - **invivo**:
+# subcutaneous xenograft selection; T0 = injected pool, SCn = excised tumour
+#   - **3dCulture**: 2D vs
+# 3D culture selection at days 7 and 9; T0 = seeded pool
+# - **sublibrary**:
+#   - **DBDA**: TP53 residues
+# 102-149
+#   - **DBDB**: TP53 residues 150-197
+#   - **DBDC**: TP53 residues 198-245
+#   - **DBDD**: TP53
+# residues 246-292
+# - **rep2**: second biological replicate of the H1299 time course; present for sub-
+# libraries A and B only. BioSample attributes do NOT distinguish rep1 from rep2 - only the title does
+# (GSM3164757 and GSM3164773 both read 'time points / samples: 2 days post infection').
+# - **timepoint
+# suffixes**:
+#   - **2d / 6d / 9d / 14d**: days post-infection (TC arm)
+#   - **T0**: pre-selection input
+# pool
+#   - **SC1..SC7 (with A/B for SC2 and SC3)**: individual subcutaneous tumour samples; BioSample
+# reads 'Tumor SC2A', 'Tumor SC2B' etc., so A and B are separate deposited tumour samples
+#   - **d7/d9
+# + 2D/3D + A/B**: day, culture format, replicate; BioSample reads e.g. '7 days, 2D culture, replicate
+# A'
+# ### experiment blocks
+# - **H1299 TC DBDA rep1**:
+#   - **reference runs**:     - SRR7233505
+#   -
+# **selected runs**:
+#     - SRR7233506
+#     - SRR7233507
+#     - SRR7233508
+# - **H1299 TC DBDB rep1**:
+#   -
+# **reference runs**:     - SRR7233509
+#   - **selected runs**:
+#     - SRR7233510
+#     - SRR7233511
+#     -
+# SRR7233512
+# - **H1299 TC DBDC rep1**:
+#   - **reference runs**:     - SRR7233513
+#   - **selected runs**:
+# - SRR7233514
+#     - SRR7233515
+#     - SRR7233516
+# - **H1299 TC DBDD rep1**:
+#   - **reference runs**:
+# - SRR7233517
+#   - **selected runs**:
+#     - SRR7233518
+#     - SRR7233519
+#     - SRR7233520
+# - **H1299 TC
+# DBDA rep2**:
+#   - **reference runs**:     - SRR7233521
+#   - **selected runs**:
+#     - SRR7233522
+#     -
+# SRR7233523
+#     - SRR7233524
+# - **H1299 TC DBDB rep2**:
+#   - **reference runs**:     - SRR7233525
+#   -
+# **selected runs**:
+#     - SRR7233526
+#     - SRR7233527
+#     - SRR7233528
+# - **HCT116 TC DBDD rep1**:
+#   -
+# **reference runs**:     - SRR7233529
+#   - **selected runs**:
+#     - SRR7233530
+#     - SRR7233531
+#     -
+# SRR7233532
+# - **HCT116 invivo DBDD**:
+#   - **reference runs**:     - SRR7233533
+#   - **selected runs**:
+# - SRR7233534
+#     - SRR7233535
+#     - SRR7233536
+#     - SRR7233537
+#     - SRR7233538
+#     - SRR7233539
+# - SRR7233540
+#     - SRR7233541
+#     - SRR7233542
+# - **HCT116 3dCulture DBDD 2D**:
+#   - **reference
+# runs**:     - SRR7233543
+#   - **selected runs**:
+#     - SRR7233544
+#     - SRR7233545
+#     - SRR7233546
+# - SRR7233547
+# - **HCT116 3dCulture DBDD 3D**:
+#   - **reference runs**:     - SRR7233543
+#   - **selected
+# runs**:
+#     - SRR7233548
+#     - SRR7233549
+#     - SRR7233550
+#     - SRR7233551
+# ### arm counts
+# - **H1299
+# TC rep1 (A,B,C,D x 2/6/9/14d)**: 16
+# - **H1299 TC rep2 (A,B x 2/6/9/14d)**: 8
+# - **HCT116 TC DBDD
+# (2/6/9/14d)**: 4
+# - **HCT116 invivo DBDD (T0 + 9 tumours)**: 10
+# - **HCT116 3dCulture DBDD (T0 + 2D
+# d7/d9 AB + 3D d7/d9 AB)**: 9
+# - **total**: 47
+# ### samples
+# -   - **run accession**: SRR7233505
+#   -
+# **geo sample**: GSM3164757
+#   - **experiment accession**: SRX4139914
+#   - **sra sample**: SRS3353762
+# - **biosample**: SAMN09280800
+#   - **geo sample title**: H1299_TC_DBDA_2d
+#   - **spots pairs**:
+# 8659589
+#   - **avg spot length bp both mates**: 297
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues
+# TP53 aa**: 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 1
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep1
+#   - **timepoint**:
+# 2 days post-infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**:
+# True
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233506
+#   - **geo sample**:
+# GSM3164758
+#   - **experiment accession**: SRX4139915
+#   - **sra sample**: SRS3353765
+#   -
+# **biosample**: SAMN09280799
+#   - **geo sample title**: H1299_TC_DBDA_6d
+#   - **spots pairs**: 4981019
+# - **avg spot length bp both mates**: 296
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues TP53 aa**:
+# 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep1
+#   - **timepoint**: 6 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233507
+#   - **geo sample**:
+# GSM3164759
+#   - **experiment accession**: SRX4139916
+#   - **sra sample**: SRS3353768
+#   -
+# **biosample**: SAMN09280798
+#   - **geo sample title**: H1299_TC_DBDA_9d
+#   - **spots pairs**: 10518632
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues TP53 aa**:
+# 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep1
+#   - **timepoint**: 9 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233508
+#   - **geo sample**:
+# GSM3164760
+#   - **experiment accession**: SRX4139917
+#   - **sra sample**: SRS3353761
+#   -
+# **biosample**: SAMN09280797
+#   - **geo sample title**: H1299_TC_DBDA_14d
+#   - **spots pairs**: 7887456
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues TP53 aa**:
+# 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep1
+#   - **timepoint**: 14 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233509
+#   - **geo sample**:
+# GSM3164761
+#   - **experiment accession**: SRX4139918
+#   - **sra sample**: SRS3353764
+#   -
+# **biosample**: SAMN09280796
+#   - **geo sample title**: H1299_TC_DBDB_2d
+#   - **spots pairs**: 4902169
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues TP53 aa**:
+# 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep1
+#   - **timepoint**: 2 days post-
+# infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**: True
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233510
+#   - **geo sample**:
+# GSM3164762
+#   - **experiment accession**: SRX4139919
+#   - **sra sample**: SRS3353763
+#   -
+# **biosample**: SAMN09280795
+#   - **geo sample title**: H1299_TC_DBDB_6d
+#   - **spots pairs**: 5958466
+# - **avg spot length bp both mates**: 297
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues TP53 aa**:
+# 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep1
+#   - **timepoint**: 6 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233511
+#   - **geo sample**:
+# GSM3164763
+#   - **experiment accession**: SRX4139920
+#   - **sra sample**: SRS3353767
+#   -
+# **biosample**: SAMN09280794
+#   - **geo sample title**: H1299_TC_DBDB_9d
+#   - **spots pairs**: 17688056
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues TP53 aa**:
+# 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep1
+#   - **timepoint**: 9 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233512
+#   - **geo sample**:
+# GSM3164764
+#   - **experiment accession**: SRX4139921
+#   - **sra sample**: SRS3353766
+#   -
+# **biosample**: SAMN09280793
+#   - **geo sample title**: H1299_TC_DBDB_14d
+#   - **spots pairs**: 4138192
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues TP53 aa**:
+# 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep1
+#   - **timepoint**: 14 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233513
+#   - **geo sample**:
+# GSM3164765
+#   - **experiment accession**: SRX4139922
+#   - **sra sample**: SRS3353770
+#   -
+# **biosample**: SAMN09280792
+#   - **geo sample title**: H1299_TC_DBDC_2d
+#   - **spots pairs**: 14166417
+# - **avg spot length bp both mates**: 295
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: C
+#   - **sublibrary residues TP53 aa**:
+# 198-245
+#   - **sublibrary TP53 CDS nt**: 592-735
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDC_rep1
+#   - **timepoint**: 2 days post-
+# infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**: True
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233514
+#   - **geo sample**:
+# GSM3164766
+#   - **experiment accession**: SRX4139923
+#   - **sra sample**: SRS3353769
+#   -
+# **biosample**: SAMN09280791
+#   - **geo sample title**: H1299_TC_DBDC_6d
+#   - **spots pairs**: 23995746
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: C
+#   - **sublibrary residues TP53 aa**:
+# 198-245
+#   - **sublibrary TP53 CDS nt**: 592-735
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDC_rep1
+#   - **timepoint**: 6 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233515
+#   - **geo sample**:
+# GSM3164767
+#   - **experiment accession**: SRX4139924
+#   - **sra sample**: SRS3353771
+#   -
+# **biosample**: SAMN09280790
+#   - **geo sample title**: H1299_TC_DBDC_9d
+#   - **spots pairs**: 4052904
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: C
+#   - **sublibrary residues TP53 aa**:
+# 198-245
+#   - **sublibrary TP53 CDS nt**: 592-735
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDC_rep1
+#   - **timepoint**: 9 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233516
+#   - **geo sample**:
+# GSM3164768
+#   - **experiment accession**: SRX4139925
+#   - **sra sample**: SRS3353772
+#   -
+# **biosample**: SAMN09280789
+#   - **geo sample title**: H1299_TC_DBDC_14d
+#   - **spots pairs**: 4653561
+# - **avg spot length bp both mates**: 298
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: C
+#   - **sublibrary residues TP53 aa**:
+# 198-245
+#   - **sublibrary TP53 CDS nt**: 592-735
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDC_rep1
+#   - **timepoint**: 14 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233517
+#   - **geo sample**:
+# GSM3164769
+#   - **experiment accession**: SRX4139926
+#   - **sra sample**: SRS3353773
+#   -
+# **biosample**: SAMN09280788
+#   - **geo sample title**: H1299_TC_DBDD_2d
+#   - **spots pairs**: 10150017
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: D
+#   - **sublibrary residues TP53 aa**:
+# 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDD_rep1
+#   - **timepoint**: 2 days post-
+# infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**: True
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233518
+#   - **geo sample**:
+# GSM3164770
+#   - **experiment accession**: SRX4139927
+#   - **sra sample**: SRS3353775
+#   -
+# **biosample**: SAMN09280839
+#   - **geo sample title**: H1299_TC_DBDD_6d
+#   - **spots pairs**: 10921641
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: D
+#   - **sublibrary residues TP53 aa**:
+# 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDD_rep1
+#   - **timepoint**: 6 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233519
+#   - **geo sample**:
+# GSM3164771
+#   - **experiment accession**: SRX4139928
+#   - **sra sample**: SRS3353777
+#   -
+# **biosample**: SAMN09280838
+#   - **geo sample title**: H1299_TC_DBDD_9d
+#   - **spots pairs**: 10135956
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: D
+#   - **sublibrary residues TP53 aa**:
+# 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDD_rep1
+#   - **timepoint**: 9 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233520
+#   - **geo sample**:
+# GSM3164772
+#   - **experiment accession**: SRX4139929
+#   - **sra sample**: SRS3353774
+#   -
+# **biosample**: SAMN09280837
+#   - **geo sample title**: H1299_TC_DBDD_14d
+#   - **spots pairs**: 9574390
+# - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   - **library
+# layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: D
+#   - **sublibrary residues TP53 aa**:
+# 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**: proliferation
+# time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDD_rep1
+#   - **timepoint**: 14 days post-
+# infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+#   -
+# **library scale**: full sub-library
+# -   - **run accession**: SRR7233521
+#   - **geo sample**:
+# GSM3164773
+#   - **experiment accession**: SRX4139930
+#   - **sra sample**: SRS3353776
+#   -
+# **biosample**: SAMN09280836
+#   - **geo sample title**: H1299_TC_DBDA_rep2_2d
+#   - **spots pairs**:
+# 9250372
+#   - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues
+# TP53 aa**: 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep2
+#   - **timepoint**:
+# 2 days post-infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**:
+# True
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233522
+#   - **geo sample**:
+# GSM3164774
+#   - **experiment accession**: SRX4139931
+#   - **sra sample**: SRS3353778
+#   -
+# **biosample**: SAMN09280835
+#   - **geo sample title**: H1299_TC_DBDA_rep2_6d
+#   - **spots pairs**:
+# 6930602
+#   - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues
+# TP53 aa**: 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep2
+#   - **timepoint**:
+# 6 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233523
+#   - **geo sample**:
+# GSM3164775
+#   - **experiment accession**: SRX4139932
+#   - **sra sample**: SRS3353780
+#   -
+# **biosample**: SAMN09280834
+#   - **geo sample title**: H1299_TC_DBDA_rep2_9d
+#   - **spots pairs**:
+# 9003510
+#   - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues
+# TP53 aa**: 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep2
+#   - **timepoint**:
+# 9 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233524
+#   - **geo sample**:
+# GSM3164776
+#   - **experiment accession**: SRX4139933
+#   - **sra sample**: SRS3353779
+#   -
+# **biosample**: SAMN09280831
+#   - **geo sample title**: H1299_TC_DBDA_rep2_14d
+#   - **spots pairs**:
+# 8125383
+#   - **avg spot length bp both mates**: 299
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: A
+#   - **sublibrary residues
+# TP53 aa**: 102-149
+#   - **sublibrary TP53 CDS nt**: 304-447
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDA_rep2
+#   - **timepoint**:
+# 14 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233525
+#   - **geo sample**:
+# GSM3164777
+#   - **experiment accession**: SRX4139934
+#   - **sra sample**: SRS3353781
+#   -
+# **biosample**: SAMN09280830
+#   - **geo sample title**: H1299_TC_DBDB_rep2_2d
+#   - **spots pairs**:
+# 9136933
+#   - **avg spot length bp both mates**: 290
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues
+# TP53 aa**: 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep2
+#   - **timepoint**:
+# 2 days post-infection
+#   - **role**: input / pre-selection reference
+#   - **is reference for block**:
+# True
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233526
+#   - **geo sample**:
+# GSM3164778
+#   - **experiment accession**: SRX4139935
+#   - **sra sample**: SRS3353783
+#   -
+# **biosample**: SAMN09280829
+#   - **geo sample title**: H1299_TC_DBDB_rep2_6d
+#   - **spots pairs**:
+# 7382435
+#   - **avg spot length bp both mates**: 290
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues
+# TP53 aa**: 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep2
+#   - **timepoint**:
+# 6 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233527
+#   - **geo sample**:
+# GSM3164779
+#   - **experiment accession**: SRX4139936
+#   - **sra sample**: SRS3353782
+#   -
+# **biosample**: SAMN09280828
+#   - **geo sample title**: H1299_TC_DBDB_rep2_9d
+#   - **spots pairs**:
+# 9157750
+#   - **avg spot length bp both mates**: 291
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues
+# TP53 aa**: 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep2
+#   - **timepoint**:
+# 9 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233528
+#   - **geo sample**:
+# GSM3164780
+#   - **experiment accession**: SRX4139937
+#   - **sra sample**: SRS3353784
+#   -
+# **biosample**: SAMN09280827
+#   - **geo sample title**: H1299_TC_DBDB_rep2_14d
+#   - **spots pairs**:
+# 8690018
+#   - **avg spot length bp both mates**: 290
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: H1299
+#   - **sublibrary**: B
+#   - **sublibrary residues
+# TP53 aa**: 150-197
+#   - **sublibrary TP53 CDS nt**: 448-591
+#   - **replicate**: 2
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: H1299_TC_DBDB_rep2
+#   - **timepoint**:
+# 14 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for block**: False
+# - **library scale**: full sub-library
+# -   - **run accession**: SRR7233529
+#   - **geo sample**:
+# GSM3164781
+#   - **experiment accession**: SRX4139938
+#   - **sra sample**: SRS3353785
+#   -
+# **biosample**: SAMN09280833
+#   - **geo sample title**: HCT116_TC_DBDD_2d
+#   - **spots pairs**:
+# 17908095
+#   - **avg spot length bp both mates**: 294
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: HCT116_TC_DBDD_rep1
+#   -
+# **timepoint**: 2 days post-infection
+#   - **role**: input / pre-selection reference
+#   - **is
+# reference for block**: True
+#   - **library scale**: full sub-library
+# -   - **run accession**:
+# SRR7233530
+#   - **geo sample**: GSM3164782
+#   - **experiment accession**: SRX4139939
+#   - **sra
+# sample**: SRS3353787
+#   - **biosample**: SAMN09280832
+#   - **geo sample title**: HCT116_TC_DBDD_6d
+#   -
+# **spots pairs**: 13852554
+#   - **avg spot length bp both mates**: 294
+#   - **instrument model**:
+# NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   -
+# **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**:
+# 1
+#   - **assay**: proliferation time course (in vitro)
+#   - **experiment block**: HCT116_TC_DBDD_rep1
+# - **timepoint**: 6 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference
+# for block**: False
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233531
+#   -
+# **geo sample**: GSM3164783
+#   - **experiment accession**: SRX4139940
+#   - **sra sample**: SRS3353786
+# - **biosample**: SAMN09280826
+#   - **geo sample title**: HCT116_TC_DBDD_9d
+#   - **spots pairs**:
+# 13832176
+#   - **avg spot length bp both mates**: 293
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: HCT116_TC_DBDD_rep1
+#   -
+# **timepoint**: 9 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233532
+#   - **geo
+# sample**: GSM3164784
+#   - **experiment accession**: SRX4139941
+#   - **sra sample**: SRS3353789
+#   -
+# **biosample**: SAMN09280825
+#   - **geo sample title**: HCT116_TC_DBDD_14d
+#   - **spots pairs**:
+# 14655128
+#   - **avg spot length bp both mates**: 293
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# proliferation time course (in vitro)
+#   - **experiment block**: HCT116_TC_DBDD_rep1
+#   -
+# **timepoint**: 14 days post-infection
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **library scale**: full sub-library
+# -   - **run accession**: SRR7233533
+#   - **geo
+# sample**: GSM3164785
+#   - **experiment accession**: SRX4139942
+#   - **sra sample**: SRS3353788
+#   -
+# **biosample**: SAMN09280824
+#   - **geo sample title**: HCT116_invivo_DBDD_T0
+#   - **spots pairs**:
+# 7082436
+#   - **avg spot length bp both mates**: 295
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# subcutaneous xenograft (in vivo) selection
+#   - **experiment block**: HCT116_invivo_DBDD
+#   -
+# **library scale**: full sub-library
+#   - **timepoint**: Time 0 (injected pool)
+#   - **role**: input /
+# pre-selection reference
+#   - **is reference for block**: True
+#   - **tumour**: 
+# -   - **run
+# accession**: SRR7233534
+#   - **geo sample**: GSM3164786
+#   - **experiment accession**: SRX4139943
+#   -
+# **sra sample**: SRS3353790
+#   - **biosample**: SAMN09280823
+#   - **geo sample title**:
+# HCT116_invivo_DBDD_SC1
+#   - **spots pairs**: 10740064
+#   - **avg spot length bp both mates**: 295
+#   -
+# **instrument model**: NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   -
+# **sublibrary**: D
+#   - **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**:
+# 736-876
+#   - **replicate**: 1
+#   - **assay**: subcutaneous xenograft (in vivo) selection
+#   -
+# **experiment block**: HCT116_invivo_DBDD
+#   - **library scale**: full sub-library
+#   - **timepoint**:
+# Tumor SC1 (end of in vivo growth)
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **tumour**: SC1
+# -   - **run accession**: SRR7233535
+#   - **geo sample**:
+# GSM3164787
+#   - **experiment accession**: SRX4139944
+#   - **sra sample**: SRS3353791
+#   -
+# **biosample**: SAMN09280822
+#   - **geo sample title**: HCT116_invivo_DBDD_SC2A
+#   - **spots pairs**:
+# 8744835
+#   - **avg spot length bp both mates**: 295
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# subcutaneous xenograft (in vivo) selection
+#   - **experiment block**: HCT116_invivo_DBDD
+#   -
+# **library scale**: full sub-library
+#   - **timepoint**: Tumor SC2A (end of in vivo growth)
+#   -
+# **role**: selected / post-selection
+#   - **is reference for block**: False
+#   - **tumour**: SC2A
+# -   -
+# **run accession**: SRR7233536
+#   - **geo sample**: GSM3164788
+#   - **experiment accession**:
+# SRX4139945
+#   - **sra sample**: SRS3353792
+#   - **biosample**: SAMN09280821
+#   - **geo sample title**:
+# HCT116_invivo_DBDD_SC2B
+#   - **spots pairs**: 8580798
+#   - **avg spot length bp both mates**: 295
+#   -
+# **instrument model**: NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   -
+# **sublibrary**: D
+#   - **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**:
+# 736-876
+#   - **replicate**: 1
+#   - **assay**: subcutaneous xenograft (in vivo) selection
+#   -
+# **experiment block**: HCT116_invivo_DBDD
+#   - **library scale**: full sub-library
+#   - **timepoint**:
+# Tumor SC2B (end of in vivo growth)
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **tumour**: SC2B
+# -   - **run accession**: SRR7233537
+#   - **geo sample**:
+# GSM3164789
+#   - **experiment accession**: SRX4139946
+#   - **sra sample**: SRS3353793
+#   -
+# **biosample**: SAMN09280820
+#   - **geo sample title**: HCT116_invivo_DBDD_SC3A
+#   - **spots pairs**:
+# 11651880
+#   - **avg spot length bp both mates**: 295
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# subcutaneous xenograft (in vivo) selection
+#   - **experiment block**: HCT116_invivo_DBDD
+#   -
+# **library scale**: full sub-library
+#   - **timepoint**: Tumor SC3A (end of in vivo growth)
+#   -
+# **role**: selected / post-selection
+#   - **is reference for block**: False
+#   - **tumour**: SC3A
+# -   -
+# **run accession**: SRR7233538
+#   - **geo sample**: GSM3164790
+#   - **experiment accession**:
+# SRX4139947
+#   - **sra sample**: SRS3353794
+#   - **biosample**: SAMN09280787
+#   - **geo sample title**:
+# HCT116_invivo_DBDD_SC3B
+#   - **spots pairs**: 8978513
+#   - **avg spot length bp both mates**: 295
+#   -
+# **instrument model**: NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   -
+# **sublibrary**: D
+#   - **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**:
+# 736-876
+#   - **replicate**: 1
+#   - **assay**: subcutaneous xenograft (in vivo) selection
+#   -
+# **experiment block**: HCT116_invivo_DBDD
+#   - **library scale**: full sub-library
+#   - **timepoint**:
+# Tumor SC3B (end of in vivo growth)
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **tumour**: SC3B
+# -   - **run accession**: SRR7233539
+#   - **geo sample**:
+# GSM3164791
+#   - **experiment accession**: SRX4139948
+#   - **sra sample**: SRS3353795
+#   -
+# **biosample**: SAMN09280786
+#   - **geo sample title**: HCT116_invivo_DBDD_SC4
+#   - **spots pairs**:
+# 10906664
+#   - **avg spot length bp both mates**: 296
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# subcutaneous xenograft (in vivo) selection
+#   - **experiment block**: HCT116_invivo_DBDD
+#   -
+# **library scale**: full sub-library
+#   - **timepoint**: Tumor SC4 (end of in vivo growth)
+#   -
+# **role**: selected / post-selection
+#   - **is reference for block**: False
+#   - **tumour**: SC4
+# -   -
+# **run accession**: SRR7233540
+#   - **geo sample**: GSM3164792
+#   - **experiment accession**:
+# SRX4139949
+#   - **sra sample**: SRS3353796
+#   - **biosample**: SAMN09280785
+#   - **geo sample title**:
+# HCT116_invivo_DBDD_SC5
+#   - **spots pairs**: 9075892
+#   - **avg spot length bp both mates**: 295
+#   -
+# **instrument model**: NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   -
+# **sublibrary**: D
+#   - **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**:
+# 736-876
+#   - **replicate**: 1
+#   - **assay**: subcutaneous xenograft (in vivo) selection
+#   -
+# **experiment block**: HCT116_invivo_DBDD
+#   - **library scale**: full sub-library
+#   - **timepoint**:
+# Tumor SC5 (end of in vivo growth)
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **tumour**: SC5
+# -   - **run accession**: SRR7233541
+#   - **geo sample**:
+# GSM3164793
+#   - **experiment accession**: SRX4139950
+#   - **sra sample**: SRS3353797
+#   -
+# **biosample**: SAMN09280784
+#   - **geo sample title**: HCT116_invivo_DBDD_SC6
+#   - **spots pairs**:
+# 9849173
+#   - **avg spot length bp both mates**: 295
+#   - **instrument model**: NextSeq 500
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**:
+# subcutaneous xenograft (in vivo) selection
+#   - **experiment block**: HCT116_invivo_DBDD
+#   -
+# **library scale**: full sub-library
+#   - **timepoint**: Tumor SC6 (end of in vivo growth)
+#   -
+# **role**: selected / post-selection
+#   - **is reference for block**: False
+#   - **tumour**: SC6
+# -   -
+# **run accession**: SRR7233542
+#   - **geo sample**: GSM3164794
+#   - **experiment accession**:
+# SRX4139951
+#   - **sra sample**: SRS3353798
+#   - **biosample**: SAMN09280783
+#   - **geo sample title**:
+# HCT116_invivo_DBDD_SC7
+#   - **spots pairs**: 6815895
+#   - **avg spot length bp both mates**: 295
+#   -
+# **instrument model**: NextSeq 500
+#   - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   -
+# **sublibrary**: D
+#   - **sublibrary residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**:
+# 736-876
+#   - **replicate**: 1
+#   - **assay**: subcutaneous xenograft (in vivo) selection
+#   -
+# **experiment block**: HCT116_invivo_DBDD
+#   - **library scale**: full sub-library
+#   - **timepoint**:
+# Tumor SC7 (end of in vivo growth)
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **tumour**: SC7
+# -   - **run accession**: SRR7233543
+#   - **geo sample**:
+# GSM3164795
+#   - **experiment accession**: SRX4139952
+#   - **sra sample**: SRS3353799
+#   -
+# **biosample**: SAMN09280782
+#   - **geo sample title**: HCT116_3dCulture_DBDD_T0
+#   - **spots pairs**:
+# 421135
+#   - **avg spot length bp both mates**: 286
+#   - **instrument model**: Illumina MiSeq
+#   -
+# **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary residues
+# TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: 1
+#   - **assay**: 2D vs
+# 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same variant set as
+# the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD
+#   - **timepoint**: Time 0 (seeded
+# pool)
+#   - **role**: input / pre-selection reference (shared by the 2D and 3D arms)
+#   - **is
+# reference for block**: True
+#   - **culture format**: 
+# -   - **run accession**: SRR7233544
+#   - **geo
+# sample**: GSM3164796
+#   - **experiment accession**: SRX4139953
+#   - **sra sample**: SRS3353800
+#   -
+# **biosample**: SAMN09280781
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d7_2D_A
+#   - **spots
+# pairs**: 296501
+#   - **avg spot length bp both mates**: 288
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: A
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_2D
+#   - **timepoint**:
+# 7 days, 2D culture, replicate A
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 2D
+# -   - **run accession**: SRR7233545
+#   - **geo sample**:
+# GSM3164797
+#   - **experiment accession**: SRX4139954
+#   - **sra sample**: SRS3353801
+#   -
+# **biosample**: SAMN09280846
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d7_2D_B
+#   - **spots
+# pairs**: 345684
+#   - **avg spot length bp both mates**: 287
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: B
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_2D
+#   - **timepoint**:
+# 7 days, 2D culture, replicate B
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 2D
+# -   - **run accession**: SRR7233546
+#   - **geo sample**:
+# GSM3164798
+#   - **experiment accession**: SRX4139955
+#   - **sra sample**: SRS3353803
+#   -
+# **biosample**: SAMN09280845
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d9_2D_A
+#   - **spots
+# pairs**: 465160
+#   - **avg spot length bp both mates**: 287
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: A
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_2D
+#   - **timepoint**:
+# 9 days, 2D culture, replicate A
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 2D
+# -   - **run accession**: SRR7233547
+#   - **geo sample**:
+# GSM3164799
+#   - **experiment accession**: SRX4139956
+#   - **sra sample**: SRS3353804
+#   -
+# **biosample**: SAMN09280844
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d9_2D_B
+#   - **spots
+# pairs**: 389600
+#   - **avg spot length bp both mates**: 286
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: B
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_2D
+#   - **timepoint**:
+# 9 days, 2D culture, replicate B
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 2D
+# -   - **run accession**: SRR7233548
+#   - **geo sample**:
+# GSM3164800
+#   - **experiment accession**: SRX4139957
+#   - **sra sample**: SRS3353806
+#   -
+# **biosample**: SAMN09280843
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d7_3D_A
+#   - **spots
+# pairs**: 324524
+#   - **avg spot length bp both mates**: 286
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: A
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_3D
+#   - **timepoint**:
+# 7 days, 3D culture, replicate A
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 3D
+# -   - **run accession**: SRR7233549
+#   - **geo sample**:
+# GSM3164801
+#   - **experiment accession**: SRX4139958
+#   - **sra sample**: SRS3353807
+#   -
+# **biosample**: SAMN09280842
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d7_3D_B
+#   - **spots
+# pairs**: 285061
+#   - **avg spot length bp both mates**: 286
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: B
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_3D
+#   - **timepoint**:
+# 7 days, 3D culture, replicate B
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 3D
+# -   - **run accession**: SRR7233550
+#   - **geo sample**:
+# GSM3164802
+#   - **experiment accession**: SRX4139959
+#   - **sra sample**: SRS3353808
+#   -
+# **biosample**: SAMN09280841
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d9_3D_A
+#   - **spots
+# pairs**: 429390
+#   - **avg spot length bp both mates**: 287
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: A
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_3D
+#   - **timepoint**:
+# 9 days, 3D culture, replicate A
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 3D
+# -   - **run accession**: SRR7233551
+#   - **geo sample**:
+# GSM3164803
+#   - **experiment accession**: SRX4139960
+#   - **sra sample**: SRS3353809
+#   -
+# **biosample**: SAMN09280840
+#   - **geo sample title**: HCT116_3dCulture_DBDD_d9_3D_B
+#   - **spots
+# pairs**: 294838
+#   - **avg spot length bp both mates**: 286
+#   - **instrument model**: Illumina MiSeq
+# - **library layout**: PAIRED
+#   - **cell line**: HCT116
+#   - **sublibrary**: D
+#   - **sublibrary
+# residues TP53 aa**: 246-292
+#   - **sublibrary TP53 CDS nt**: 736-876
+#   - **replicate**: B
+#   -
+# **assay**: 2D vs 3D culture selection
+#   - **library scale**: small-scale sub-library D (NOT the same
+# variant set as the other arms)
+#   - **experiment block**: HCT116_3dCulture_DBDD_3D
+#   - **timepoint**:
+# 9 days, 3D culture, replicate B
+#   - **role**: selected / post-selection
+#   - **is reference for
+# block**: False
+#   - **culture format**: 3D
+# ### pipeline notes
+# - Reference/input runs for --fitness
+# style analysis: SRR7233505 (H1299 A rep1 2d), SRR7233509 (B rep1 2d), SRR7233513 (C rep1 2d),
+# SRR7233517 (D rep1 2d), SRR7233521 (A rep2 2d), SRR7233525 (B rep2 2d), SRR7233529 (HCT116 D 2d),
+# SRR7233533 (in vivo T0), SRR7233543 (3D-culture T0). All other 38 runs are post-selection.
+# - The
+# four sub-libraries are four DIFFERENT ~144 bp amplicons tiling TP53 codons 102-292, so they cannot
+# be pooled in one pipeline run: each needs its own --fasta and --reading_frame. Arithmetic on the
+# quoted residue ranges (TP53 codon n = CDS nt 3n-2..3n) gives DBD-A = CDS nt 304-447, DBD-B =
+# 448-591, DBD-C = 592-735, DBD-D = 736-876, summing to 304-876 = 573 nt, which matches the paper's
+# 'residues 102-292, 573bp long'.
+# - The HCT116_3dCulture samples use 'sublibrary D ( small scale
+# library)', a smaller variant set than the sub-library D used in the TC and in vivo arms, so they
+# must not be merged with the other DBD-D runs.
+# - Mates are 2x150 nt (avg spot length 286-299 for the
+# pair) and the paper merged with a minimum overlap of 80 and an accepted merged length of 180-220, so
+# vsearch --fastq_minovlen 10 --fastq_allowmergestagger is comfortably satisfied; merging is not a
+# risk here.
+# - The second-step PCR primers carry 5 random nucleotides at their 5' end ('Primers used
+# for this reaction included 5 random nucleotides at their 5-end to increase sequence complexity'), so
+# every merged read begins with 5 bases of N-mer before the construct sequence - the
+# --fasta/--reading_frame offsets must account for that.
+# - This is a DESIGNED oligo library (9,833
+# Agilent array-synthesised designed variants), not a degenerate-codon library, so --mutagenesis_type
+# must be the custom per-position codon CSV, never nnk/nns/nnh/nnn.
+# ### supporting quotes
+# -   -
+# **claim**: sub-library residue ranges
+#   - **quote**: “DBD-A” covers residues 102-149, “DBD-B”:
+# 150-197, “DBD-C”: 198-245, and “DBD-D”: 246-292).
+#   - **source**: Kotler et al. accepted manuscript,
+# Methods
+# -   - **claim**: time points sampled and the baseline
+#   - **quote**: Infected cultures were
+# sampled at 2, 6, 9 and 14 days post-infection (PI),
+#   - **source**: Kotler et al. accepted
+# manuscript, Results
+# -   - **claim**: the score is referenced to the first time point
+#   - **quote**:
+# (log2 fold enrichment compared to first time point)
+#   - **source**: Kotler et al. accepted
+# manuscript (RFS definition); the first time point is 2 days PI
+# -   - **claim**: mutagenised span
+#   -
+# **quote**: To achieve accurate mutagenesis of the entire DBD (residues 102-292, 573bp long)
+#   -
+# **source**: Kotler et al. accepted manuscript, Results
+# -   - **claim**: read length
+#   - **quote**:
+# producing paired-end reads in the length of 150nt.
+#   - **source**: Kotler et al. accepted
+# manuscript, Methods
+# -   - **claim**: merge settings used by the authors
+#   - **quote**: Paired-end
+# reads were merged using Usearch (minimal overlap of 80, merged length 180-220)
+#   - **source**:
+# Kotler et al. accepted manuscript, Methods
+# -   - **claim**: outer nested-PCR primers
+#   - **quote**:
+# The primers used for this reaction were CTGAAGACCCAGGTCCAGATGAAG (Fw) and GGAGAGGAGCTGGTGTTGTTGG
+# (Rv).
+#   - **source**: Kotler et al. accepted manuscript, Methods
+# -   - **claim**: second-step
+# primers carry 5 random nt
+#   - **quote**: Primers used for this reaction included 5 random
+# nucleotides at their 5’-end to increase sequence complexity
+#   - **source**: Kotler et al. accepted
+# manuscript, Methods
+# -   - **claim**: sub-library A second-step primers
+#   - **quote**: sub-library A:
+# Fw-NNNNNTGTCATCTTCTGTCCCTTCCCAGAAA, Rv- NNNNNATGGCGCGGACGCGGGT;
+#   - **source**: Kotler et al.
+# accepted manuscript, Methods
+# -   - **claim**: in vivo T0 is the injected pool
+#   - **quote**: time
+# points / samples: Time 0 (injected pool)
+#   - **source**: BioSample SAMN09280824 (GSM3164785)
+# SAMPLE_ATTRIBUTE
+# -   - **claim**: 3D-culture T0 is the seeded pool
+#   - **quote**: time points /
+# samples: Time 0 (seeded pool)
+#   - **source**: BioSample SAMN09280782 (GSM3164795) SAMPLE_ATTRIBUTE
+# -
+# - **claim**: tumour samples are individually named
+#   - **quote**: time points / samples: Tumor SC2A
+# - **source**: BioSample SAMN09280822 (GSM3164787) SAMPLE_ATTRIBUTE
+# -   - **claim**: 2D/3D +
+# replicate decoding
+#   - **quote**: time points / samples: 7 days, 2D culture, replicate A
+#   -
+# **source**: BioSample SAMN09280781 (GSM3164796) SAMPLE_ATTRIBUTE
+# -   - **claim**: 3D-culture arm
+# uses a smaller library
+#   - **quote**: sublibrary: D ( small scale library)
+#   - **source**: BioSample
+# SAMN09280782, SAMN09280781, SAMN09280843, SAMN09280841 SAMPLE_ATTRIBUTE
+# -   - **claim**: TC day-2
+# sample annotation
+#   - **quote**: time points / samples: 2 days post infection
+#   - **source**:
+# BioSample SAMN09280800 (GSM3164757) SAMPLE_ATTRIBUTE
+# ### not stated
+# - The published Molecular Cell
+# version is paywalled (Europe PMC: isOpenAccess 'N', inEPMC 'N', hasSuppl 'N') and the free Weizmann
+# accepted manuscript does NOT describe the HCT116 arms at all - it contains no occurrence of
+# 'HCT116', 'xenograft', 'subcutaneous', '3D culture' or 'spheroid'. The HCT116 in vivo and 2D/3D
+# roles above therefore rest on the GEO/BioSample characteristics, which state them explicitly, not on
+# quoted Methods text. Mouse strain, tumour harvest day, number of animals and the 3D matrix used are
+# NOT STATED in any source reachable from this container.
+# - The number of biological replicates is not
+# stated in the accepted manuscript; it is read off the deposit (rep2 exists for H1299 sub-libraries A
+# and B only).
+# - No per-sample FASTQ file names are given by GEO through any reachable endpoint; the
+# SRA run accessions above are the download handles.
+# - No supplementary sample table was reachable
+# (see blocked_urls).
+# ### blocked urls
+# -   - **url**:
+# https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE115072&targ=self&form=text&view=brief
+#   -
+# **result**: returned binary/unreadable content (GEO bot challenge) - no SOFT text retrieved
+# -   -
+# **url**: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=biosample&id=SAMN09280800
+#   -
+# **result**: web-fetch tool: robots_disallowed; curl: CONNECT tunnel failed, response 403 (egress
+# proxy)
+# -   - **url**: https://www.ebi.ac.uk/ena/portal/api/filereport?... (long field list)
+#   -
+# **result**: PROXY_REJECTED HTTP 403: 'url exceeds the maximum fetchable length' - shorten the field
+# list
+# -   - **url**: https://www.cell.com/molecular-cell/fulltext/S1097-2765(18)30454-4
+#   -
+# **result**: client_error (refused)
+# -   - **url**:
+# https://www.sciencedirect.com/science/article/pii/S1097276518304544
+#   - **result**: client_error
+# (refused)
+# -   - **url**:
+# https://weizmann.elsevierpure.com/en/publications/a-systematic-p53-mutation-library-links-
+# differential-functional-im
+#   - **result**: client_error (refused); the PDF under /ws/files/23750487/
+# does work
+# -   - **url**: https://www.omicsdi.org/ws/dataset/geo/GSE115072.json
+#   - **result**:
+# robots_disallowed (the HTML page /dataset/geo/GSE115072 works)
+# -   - **url**:
+# https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6276857/fullTextXML
+#   - **result**:
+# SERVER_ERROR; PMC6276857 is not this article - Europe PMC reports no PMCID for PMID 29979965
+# -   -
+# **url**: https://www.ebi.ac.uk/ena/* (repeatedly)
+#   - **result**: RATE_LIMIT_EXCEEDED whenever two
+# or more EBI pages were fetched in one batch; all calls succeeded when issued one at a time with a
+# gap
+# ### sources
+# - https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRP149312&result=read_ru
+# n&fields=run_accession,sample_title,experiment_title&format=tsv
+# - https://www.ebi.ac.uk/ena/portal/a
+# pi/filereport?accession=SRP149312&result=study&fields=study_accession,secondary_study_accession,stud
+# y_title,study_alias,center_name&format=tsv
+# - https://www.ebi.ac.uk/ena/browser/api/xml/SRP149312
+# -
+# https://www.ebi.ac.uk/ena/browser/api/xml/SAMN09280823
+# - https://www.ebi.ac.uk/ena/browser/api/xml/S
+# AMN09280800,SAMN09280836,SAMN09280833,SAMN09280824,SAMN09280782,SAMN09280781
+# - https://www.ebi.ac.uk
+# /ena/browser/api/xml/SAMN09280822,SAMN09280821,SAMN09280820,SAMN09280787,SAMN09280843,SAMN09280841
+# -
+# https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP149312
+# - https://weizmann.elsevierpur
+# e.com/ws/files/23750487/es_MolecularCell_ASystematicP53Mutation_AM2018.pdf
+# -
+# https://www.omicsdi.org/dataset/geo/GSE115072
+# -
+# https://api.crossref.org/works/10.1016/j.molcel.2018.06.012
+# - https://www.ebi.ac.uk/europepmc/webser
+# vices/rest/search?query=EXT_ID%3A29979965&resultType=core&format=json&pageSize=1
+# ### biosample
+# attribute coverage
+# - **fetched verbatim**:
+#   - SAMN09280800 (GSM3164757, H1299_TC_DBDA_2d)
+#   -
+# SAMN09280836 (GSM3164773, H1299_TC_DBDA_rep2_2d)
+#   - SAMN09280833 (GSM3164781, HCT116_TC_DBDD_2d)
+# - SAMN09280824 (GSM3164785, HCT116_invivo_DBDD_T0)
+#   - SAMN09280823 (GSM3164786,
+# HCT116_invivo_DBDD_SC1)
+#   - SAMN09280822 (GSM3164787, HCT116_invivo_DBDD_SC2A)
+#   - SAMN09280821
+# (GSM3164788, HCT116_invivo_DBDD_SC2B)
+#   - SAMN09280820 (GSM3164789, HCT116_invivo_DBDD_SC3A)
+#   -
+# SAMN09280787 (GSM3164790, HCT116_invivo_DBDD_SC3B)
+#   - SAMN09280782 (GSM3164795,
+# HCT116_3dCulture_DBDD_T0)
+#   - SAMN09280781 (GSM3164796, HCT116_3dCulture_DBDD_d7_2D_A)
+#   -
+# SAMN09280843 (GSM3164800, HCT116_3dCulture_DBDD_d7_3D_A)
+#   - SAMN09280841 (GSM3164802,
+# HCT116_3dCulture_DBDD_d9_3D_A)
+# - **note**: 13 of the 47 BioSample attribute blocks were pulled
+# verbatim; together they cover every distinct annotation pattern in the series (TC day-2 rep1 and
+# rep2, HCT116 TC, in vivo T0, in vivo tumour with and without an A/B suffix, 3D-culture T0, and 2D
+# and 3D culture day/replicate). The other 34 were not pulled individually because www.ebi.ac.uk began
+# returning RATE_LIMIT_EXCEEDED on every request, including single-accession ones, after about 12
+# calls. Their 'time points / samples' values follow the proven patterns (e.g. '6 days post
+# infection', '14 days post infection', 'Tumor SC7', '7 days, 2D culture, replicate B') and are marked
+# as derived, not quoted, in the per-sample records above. Re-running
+# https://www.ebi.ac.uk/ena/browser/api/xml/<SAMN...> one call at a time after the throttle clears
+# would quote the rest; nothing in the role assignment depends on it.

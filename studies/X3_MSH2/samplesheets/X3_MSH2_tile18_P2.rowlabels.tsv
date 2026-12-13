@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	3	HAP1_Tile18_R3DB_P2_L1	SRR13132805_1.fastq.gz
+input	1	HAP1_Tile18_R1DB_P2_L1	SRR13132803_1.fastq.gz
+input	2	HAP1_Tile18_R2DB_P2_L1	SRR13132804_1.fastq.gz
+output	2	HAP1_Tile18_R2DB6_P2_L1	SRR13132807_1.fastq.gz
+output	1	HAP1_Tile18_R1DB6_P2_L1	SRR13132806_1.fastq.gz
+output	3	HAP1_Tile18_R3DB6_P2_L1	SRR13132808_1.fastq.gz

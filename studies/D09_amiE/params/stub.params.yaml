@@ -1,0 +1,714 @@
+# nf-core/deepmutscan params for D09 — amiE — aliphatic amidase (acylamide amidohydrolase, EC 3
+# Wrenbeck EE, Azouz LR, Whitehead TA. "Single-mutation fitness landscapes for an enzyme on multiple substrates reveal specificity is globally encoded." Nature Communications 8, 15695 (2017). doi:10.103
+#
+# COMPATIBILITY: High — a run can start today with no inputs from the user. Raw 2×300 paired-end reads are deposited for all 36 libraries (SRR5184175–SRR5184210), the library is a single-codon NNN amplicon library sequenced directly rather than through barcodes, synonymous and stop variants are both present so deepm
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/D09_amiE_refs/D09_amiE_pJK_amiE_ORFpm350.fa   # BUILT AND VERIFIED 23 Nov 2026; ATG at pos 351
+reading_frame: "1116-1373"        # tile 4 shown; per tile: 1=351-605 2=606-860 3=861-1115 4=1116-1373. Zero-offset alternative: 351-1373
+mutagenesis_type: nnn
+error_correction: false_doubles
+false_doubles_codon_window: 85
+false_doubles_method: mle
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   BioProject PRJNA360623. 36 paired-end runs, SRR5184175–SRR5184210 inclusive (contiguous block, no gaps).
+#   BioSamples SAMN06237792–SAMN06237827, as stated in the paper. Example SRA sample id SRS1926853,
+#   experiment SRX2500248 (for run SRR5184208).
+#   Full run → role table (verified from ENA sample_title; pattern within each substrate/tile triplet is n =
+#   pre-selection, n+1 = post-selection replicate 2, n+2 = post-selection replicate 1):
+#   ACETAMIDE tile1 1-85: pre SRR5184208, rep1 SRR5184210, rep2 SRR5184209
+#   ACETAMIDE tile2 86-170: pre SRR5184205, rep1 SRR5184207, rep2 SRR5184206
+#   ACETAMIDE tile3 171-255: pre SRR5184202, rep1 SRR5184204, rep2 SRR5184203
+#   ACETAMIDE tile4 256-341: pre SRR5184199, rep1 SRR5184201, rep2 SRR5184200
+#   PROPIONAMIDE tile1: pre SRR5184196, rep1 SRR5184198, rep2 SRR5184197
+#   PROPIONAMIDE tile2: pre SRR5184193, rep1 SRR5184195, rep2 SRR5184194
+#   PROPIONAMIDE tile3: pre SRR5184190, rep1 SRR5184192, rep2 SRR5184191
+#   PROPIONAMIDE tile4: pre SRR5184187, rep1 SRR5184189, rep2 SRR5184188
+#   ISOBUTYRAMIDE tile1: pre SRR5184184, rep1 SRR5184186, rep2 SRR5184185
+#   ISOBUTYRAMIDE tile2: pre SRR5184181, rep1 SRR5184183, rep2 SRR5184182
+#   ISOBUTYRAMIDE tile3: pre SRR5184178, rep1 SRR5184180, rep2 SRR5184179
+#   ISOBUTYRAMIDE tile4: pre SRR5184175, rep1 SRR5184177, rep2 SRR5184176
+#   No unmutated-template ("wildtype") sequencing library is deposited — all 36 runs are pre- or post-
+#   selection library samples.
+#
+# ACCESSION CHECK:
+#   Verified two ways, both read directly (not from a page summary):
+#   1. NCBI BioSample page https://www.ncbi.nlm.nih.gov/biosample/SAMN06237792 — returned a real record (not
+#   a bot challenge): title "amiE acetamide selection: tile 1 (residues 1-85) post-selection library
+#   replicate 1", organism Pseudomonas aeruginosa (taxid 287), collection date 2016-12-01, BioProject
+#   PRJNA360623, SRA sample SRS1926853.
+#   2. ENA portal API, https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA360623&result=read_run
+#   &fields=run_accession,sample_title&format=tsv — returned all 36 run_accession/sample_title rows, which
+#   is the table reproduced in the accession field. Every one of SRR5184175–SRR5184210 is present.
+#   3. NCBI SRA run page https://www.ncbi.nlm.nih.gov/sra/SRR5184208 — run SRR5184208, experiment
+#   SRX2500248, library_name amiE_ACT_Tile1_Unsel, strategy AMPLICON, selection PCR, layout PAIRED, Illumina
+#   MiSeq, 511,607 spots, 307 Mbases.
+#   Note: the paper's accession sentence is "Raw sequencing reads for this work have been deposited in the
+#   SRA (SAMN06237792-SAMN06237827)" — those are BioSample ids, so the run accessions above had to be
+#   resolved via the BioProject. Repeated ENA calls for read_count/base_count and library_layout were rate-
+#   limited by ebi.ac.uk and could not be completed; the read-length figure comes from the NCBI SRA run page
+#   instead.
+#
+# READ LAYOUT:
+#   Illumina MiSeq, paired-end 2×300 bp. Paper: "Pre- and post-selection samples were pooled and sequenced
+#   with 300 bp PE reads on an Illumina MiSeq". Confirmed arithmetically from the deposit: SRR5184208 =
+#   511,607 spots / 307 Mbases = 600 bases per spot = 2×300.
+#   Insert/amplicon: each tile's mutated region is 255 nt (tile 4: 258 nt); the amplicon is that plus the
+#   inner-primer constant flanks. Kowalsky (the cited library-prep method) says tiles "are either 150, 250
+#   or 300 bp in length" and the example design is "a central 120-bp mutated region flanked by 15-bp
+#   constant regions". So the amiE amplicon is ~285–300 bp. The exact primer positions are in Wrenbeck
+#   Supplementary Table 5, which I could not retrieve (see blockers) — this is stated, not measured.
+#   Mate overlap: with a ~285–300 bp amplicon and 2×300 bp reads, the mates overlap essentially end to end
+#   (~285–300 bp of overlap), far above the 10 bp vsearch minimum. Merging is not a risk here; no non-
+#   overlapping-mate caveat applies. The real quality caveat is the opposite one: MiSeq v3 2×300 chemistry
+#   has poor 3'-end quality, which is largely rescued by the near-complete overlap boosting merged base
+#   qualities.
+#   Depth: ~511k reads per library against 85 positions × 64 NNN codons = 5,440 codon variants ≈ 94× per
+#   codon variant pre-selection — consistent with --aimed_cov 100 and with the authors' reported pre-
+#   selection read-count medians.
+#
+# ROLE MAPPING:
+#   Run 12 separate deepmutscan runs: 3 substrates × 4 tiles. Do NOT mix substrates (different pre-selection
+#   populations, and probably different plasmids) and do not mix tiles in the primary run (each sample's
+#   reads cover only its own 255-nt tile, so pooling tiles dilutes every per-position depth statistic 4×).
+#   Per run the samplesheet is 4 rows. Because there is only ONE pre-selection run per substrate/tile but
+#   the pipeline requires input and output replicate numbers to match, the single pre-selection FASTQ pair
+#   is listed twice, as replicate 1 and replicate 2:
+#   sample,type,replicate,file1,file2
+#   amiE_ACT_tile1_pre,input,1,SRR5184208_1.fastq.gz,SRR5184208_2.fastq.gz
+#   amiE_ACT_tile1_pre,input,2,SRR5184208_1.fastq.gz,SRR5184208_2.fastq.gz
+#   amiE_ACT_tile1_sel_rep1,output,1,SRR5184210_1.fastq.gz,SRR5184210_2.fastq.gz
+#   amiE_ACT_tile1_sel_rep2,output,2,SRR5184209_1.fastq.gz,SRR5184209_2.fastq.gz
+#   This duplication is faithful to the experiment ("Replicates were performed using the same pre-selection
+#   population") but it means the two replicate fitness values are NOT statistically independent — they
+#   share input counting noise. Report that, and do not treat replicate agreement as an estimate of total
+#   error.
+#   No wildtype rows: no unmutated-template library was sequenced, so `type: wildtype` is unavailable and
+#   `--error_correction wildtype` is ruled out.
+#   All 12 samplesheets and 12 matching params files are written out at
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/sheets/
+#   (e.g. /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/sheets/samplesheet_amiE_ACT_tile1.csv
+#   and /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/sheets/params_amiE_ACT_tile1.yaml). That
+#   directory is the session scratchpad and can be cleared — copy it somewhere durable.
+#   To reproduce the authors' published numbers exactly, a 13th-style variant is needed per substrate: they
+#   combined reads from both replicates before scoring. That corresponds to a run with the two post-
+#   selection FASTQ pairs concatenated into a single `output` sample at replicate 1.
+#
+# REFERENCE (--fasta):
+#   This is the field that would normally block the run, and for this study it is SOLVED — the sequenced
+#   construct is fully reconstructable from published sequence, and I built and verified it.
+#   Where the sequence comes from: Bienick et al. 2014 (PLoS ONE 9:e109105, ref 33 of Wrenbeck), Supporting
+#   Information Note S1, "DNA and protein-encoding sequences of constructs used for this study", at
+#   https://journals.plos.org/plosone/article/file?type=supplementary&id=10.1371/journal.pone.0109105.s008 —
+#   I downloaded and parsed the .docx. It contains verbatim:
+#   - the COMPLETE base plasmid, ">pJK_proB_eGFP (4,296bp)" — all 4,296 bp, which is the shared
+#   pET-29b(+)-derived backbone of the whole pJK/pEDA series;
+#   - ">amiE", 1,032 bp, labelled "Codon-optimized amiE gene sequence with flanking NdeI and XhoI
+#   restriction sites" (CATATG…GGCCTCGAG);
+#   - the expected protein, ">amiE (39.0 kDa MW) MRHGD…CPVGRLPYEGLEHHHHHH" (349 aa).
+#   What I did: oriented the circular 4,296-bp plasmid so the gene is on the forward strand, excised its
+#   NdeI–XhoI eGFP cassette and spliced in the amiE NdeI–XhoI cassette. The resulting 4,605-bp recombinant
+#   is the pJK_*_amiE construct. Verification: translating nt 3420–4466 of it gives a 349-aa protein
+#   IDENTICAL to the published ">amiE (39.0 kDa MW)" sequence, with an in-frame TGA at codon 350. So the
+#   frame, the junctions and the tag are all confirmed, not assumed. Upstream of the ATG the construct reads
+#   …TTTAAGAAGGAGATATACAT|ATG (the pET T7 gene-10 RBS); downstream of codon 341 it reads CTCGAG
+#   CACCACCACCACCACCAC TGA GATCCGGCTGCTAACAAAGCCCGAAAGG… (XhoI, vector-encoded His6, stop, T7 terminator).
+#   Deliverables (session scratchpad — copy somewhere durable):
+#   /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/pJK_amiE_construct_ORFpm350.fasta —
+#   1,750 bp: ORF ±350 bp of vector. USE THIS as --fasta.
+#   /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/pJK_amiE_full_recombinant.fasta — the
+#   whole 4,605-bp recombinant plasmid, if you prefer to map against the full vector.
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/noteS1.txt — the
+#   parsed Note S1 source text.
+#   Two honest caveats about the flanks, neither of which blocks the run:
+#   1. The 350 bp UPSTREAM of the ATG in my FASTA are pJK_proB's, i.e. the proB promoter, not proK14 (pEDA6)
+#   or proK17+kRBS3 (pEDA2). Bienick states "The ribosome binding site (sequence AGGAG), pMB1 ori, and the
+#   T7 terminator were not modified" when the base plasmid was made, and the promoter variants sit in the
+#   proB −35/−10 region well upstream, so the ~60 bp immediately 5' of the ATG are the shared t7RBS region
+#   and are correct for pEDA6. Since the tile-1 amplicon starts only ~15–20 bp upstream of the ATG, no read
+#   ever reaches the divergent promoter and BWA-MEM is unaffected.
+#   2. pEDA2_amiE carries the kRBS3 KNOCKDOWN RBS, which sits exactly in those ~20 bp 5' of the ATG. Its
+#   sequence is in Wrenbeck Supplementary Table 5 (primer "kRBS3"), which I could not retrieve. If pEDA2 was
+#   indeed used for ACT and PR (implied, see assay), then for tile 1 of the ACT and PR runs the first ~15 bp
+#   of each read will mismatch my reference. BWA-MEM soft-clips mismatching read ends, so the practical
+#   damage is confined to codons 1–2 of tile 1 in those two substrates. Check the per-position coverage
+#   report there, and expect to drop codon 1.
+#   The clean fix for both is the depositor full sequence at Addgene — pJK_proK14_amiE = Addgene #59839
+#   (page shows "Depositor Full Sequences (1)", map 95474) and pJK_proK17_amiE = Addgene #59837. Downloading
+#   those requires an Addgene login, which I do not have; they would confirm the promoter and give an
+#   independent check of my reconstruction. kRBS3 still has to come from Supplementary Table 5 or from the
+#   Whitehead lab.
+#
+# READING FRAME:
+#   Primary (per-tile runs, matching the 12-run samplesheet set), coordinates 1-based inclusive in
+#   pJK_amiE_construct_ORFpm350.fasta (1,750 bp; the ATG is at nt 351):
+#   tile 1, residues 1–85: reading_frame 351-605 (255 nt, 85 codons)
+#   tile 2, residues 86–170: reading_frame 606-860 (255 nt, 85 codons)
+#   tile 3, residues 171–255: reading_frame 861-1115 (255 nt, 85 codons)
+#   tile 4, residues 256–341: reading_frame 1116-1373 (258 nt, 86 codons)
+#   All divisible by 3.
+#   NUMBERING OFFSET. With per-tile reading frames, paper/UniProt/PDB residue = pipeline codon + (tile_start
+#   − 1), i.e. +0 for tile 1, +85 for tile 2, +170 for tile 3, +255 for tile 4. Apply that before merging
+#   tiles into one landscape.
+#   Alternative (zero offset in every run): set reading_frame 351-1373 for all 12 runs — the whole
+#   mutagenised region, 1023 nt / 341 codons. Then pipeline codon numbering == paper residue numbering ==
+#   UniProt P11436 numbering == PDB 2UXY chain A numbering, with NO offset anywhere, which removes a whole
+#   class of merge bugs. Cost: each run declares 341 positions but covers only 85–86, so coverage and depth
+#   diagnostics are diluted ~4× and may trip low-coverage warnings. Pick per-tile for clean QC, whole-region
+#   for clean bookkeeping; the variant calls are the same either way.
+#   Do NOT use reading_frame 351-1397 (the full 349-codon ORF) unless you want codons 342–349 reported:
+#   those are the XhoI Leu-Glu and the vector His6 tag, which were never mutagenised.
+#   Reference points: pipeline codon 1 = Met1 = UniProt P11436 residue 1 = PDB 2UXY chain A residue 1. Codon
+#   341 is Gly; codons 342–349 are LEHHHHHH; codon 350 is the stop. There is no offset between the pipeline,
+#   the paper's residue numbers, UniProt and the crystal structure — a rare and convenient alignment for
+#   this study.
+#
+# MUTAGENESIS TYPE:
+#   nnn
+#   Reasoning: Wrenbeck et al. never state the codon scheme. The cited method paper (Kowalsky et al. 2015,
+#   ref 34, the source of the "modifications" to PFunkel) states it explicitly: "Single-site saturation
+#   mutagenesis primers containing an NNN degenerate codon were designed", and its library arithmetic is
+#   "2520 (63 codons at 40 positions)" i.e. all 64 codons minus the wild-type one. The presence of per-
+#   position synonymous codons in Wrenbeck's own data ("The fitness metrics of synonymous codons…") and of
+#   nonsense mutations is consistent with NNN and inconsistent with a scheme that excludes stops.
+#   Also note the asymmetry of the risk: if the true chemistry were NNK/NNS, running `nnn` only admits
+#   codons that will have ~zero counts, whereas running `nnk` when the truth is NNN would silently discard
+#   half the real variants. So `nnn` is the safe choice even under uncertainty. Supplementary Table 5
+#   (mutagenesis primer sequences) would settle it definitively.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed. The library is a single global NNN codon list applied uniformly at every position, which
+#   `--mutagenesis_type nnn` covers; there is no position-specific codon scheme and no fixed-position
+#   exception. Leave `--custom_codon_library` unset.
+#   The only circumstance that would require it is if Wrenbeck Supplementary Table 5 turns out to show a
+#   non-NNN primer design (e.g. a 22c-trick or NNK set), or a position-specific scheme. In that case build a
+#   single-row global codon CSV from the primer table in Supplementary Table 5 and switch
+#   `--mutagenesis_type custom`. No per-position ("Position" header) form would be needed even then.
+#
+# ERROR CORRECTION:
+#   error_correction: false_doubles
+#   false_doubles_codon_window: 85 (86 for tile 4)
+#   false_doubles_method: mle
+#   Why false_doubles: it is the default and its two preconditions hold. (1) Single-codon library — yes,
+#   single-site saturation mutagenesis, ">51.8% single nonsynonymous mutations" in the pre-selection pool.
+#   (2) Read-linked false doubles — yes, each merged read spans the whole 255-nt tile, so a PCR/sequencing
+#   error anywhere in the tile is read-linked to the real mutation and is observable as a false double.
+#   Why NOT `wildtype`: it requires "deep sequencing of the unmutated template", and no such library exists
+#   in PRJNA360623 — all 36 runs are pre- or post-selection library samples. This is a hard exclusion, not a
+#   judgement call.
+#   Why raise the window from the default 40 to the tile length: the window is a codon distance, and the
+#   tile is 85 (86) codons wide. At the default 40, a real mutation at codon 1 of a tile cannot be paired
+#   with a read-linked error at codon 85, so false doubles spanning the tile are invisible and error
+#   correction is applied unevenly across the tile — worst at the two ends, which is exactly where coverage
+#   is already weakest. Setting the window to the full tile width makes the correction uniform. The default
+#   40 is not wrong, it is just truncated; if you keep 40, say so and expect an end-of-tile artefact.
+#   Why mle over eb: pre-selection depth is ~94 reads per codon variant, which is comfortable for a maximum-
+#   likelihood fit. Switch to `eb` if the MLE fails to converge or produces unstable per-position error
+#   rates, which is the more likely outcome in the post-selection samples where strongly depleted variants
+#   have near-zero counts.
+#   Fallback if false_doubles misbehaves: `none`, plus a note that the error floor is then uncorrected. Do
+#   not substitute `wildtype`.
+#
+# FITNESS AND SCALING:
+#   fitness: true
+#   min_counts: 63 (ACT) / 49 (PR) / 31 (IB) — or 10 (the default) for a permissive run
+#   output_pseudocount: 1
+#   Both rescaling anchors EXIST, so deepmutscan's full normalisation (per-replicate rescale to synonymous
+#   median = 0 and stop median = −1) works rather than falling back to centring only:
+#   - Synonymous proxy: present at every position. The NNN primer "regenerat[es]" the wild-type amino acid
+#   via alternative codons at each site (Kowalsky), and Wrenbeck analyse synonymous-codon fitness directly.
+#   - Stop anchor: present. NNN contains TAA/TAG/TGA, and Wrenbeck analyse nonsense mutations explicitly.
+#   CRITICAL caveat on the stop anchor — do not skip this. Wrenbeck: "Nonsense mutations with increased
+#   fitness metrics (ζ>0.15) cluster in the last 19 residues of the C terminus." So stops in roughly
+#   residues 323–341 are NOT null; the C-terminus is dispensable. Those residues fall entirely inside tile
+#   4. If tile 4 is rescaled on its own stop median, that median is pulled upward by ~19 tolerant positions
+#   out of 86, the −1 anchor lands too high, and tile 4's fitness scale is compressed relative to tiles 1–3
+#   — producing a spurious discontinuity at residue 255 in the merged landscape. Mitigation: compute the
+#   stop median from codons 1–322 only, and apply tiles 1–3's pooled stop anchor to tile 4. Verify
+#   afterwards that stop-variant fitness in residues 1–322 is flat across all four tiles.
+#   Second caveat: with per-tile runs each tile gets its own anchors, so the four tiles are independently
+#   rescaled before you ever compare them. Check anchor agreement (synonymous median, stop median, their
+#   spread) across tiles before concatenating, and re-anchor on a pooled estimate if they disagree.
+#   min_counts rationale: the authors set their own threshold from the pre-selection count distribution —
+#   "Given that the read counts per variant in the pre-selection population were log-normally distributed …
+#   we first determined the half-median of read counts of the pre-selection library for each selection (63,
+#   49 and 31 …" for ACT, PR and IB respectively. Since each substrate is already a separate run, you can
+#   set min_counts per run to 63/49/31 and reproduce their variant inclusion directly. Their lower bound on
+#   measurable depletion was set using "10 read counts in the post-selection population" over "eight
+#   population doublings (gp)". Recommendation: run once at min_counts 10 (default) to keep everything and
+#   see the full count distribution, then once at 63/49/31 for the paper-comparable set.
+#
+# OTHER PARAMETERS:
+#   base_qual: 40 (keep the default, with a 30 sensitivity run). The default is aggressive for MiSeq v3
+#   2×300 data, whose 3'-end quality is poor — but here the mates overlap essentially end to end over a
+#   ~285–300 bp amplicon, so vsearch merging doubles up every base and merged qualities are high. Keep 40
+#   for the primary run, inspect the per-position coverage report, and re-run at 30 if the tile ends lose
+#   coverage. Note vsearch caps merged output quality (default --fastq_qmaxout 41), which interacts with a
+#   Q40 threshold — if coverage collapses unexpectedly, this is the first thing to check.
+#   min_flank: 2 (default). Fine for tiles 2–4, whose flanks are constant coding sequence, and for tile 4
+#   whose 3' flank is the vector-encoded XhoI/His6 region (identical in all constructs). For tile 1 the 5'
+#   flank is the RBS: correct in my FASTA for pEDA6/IB, unknown (kRBS3) for pEDA2/ACT/PR. Expect codon 1 of
+#   tile 1 to be lost or unreliable in ACT and PR.
+#   sliding_window_size: 10 (default, no reason to change).
+#   aimed_cov: 100 (default, and well matched). ~511k reads per library against 5,440 possible codon
+#   variants per tile ≈ 94× per variant pre-selection.
+#   run_seqdepth: true (default). Keep it — the per-tile depth report is the main diagnostic for the tile-
+#   boundary and end-of-tile effects flagged above.
+#   false_doubles_codon_window: 85 (86 for tile 4) instead of the default 40 — see param_error_correction.
+#   false_doubles_method: mle (eb as fallback).
+#   dimsum: true. Worth running: DiMSum's error model fits this design (one shared input, two outputs per
+#   replicate pair) and it gives an independent per-variant error estimate to compare against deepmutscan's.
+#   Its own assumption of independent replicates is violated by the shared pre-selection sample, same as
+#   deepmutscan's — mention it once, not twice.
+#   mutscan: true. Cheap, and a useful independent count check on a clean single-codon amplicon library.
+#   pdb: 2UXY. X-ray, 1.25 Å, chain A, residues 1–341 — exactly the mutagenised range with 1:1 numbering
+#   (UniProt P11436 cross-reference). This is an unusually clean structure mapping; no offset or chain-
+#   renumbering is needed.
+#
+# LIBRARY DESIGN:
+#   Method: "PFunkel mutagenesis35 with modifications as noted34" (ref 35 = Firnberg & Ostermeier 2012; ref
+#   34 = Kowalsky et al. 2015 PLoS ONE 10:e0118193). Wrenbeck et al. do NOT state the degenerate codon
+#   anywhere in the main text or Methods; the codon comes from the cited method paper, Kowalsky et al.,
+#   verbatim: "Single-site saturation mutagenesis primers containing an NNN degenerate codon were designed."
+#   So: NNN, 64 codons per position.
+#   Mutations per clone: single-site saturation, one mutated codon per clone by design. Verbatim from
+#   Wrenbeck: "Eight comprehensive single-site saturation mutagenesis libraries of amiE were constructed"
+#   and "The pre-selection populations were comprised of >51.8% single nonsynonymous mutations". The
+#   remaining ~48% (wild type, synonymous, multi-mutants) is never broken down. Wrenbeck never discusses
+#   double mutants; Kowalsky notes that in their hands libraries did contain some double mutants at primer-
+#   set-dependent rates.
+#   Synonymous variants: YES, at every position. Verbatim from Kowalsky: "this reference variant is
+#   generally present in the library, regenerated at each position by the appropriate NNN primer." Wrenbeck
+#   uses them: "The fitness metrics of synonymous codons for beneficial mutations (ζ>0.15) showed low
+#   variance in most cases."
+#   Stop variants: YES (NNN contains TAA/TAG/TGA). Wrenbeck: "Nonsense mutations with increased fitness
+#   metrics (ζ>0.15) cluster in the last 19 residues of the C terminus."
+#   Eight libraries = 4 tiles × 2 expression plasmids: "(residues 1–85, 86–170, 171–255 and 256–341 on
+#   plasmids pEDA2_amiE and pEDA6_amiE)". Coverage: "represented >96.3% of the 6,820 possible single
+#   nonsynonymous mutations for all libraries" (6,820 = 341 positions × 20).
+#   Fixed, non-mutagenised construct edits (verified by me from the published sequence, see
+#   param_reference): the ORF is codon-optimised synthetic amiE cloned NdeI/XhoI, so native K344/E345/A346
+#   are replaced by the XhoI-encoded L342-E343 (which coincidentally match the native residues) plus a
+#   vector-encoded C-terminal His6 tag. The expressed protein is 349 aa (…CPVGRLPYEGLE-HHHHHH), exactly
+#   matching the published protein sequence. Codons 342–349 and the stop at codon 350 lie outside the
+#   mutagenised region (1–341). No PAM-protection or other engineered edits — this is plasmid-based
+#   mutagenesis, no CRISPR.
+#
+# PUBLISHED SCORES:
+#   Location: Figshare, doi:10.6084/m9.figshare.3505901.v2, titled "Normalized fitness values for amiE
+#   selections" (Emily Wrenbeck). Three tab-delimited files, ~550 kB each:
+#   amiESelectionFitnessData_Acetamide.txt, amiESelectionFitnessData_Propionamide.txt,
+#   amiESelectionFitnessData_Isobutyramide.txt. The same content is Supplementary Data 1–3 of the paper.
+#   Verbatim from the paper: "Full data sets including normalized fitness metrics, pre- and post-selection
+#   read counts … can be found in Supplementary Data 1-3 for the ACT, PR and IB selections, respectively …
+#   can be obtained from Figshare". Verbatim from the Figshare record description: "Normalized fitness
+#   metrics, read counts, and raw log base 2 values for each amiE variant tested in growth selections on
+#   acetamide, propionamide, and isobutyramide, including replicates."
+#   So the deposit contains, per variant per substrate: the normalised fitness metric ζ, the raw log2
+#   enrichment values, and the pre- and post-selection read counts, with replicates. That means a count-
+#   level comparison against deepmutscan is possible, not just a score-level one — which is the strongest
+#   form of reproduction check available for this study.
+#   What the score means and its scale: ζ (zeta) is a normalised fitness metric expressing the variant's
+#   growth rate relative to wild-type. ζ = 0 is wild-type. Wrenbeck: "A beneficial mutation was defined as
+#   having at least 10% increase in growth rate (ζ>0.15) relative to wild-type" — so ζ is a fractional
+#   growth-rate change, and the ζ = 0.15 ↔ +10% growth rate conversion fixes the scale. Positive = fitter
+#   than wild-type, negative = depleted.
+#   HONEST GAP: I could not read the defining equations. Both the Nature HTML and the Kowalsky PLoS HTML
+#   render them as images, and the PDFs were inaccessible (see blockers). What the surrounding text gives is
+#   only the variable list: "Where ffi and foi represent the frequency of member i in the final (post-
+#   selection) and initial (pre-selection) populations", and "Where ɛi is enrichment ratio for variant i, gp
+#   is the number of population doublings, and ɛWT is the enrichment ratio for wild-type." Kowalsky confirms
+#   gp "must be calculated from the initial and final optical cell density" and that ε is a log2 ratio. The
+#   exact algebraic form of ζ (Kowalsky's equation 11) is therefore NOT verified — it must be read off the
+#   Kowalsky PDF before you rescale ζ analytically rather than empirically.
+#   I also could NOT read the Figshare files themselves: the download URL is a 302 to a signed object with
+#   X-Amz-Expires=10, and both ndownloader.figshare.com and figshare.com are refused by this session's
+#   egress proxy. So the column layout of the three .txt files is unverified — whether scores are per codon
+#   or per amino acid, and which replicate columns exist, still has to be checked on download.
+#
+# NORMALISATION / COMPARABILITY:
+#   Authors' own normalisation: a two-step, wild-type-referenced scheme. (1) Enrichment ratio per variant,
+#   ε_i, from post- over pre-selection frequencies — "ffi and foi represent the frequency of member i in the
+#   final (post-selection) and initial (pre-selection) populations" — as a log2 ratio. (2) Conversion to the
+#   normalised fitness metric ζ_i using the wild-type enrichment ratio ε_WT and the number of population
+#   doublings g_p: "Where ɛi is enrichment ratio for variant i, gp is the number of population doublings,
+#   and ɛWT is the enrichment ratio for wild-type." g_p ≈ 8 ("eight population doublings (gp)"). Their final
+#   published metric pools the two replicates: "The fitness metrics used for analysis were computed by
+#   combining reads from the two replicates." Variants below the pre-selection half-median count (63 ACT /
+#   49 PR / 31 IB) were excluded.
+#   Making ζ comparable to deepmutscan fitness — this study is in the EASY case, because unlike RBM20 it has
+#   both anchor classes:
+#   - Zero point already agrees. ζ = 0 is wild-type by construction; deepmutscan sets the synonymous median
+#   to 0. Since synonymous codons are present at every position and are wild-type in protein sequence, the
+#   two zero points are the same quantity. Confirm empirically: the median ζ of synonymous variants should
+#   sit at ~0 in the published files.
+#   - Scale does not agree. ζ is a fractional growth-rate change per the authors' g_p-scaled formula;
+#   deepmutscan fitness is rescaled so the stop median = −1. Convert empirically rather than algebraically
+#   (the algebra needs Kowalsky eq. 11, which I could not read): divide ζ by |median ζ of stop-codon
+#   variants computed over residues 1–322|. That maps stops to −1 and wild-type to 0 on both sides, after
+#   which Spearman and Pearson against deepmutscan fitness are meaningful, and a slope-1 regression is a
+#   real test rather than a tautology.
+#   - Exclude residues 323–341 from BOTH stop anchors, on both sides of the comparison. "Nonsense mutations
+#   with increased fitness metrics (ζ>0.15) cluster in the last 19 residues of the C terminus" — those stops
+#   are not null, and including them biases the anchor in exactly the same direction in both datasets, which
+#   would hide the bias instead of cancelling it.
+#   - Normalise per substrate, never across substrates. Expression level differs (pEDA6 for IB, pEDA2 for
+#   ACT/PR, implied) and wild-type relative growth differs by design (μS,wt/μM9,wt 0.56 for ACT, 0.37 for
+#   PR), so ζ is on a different effective scale in each selection. Cross-substrate specificity comparisons
+#   must be made after per-substrate anchoring, which is what the authors' wild-type referencing is for.
+#   - Normalise per tile only if the per-tile anchors agree. Check synonymous and stop medians across the
+#   four tiles first; re-anchor on a pooled estimate if they do not, otherwise tile boundaries at residues
+#   85/170/255 will show as steps.
+#   - Replicate correlation is inflated. Both replicates share one pre-selection sample, so their agreement
+#   omits input counting noise. Do not quote replicate r as the measurement error.
+#   Because the Figshare deposit includes pre- and post-selection read counts, the strongest check is to
+#   compare deepmutscan's counts to the authors' counts variant by variant before comparing any scores —
+#   that separates pipeline-level disagreement (read processing, variant calling, error correction) from
+#   scoring-level disagreement.
+#
+# CLINICAL LABELS:
+#   None, and none expected. amiE is a bacterial enzyme (Pseudomonas aeruginosa aliphatic amidase) with no
+#   human ortholog of clinical interest, so there are no ClinVar labels, no benign/pathogenic sets, and no
+#   ROC/AUC numbers in the paper or anywhere applicable. This study's value to the comparative set is as a
+#   clean, deeply characterised multi-condition enzyme-activity landscape, not as a variant-effect
+#   classifier benchmark.
+#   The useful "labels" here are internal and biological rather than clinical, and they are genuinely good
+#   ones: (i) synonymous variants at every position as a neutral class, (ii) nonsense variants as a null
+#   class — but only outside the C-terminal ~19 residues, (iii) the catalytically dead C166S point mutant
+#   used as the authors' own cheating control, and (iv) three substrates on the same positions, which gives
+#   an internal specificity contrast no single-condition DMS can provide. The authors' own benchmark
+#   statement is a threshold, not an AUC: "A beneficial mutation was defined as having at least 10% increase
+#   in growth rate (ζ>0.15) relative to wild-type."
+#
+# BLOCKERS:
+#   Nothing blocks the run. Four open items, in descending order of how much they matter, and exactly what
+#   would close each:
+#   1. kRBS3 sequence — the only real reference gap. If pEDA2_amiE was used for the ACT and PR selections
+#   (implied, not stated), the ~20 bp immediately 5' of the ATG carry the knockdown RBS introduced "by
+#   Kunkel mutagenesis of pJK_proK17_amiE … to introduce a knockdown ribosome binding sequence (primer
+#   kRBS3)". That sequence is in Wrenbeck Supplementary Table 5, which I could not retrieve. Impact is
+#   confined to codons 1–2 of tile 1 in ACT and PR (BWA-MEM soft-clips the mismatching read start); tiles
+#   2–4 and all of IB are unaffected. NEEDED FROM USER: the Wrenbeck et al. 2017 Supplementary Information
+#   PDF. I could not reach it — static-content.springer.com is robots-disallowed to WebFetch and refused by
+#   this session's egress proxy, and PMC is bot-challenged. That one PDF also closes items 2 and 3 below, so
+#   it is the single highest-value thing you could hand me.
+#   2. Degenerate codon not stated in Wrenbeck. `nnn` comes from the cited method paper (Kowalsky et al.),
+#   not from this paper. Supplementary Table 5 (mutagenesis primers) settles it. Low risk either way: `nnn`
+#   is the safe direction, since it admits unused codons rather than discarding real ones.
+#   3. Which plasmid went with which substrate. pEDA6 for IB and pEDA2 for ACT/PR is inferred from which
+#   growth-rate values the Results quote for which substrate; the paper never states the mapping and the
+#   deposited run/sample titles do not record the plasmid. Supplementary Table 1 settles it. Matters only
+#   for item 1 and for interpreting cross-substrate scale.
+#   4. Tile 2 boundary, 85 vs 86. The paper Methods say "86–170"; every ENA/BioSample title says "residues
+#   85-170". At most one codon, and residue 85 is already in tile 1. Supplementary Table 5 settles it.
+#   Resolve before publishing a merged landscape.
+#   Also worth knowing, though not blockers:
+#   - No unmutated-template library was sequenced, so `--error_correction wildtype` is permanently
+#   unavailable for this study. Use false_doubles.
+#   - The two replicates share one pre-selection sample, so replicate agreement understates total error.
+#   Report this rather than quoting replicate r as the measurement precision.
+#   - Stop variants in residues 323–341 are not null, which biases tile 4's stop anchor. Handle as described
+#   in param_fitness and normalisation.
+#   - I could not read the Figshare score files (signed download URL expires in 10 s;
+#   ndownloader.figshare.com and figshare.com are refused by the egress proxy), so their column layout is
+#   unverified. Easy to check on download; no action needed from you.
+#   - The exact ζ equation is an image in both the Nature and Kowalsky HTML. If you want an analytical
+#   rather than empirical ζ-to-fitness conversion, I need the Kowalsky et al. 2015 PDF (equations 7 and 11).
+#   - Independent check available without me: Addgene #59839 (pJK_proK14_amiE = pEDA6_amiE) and #59837
+#   (pJK_proK17_amiE) carry depositor full sequences. Downloading needs an Addgene login I do not have. If
+#   you pull #59839's GenBank file I can diff it against my reconstruction in minutes.
+#   - My outputs live in the session scratchpad at /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/ and can be cleared by cleanup or
+#   reboot. Copy pJK_amiE_construct_ORFpm350.fasta and the sheets/ directory somewhere durable.
+#   - Web search budget for this turn was exhausted early, so everything above came from direct fetches of
+#   publisher pages, the Figshare API, NCBI BioSample/SRA, ENA, UniProt and Addgene rather than from search.
+#
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   confirmed
+#
+# READY FOR A FIRST RUN:
+#   yes. Nothing requires user input and no claim needs correcting before a run can start - the accession,
+#   the layout, the read length, the role mapping and the reference are all independently verified, and the
+#   reference is the item that normally blocks. The single thing standing in the way is not a blocker but a
+#   gate: do ONE pilot run (IB tile 1 - SRR5184184 input, SRR5184186/SRR5184185 outputs - because its
+#   reference 5' flank is the correct t7RBS one) and read the vsearch merge rate before launching the other
+#   11, because the amplicon is at or below the 300-bp read length and vsearch drops staggered pairs by
+#   default. If the merge rate is healthy, the remaining 11 runs are mechanical. Two operational notes: the
+#   36 FASTQ pairs still have to be downloaded (ENA's FTP host is refused by this session's egress proxy,
+#   but that is a property of this session, not of the data), and the verified FASTA plus the 12
+#   samplesheets currently live only in a session scratchpad that cleanup or reboot can clear - copy
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/ somewhere durable
+#   before relying on it.
+#
+# ACCESSION:
+#   confirmed, and verified more completely than the dossier managed. The dossier said repeated ENA calls
+#   for read_count/base_count/library_layout were rate-limited and it fell back to the NCBI SRA page for a
+#   single run; I got the full table in one call. Repository view opened: ENA portal API https://www.ebi.ac.
+#   uk/ena/portal/api/filereport?accession=PRJNA360623&result=read_run&fields=run_accession,sample_title,lib
+#   rary_name,library_layout,library_strategy,read_count,base_count&format=tsv (curl to www.ebi.ac.uk is
+#   refused at this session's egress proxy with CONNECT 403, but WebFetch reaches it). What it showed: RUN
+#   COUNT = 36 runs, accessions SRR5184175-SRR5184210, 36 unique, and I checked every integer in that range
+#   individually - none missing, so it is a contiguous block exactly as the dossier states. LIBRARY LAYOUT =
+#   PAIRED for all 36/36; library_strategy = AMPLICON for all 36/36. READ LENGTH = base_count/read_count is
+#   exactly 600.0000 for all 36 runs (e.g. SRR5184208: 511,607 reads / 306,964,200 bases), i.e. 2 x 300 bp,
+#   and the fact that the ratio is exactly 600 with no variance means the deposited FASTQs are untrimmed -
+#   no adapter clipping was applied at submission (this matters for the overlap finding). Role composition
+#   from library_name: exactly 12 *_Unsel + 12 *_SelRep1 + 12 *_SelRep2 = 36, which independently CONFIRMS
+#   the dossier's claim that no unmutated-template ('wildtype') library was deposited - every one of the 36
+#   is a pre- or post-selection library sample. So --error_correction wildtype is genuinely unavailable: a
+#   hard exclusion, as the dossier says. Read counts per run span 307,302 (SRR5184178, IB tile3 pre) to
+#   1,719,636 (SRR5184206, ACT tile2 post). The paper's own accession sentence is BioSample-level - 'Raw
+#   sequencing reads for this work have been deposited in the SRA (SAMN06237792-SAMN06237827).' - so the
+#   dossier is right that the run accessions had to be resolved through the BioProject. No attempt was
+#   needed to disprove a 'no reads deposited' claim: the reads are there, paired, and for this experiment
+#   (sample_title and library_name both name the substrate and the tile residue range).
+#
+# READ-OUT:
+#   direct. Judged independently of the dossier, and it agrees. Variant identity is inside the read; no
+#   variant barcodes exist, so the study is in scope. The settling quote is the one that disambiguates the
+#   word 'barcoded' in the Wrenbeck Methods sentence the dossier relied on ('Libraries were amplified,
+#   barcoded, cleaned and quantified following Method B as described in Kowalsky et al.'). From Kowalsky et
+#   al. 2015, the cited prep method: 'The outer primers attach the Illumina adaptors and a barcode' and
+#   'Samples were multiplexed using index sequences on the outer primers.' - so 'barcode' there is the
+#   Illumina sample index attached by the outer PCR primer, not a variant tag. Confirmed from the other side
+#   by the inner primers: 'The inner set of primers was designed to be complementary to the regions of DNA'
+#   at the tile's flanking ends, which means the mutated codon sits between them, inside the amplicon. Three
+#   further independent confirmations: (a) ENA library_strategy = AMPLICON for all 36 runs, not a
+#   barcode/tag strategy; (b) ENA library_name encodes the tile directly (amiE_ACT_Tile1_Unsel) and
+#   sample_title names the residue range ('tile 1 (residues 1-85)'), which is only meaningful if reads cover
+#   those residues; (c) no barcode-to-variant association table is published anywhere, and none is needed.
+#   There is nothing barcode-like in this design.
+#
+# SINGLE-CODON:
+#   single-codon, with a quantified multi-mutant tail. Wrenbeck Methods: 'Eight comprehensive single-site
+#   saturation mutagenesis libraries of amiE were constructed' ... '(residues 1-85, 86-170, 171-255 and
+#   256-341 on plasmids pEDA2_amiE and pEDA6_amiE)'. Results: 'The pre-selection populations were comprised
+#   of >51.8% single nonsynonymous mutations'. The dossier correctly notes the remaining ~48% is never
+#   broken down and that Wrenbeck never discusses double mutants - I closed that gap from the cited method
+#   paper, which the dossier did not quantify: Kowalsky et al. report 'a lower rate of double mutants
+#   (3.3%)' for the scripted primer set, and '70.6% of the reads containing exactly one NS mutation' for the
+#   QuikChange set. So the unexplained ~48% is mostly wild type and synonymous, with a few-percent double-
+#   mutant tail, not a hidden multi-mutant library. Both preconditions for --error_correction false_doubles
+#   therefore hold: single-codon programmed library, and each merged read spans the whole 255-nt tile so a
+#   PCR/sequencing error anywhere in the tile is read-linked to the real mutation. Mutagenesis type nnn
+#   stands: Wrenbeck never states the codon (I confirmed independently - the degenerate codon is not
+#   specified anywhere in the article text), but Kowalsky, the source of the 'modifications as noted' that
+#   Wrenbeck cites, states it twice - 'Single-site saturation mutagenesis primers containing an NNN
+#   degenerate codon were designed in one of two ways' and 'A SSM library incorporating NNN codons should
+#   theoretically contain 2520 (63 codons at 40 positions) unique NS mutations.' The dossier's risk-
+#   asymmetry argument is correct: nnn can only admit unused codons, whereas nnk against a true NNN library
+#   would silently discard half the real variants.
+#
+# OVERLAP:
+#   mates overlap - but the dossier has the RISK inverted, and this is the finding most likely to waste
+#   cluster time. Compared: read length 2 x 300 bp (measured, not quoted - base_count/read_count = exactly
+#   600.0000 on all 36 ENA runs, and exactly 600 with zero variance also tells me the reads are untrimmed)
+#   against an amplicon of ~285 bp for tiles 1-3 and ~288 bp for tile 4. The amplicon figure is DERIVED,
+#   because I confirmed the paper states none ('The article gives no amplicon length, tile length, or
+#   primer/flank lengths'; the only length given is 'Pre- and post-selection samples were pooled and
+#   sequenced with 300 bp PE reads on an Illumina MiSeq'). The derivation comes from the explicit design
+#   rule in the cited prep method, Kowalsky et al.: tiles 'designed for 150-bp read lengths would consist of
+#   a central 120-bp mutated region' 'flanked by 15-bp constant regions for PCR primer annealing' - i.e.
+#   amplicon = mutated region + 2 x 15 bp, deliberately sized to equal the read length. Applied to amiE's
+#   255-nt mutated region (258 nt for tile 4): 285 bp and 288 bp. CONSEQUENCE: overlap is ~285 bp, which is
+#   28x the pipeline's 10-bp vsearch minimum, so the dossier's conclusion that mates overlap is right and no
+#   non-overlapping-mate caveat applies. BUT the amplicon is SHORTER than the read, so every pair is
+#   STAGGERED - each read runs ~12-15 bp past the opposite primer into the Illumina adapter, which is still
+#   present because the deposited reads are untrimmed. vsearch --fastq_mergepairs DISCARDS staggered pairs
+#   by default; it needs --fastq_allowmergestagger. The untrimmed adapter tails additionally inject
+#   mismatches into the merge alignment and can trip vsearch's maxdiffs limits. So the dossier's 'Merging is
+#   not a risk here; no non-overlapping-mate caveat applies' identifies the wrong failure mode on the right
+#   pipeline step: the exposure is too much overlap, not too little, and it hits the same vsearch merge.
+#   Honest limit on my own number: Kowalsky's 15-bp flank is a stated design convention, not Wrenbeck's
+#   measured primer table - flanks longer than ~22 bp per side would push the amplicon past 300 bp and
+#   remove the stagger entirely. Wrenbeck Supplementary Table 5 would settle it and I could not retrieve it
+#   (same failure the dossier hit). ACTION: run ONE pilot (IB tile 1, whose reference 5' flank is the
+#   correct one) and read the vsearch merge rate before committing the other 11; if it is far below ~80%,
+#   either enable --fastq_allowmergestagger or adapter-trim with fastp/cutadapt first. The dossier's
+#   separate MiSeq-v3 3'-quality point and its --fastq_qmaxout/base_qual 40 note remain valid and are
+#   unaffected.
+#
+# REFERENCE:
+#   published (open-access supplementary) plus a one-step, self-checking splice - stronger than the
+#   dossier's 'reconstructable', and I re-verified it from scratch rather than trusting the claim. Source
+#   verified real and containing what is claimed: Bienick et al. 2014 PLoS ONE 9:e109105 Note S1, parsed at
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d09_amie/noteS1.txt - it
+#   genuinely holds '>pJK_proB_eGFP (4,296bp)' (I measured 4,296 bp), 'Codon-optimized amiE gene sequence
+#   with flanking NdeI and XhoI restriction sites' / '>amiE' (I measured 1,032 bp, starting CATATG = NdeI,
+#   ending CTCGAG = XhoI), and '>amiE (39.0 kDa MW)' (349 aa). INDEPENDENT VERIFICATION of the dossier's
+#   FASTA (/tmp/.../d09_amie/pJK_amiE_construct_ORFpm350.fasta, which does still exist, 1,750 bp): I wrote
+#   my own codon table and translated nt 351-1400; result is 349 aa with the first stop at codon 350, and
+#   the string is CHARACTER-IDENTICAL to the published '>amiE (39.0 kDa MW)' protein (my comparison printed
+#   IDENTICAL: True). The full 1,032-bp Note S1 cassette is present verbatim inside the FASTA, and FASTA
+#   codons 1-341 are byte-identical to cassette codons 1-341. Junctions confirmed: nt 331-360 =
+#   TTTAAGAAGGAGATATACATATGAGACATG (pET T7 gene-10 RBS immediately 5' of the ATG at nt 351); from nt 1373 =
+#   C|CTCGAG CACCACCACCACCACCAC TGA GATCCGGCTGCTAACAAAGCCCGAAAGG (XhoI giving codons 342-343 = Leu-Glu,
+#   vector-encoded His6, in-frame stop at codon 350, then T7 terminator). Codon 341 = Gly, codons 342-349 =
+#   LEHHHHHH, both as the dossier states. FLANKS: 350 bp on each side, which satisfies the --fasta
+#   requirement of ORF plus ~1 read length (300 bp) of vector. READING FRAMES all re-derived and all
+#   correct, each one contiguous: 351-605 (255 nt/85 codons), 606-860 (255/85), 861-1115 (255/85), 1116-1373
+#   (258/86); all divisible by 3, all in register with the ATG ((start-351) mod 3 = 0), and each translates
+#   to the expected residues (tile 1 MRHGDI...PGEETE, tile 4 AQLSLS...RLPYEG). The whole-region alternative
+#   351-1373 = 1023 nt = 341 codons checks out, and the dossier is right that 351-1397 (349 codons) would
+#   wrongly include the untouched XhoI Leu-Glu and His6 tag. PDB claim independently confirmed at
+#   rcsb.org/structure/2UXY: 'Aliphatic amidase', Pseudomonas aeruginosa, X-ray, 1.25 A, chain A with 341
+#   modelled residues, UniProt cross-reference P11436 - exactly as the dossier states. The dossier's two
+#   flank caveats survive: the 350 bp upstream is pJK_proB's promoter region, and for pEDA2 (ACT and PR) the
+#   ~15-20 bp immediately 5' of the ATG carry the kRBS3 knockdown RBS, which is not in this reference. I
+#   would state that risk harder than the dossier does - see corrections.
+#
+# ROLE MAPPING:
+#   Yes - and this is the strongest part of the dossier; I could not break it. All 36 run-to-role
+#   assignments in the dossier's table match ENA library_name EXACTLY, checked programmatically one
+#   accession at a time, 36/36 OK, no mismatches. The dossier's stated ordering rule within each
+#   substrate/tile triplet (n = pre-selection, n+1 = post-selection replicate 2, n+2 = post-selection
+#   replicate 1) is real and holds for all 12 triplets. I also audited all 12 generated samplesheets under
+#   /tmp/.../d09_amie/sheets/: 48 rows total, and every row's type/replicate matches that accession's ENA
+#   role (input <- *_Unsel, output rep1 <- *_SelRep1, output rep2 <- *_SelRep2). Zero errors.
+#   Timepoints/gates/drugs/genes: nothing is split across runs wrongly - there are exactly two sequenced
+#   timepoints per substrate per tile (pre and post), no intermediate timepoints, no FACS gates, no drug
+#   arms; the dossier's claim 'there is nothing to split across runs' is correct, and ENA's 12 Unsel / 12
+#   SelRep1 / 12 SelRep2 split confirms it arithmetically. The shared pre-selection population is real - the
+#   paper says 'Replicates were performed using the same pre-selection population.' and ENA has only 12 pre-
+#   selection runs serving 24 post-selection runs - so listing the single input FASTQ pair twice (as
+#   replicate 1 and replicate 2) is faithful to the experiment, and the dossier is right to warn that the
+#   two replicate fitness values then share input counting noise and that replicate r must not be quoted as
+#   the measurement error. Keeping the 3 substrates x 4 tiles as 12 separate runs is correct. ONE UPGRADE,
+#   not a fix: the plasmid-to-substrate mapping is better evidenced than the dossier admits (it called it
+#   'IMPLIED, never stated outright' and 'medium confidence'). The dossier's own quote had the substrate
+#   clipped out; the complete sentences name the substrate inside the same parenthesis as the plasmid -
+#   'Promoter proK14 with the high translational efficiency RBS from gene 10 of T7 bacteriophage (t7RBS) had
+#   a suitable' + 'muS,wt/muM9,wt at 0.54+/-0.11 for IB selection media (plasmid pEDA6_amiE, Fig. 2 and
+#   Supplementary Table 1).' and 'One construct containing promoter proK17 and a knockdown RBS 3 (kRBS3)
+#   sequence had a' + 'muS,wt/muM9,wt of 0.56+/-0.06 for ACT and 0.37+/-0.08 for PR (plasmid pEDA2_amiE,
+#   Fig. 2 and Supplementary Table 1).' pEDA6->IB and pEDA2->ACT/PR is therefore directly supported by the
+#   text, not inferred by elimination: raise to high confidence. It is still an expression-tuning sentence
+#   rather than an explicit 'library X was selected on substrate Y', so not absolute - but the dossier also
+#   omits the IB value 0.54+/-0.11 altogether, which is the very number that names IB alongside pEDA6.
+#
+# CORRECTIONS:
+#   - Read layout / Overlap - RISK INVERTED (highest-value correction): the dossier says 'Merging is not a
+#   risk here; no non-overlapping-mate caveat applies' and names MiSeq 3'-quality as 'the real quality
+#   caveat'. The mates do overlap (~285 bp, 28x the 10-bp minimum), but because the derived amplicon (255 nt
+#   + 2 x 15 bp = 285 bp; 288 bp for tile 4) is SHORTER than the 300-bp read, every pair is staggered with
+#   adapter read-through, and vsearch --fastq_mergepairs discards staggered pairs unless
+#   --fastq_allowmergestagger is set. Evidence: Kowalsky's design rule 'tiles designed for 150-bp read
+#   lengths would consist of a central 120-bp mutated region' 'flanked by 15-bp constant regions for PCR
+#   primer annealing' (amplicon sized to equal the read length), plus my ENA measurement that
+#   base_count/read_count is exactly 600.0000 on all 36 runs, which shows the deposited reads are untrimmed
+#   so the adapter is still there. Fix: pilot one run and read the merge rate; if low, enable
+#   --fastq_allowmergestagger or adapter-trim first.
+#   - params pdb: 2UXY - WRONG for tiles 2-4 as configured: all 12 params files set pdb: 2UXY while using
+#   per-tile reading frames, so pipeline codon 1 means AmiE residue 86 (tile 2), 171 (tile 3) or 256 (tile
+#   4), whereas 2UXY chain A residue 1 is Met1. Any structural mapping is then shifted by +85/+170/+255. The
+#   dossier itself states the offset under --reading_frame ('paper/UniProt/PDB residue = pipeline codon +
+#   (tile_start - 1)') but then asserts under Other parameters that 'no offset or chain-renumbering is
+#   needed' - the two contradict each other in the 12-run per-tile plan, and only the latter made it into
+#   the params files. Evidence: rcsb.org/structure/2UXY, chain A 341 modelled residues, UniProt P11436, 1:1
+#   with AmiE 1-341. Fix: drop pdb from the per-tile params and do the structural overlay after merging
+#   tiles with the offset applied, or set reading_frame 351-1373 for the runs where you want the 2UXY
+#   overlay (there codon == residue == 2UXY numbering).
+#   - aimed_cov: 100 / Depth - not met by 8 of the 12 pre-selection libraries: the dossier generalises one
+#   run ('~511k reads per library ... approx 94x per codon variant', 'aimed_cov 100 (default, and well
+#   matched)') from ACT tile 1 pre. Measured from ENA, per-run read counts span 307,302 to 1,719,636, and
+#   pre-selection depth per possible codon variant (read pairs / (codons x 64)) is ACT 94/80/116/109, PR
+#   98/88/112/111, IB 70/70/56/106 for tiles 1/2/3/4. IB tile 3 is 56x and IB tiles 1-2 are ~70x. These are
+#   pre-merge pair counts, so post-merge effective depth is lower still. Fix: expect low-coverage warnings
+#   on the IB runs, or lower aimed_cov for them; do not quote 94x as a study-wide figure.
+#   - Blockers item 1 / min_flank: 2 - understated for ACT and PR tile 1: the dossier expects to 'drop codon
+#   1'. The whole 5'-constant flank available in a tile-1 read is the ~15 bp of primer-annealing sequence
+#   immediately 5' of the ATG, and on pEDA2 that entire window is the kRBS3 knockdown RBS, which is absent
+#   from the reference. If min_flank requires matched flank on both sides of the reading frame, ACT/PR
+#   tile-1 reads can fail the flank test wholesale rather than losing one codon. Fix: run IB tile 1 first as
+#   the control (its t7RBS flank is correct in the FASTA - I verified nt 331-360 =
+#   TTTAAGAAGGAGATATACATATGAGACATG), then for ACT/PR tile 1 compare read-retention against it and if it
+#   collapses either lower min_flank or mask the 20 bp 5' of the ATG in a substrate-specific reference copy.
+#   - Assay / plasmid mapping - too pessimistic, raise to high confidence: the dossier marks pEDA6->IB and
+#   pEDA2->ACT/PR as '=> IMPLIED, never stated outright' and 'Treat as medium confidence', because its own
+#   quote clipped the substrate out ('had a suitable ... (plasmid pEDA6_amiE, ...)'). The complete sentence
+#   names the substrate in the same parenthesis as the plasmid: 'muS,wt/muM9,wt at 0.54+/-0.11 for IB
+#   selection media (plasmid pEDA6_amiE, Fig. 2 and Supplementary Table 1).' and 'muS,wt/muM9,wt of
+#   0.56+/-0.06 for ACT and 0.37+/-0.08 for PR (plasmid pEDA2_amiE, Fig. 2 and Supplementary Table 1).' The
+#   dossier also omits the IB value 0.54+/-0.11 entirely. Still an expression-tuning sentence rather than an
+#   explicit selection statement, so not absolute - but directly supported, not inferred by elimination.
+#   - Library design - the unexplained ~48% can be quantified: the dossier says the remainder after '>51.8%
+#   single nonsynonymous mutations' 'is never broken down' and that 'Wrenbeck never discusses double
+#   mutants'. Both true of Wrenbeck, but the cited method paper bounds it: Kowalsky et al. report 'a lower
+#   rate of double mutants (3.3%)' for the scripted primer set and '70.6% of the reads containing exactly
+#   one NS mutation' for the QuikChange set. So the remainder is predominantly wild type plus synonymous
+#   with a low-single-digit double-mutant tail - which strengthens rather than weakens the false_doubles
+#   precondition.
+#   - Reference available - upgrade 'reconstructable' to 'published': the dossier is right that it had to
+#   splice the cassette in, but both pieces are in one open-access supplementary file (Bienick et al. 2014
+#   Note S1) and the splice is self-checking. I re-derived it independently and my translation of nt
+#   351-1400 is character-identical to the published 349-aa '>amiE (39.0 kDa MW)' protein, with the 1,032-bp
+#   cassette present verbatim and codons 1-341 byte-identical. Treat the construct as a verified published
+#   sequence, not a hypothesis.
+#   - Blockers item 5 (zeta equation) - better route than the PDFs the dossier asked for: the dossier says
+#   it needs the Kowalsky PDF for equations 7 and 11. The paper names the authors' own code - 'scripts
+#   freely available at Github (https://github.com/JKlesmith/Deep_Sequencing_Analysis)', which the dossier
+#   never mentions. I checked it: 10 downstream Python scripts (ComputeEnrichment.py, CodonNormalize.py,
+#   QuickNormalize.py, UnselectedDNAStats.py, EnrichmentExtract.py, Entropy.py, FACSEntropy.py,
+#   QuickStats.py) operating on amino-acid tiles via -s start / -l length against a WTSeq amino-acid file.
+#   The zeta normalisation is implemented there in executable form, which is better than reading an equation
+#   image. It holds no reference nucleotide sequence, no primer table, no amplicon length and no paired-end
+#   merging step (read processing was Enrich: 'Deep sequencing data was analysed using Enrich software55
+#   with modifications as noted in Kowalsky et al.34'), so it does NOT close the kRBS3 or amplicon gaps.
+#   - false_doubles_codon_window: 85/86 - flag as an unverified deviation from default: the dossier's
+#   reasoning (the window is a codon distance, so it should span the tile or the correction is uneven at the
+#   tile ends) is plausible and the stated motivation is sound, but it rests on an assumption about pipeline
+#   internals I could not check against the pipeline's own documentation. Keep it, but sanity-check the
+#   parameter's semantics on the pilot run before applying it to all 12.
+#   - Normalisation / stop anchor - 'last 19 residues' is an interpretation, not a quote: the dossier reads
+#   'Nonsense mutations with increased fitness metrics (zeta>0.15) cluster in the last 19 residues of the C
+#   terminus' as residues 323-341, and 323-341 is indeed exactly 19 residues of the mutagenised range
+#   (TRSTTGVAQCPVGRLPYEG, which I confirmed from the verified construct). But the expressed protein is 349
+#   aa, so 'last 19' could alternatively mean 331-349. Low stakes because the mitigation (exclude the
+#   C-terminal ~19 residues from the stop anchor on both sides of any comparison) is conservative either way
+#   - but the exclusion window is approximate, not quoted.
+#   - Mutagenised region / tile 2 boundary - the dossier's flag is confirmed real, and its choice is the
+#   safe one: ENA titles read 'tile 2 (residues 85-170)' while tiles 1/3/4 read '1-85', '171-255',
+#   '256-341'. The paper's 86-170 is the internally consistent reading (85+85+85+86 = 341; ENA's 85-170
+#   would double-count residue 85). Practical impact is nil for the per-tile plan because residue 85 is
+#   covered by tile 1, and using reading_frame 606-860 can only forgo one redundant codon, never produce a
+#   wrong call. No change needed; resolve from Supplementary Table 5 only before publishing a merged
+#   landscape.
+#
+
+# =====================  REFERENCE BUILT  =====================
+# 23 Nov 2026. The reference this stub described but only ever held in a cleared session scratchpad now
+# exists durably, rebuilt from the published source and re-verified from scratch:
+#   ref/D09_amiE_refs/D09_amiE_pJK_amiE_ORFpm350.fa      1,750 nt, ATG at position 351  <- use this
+#   ref/D09_amiE_refs/D09_amiE_pJK_amiE_full_recombinant.fa   4,605 nt, ORF 3420-4466
+#   ref/D09_amiE_refs/_source_Bienick2014_NoteS1.txt     the parsed source text
+#   ref/D09_amiE_refs/README.md                          provenance, verification and the two caveats
+# PLOS itself is blocked from this environment (CONNECT 403 on journals.plos.org and doi.org); Note S1
+# came from the PMC Open Access S3 mirror (pmc-oa-opendata, PMCID 4186888) found via NCBI eutils.
+# Verification: translating nt 3420-4466 of the recombinant gives 349 aa IDENTICAL to the published
+# ">amiE (39.0 kDa MW)" sequence, MRHGDISSSNDTVGVAVVNY...PYEGLEHHHHHH, no internal stop, in-frame TGA
+# after. Upstream of the ATG the construct reads ...TTTAAGAAGGAGATATACAT|ATG as this stub predicted. The
+# 1,750 nt slice re-translates to the same 349 aa with the ATG at exactly position 351, so every
+# reading_frame listed above applies verbatim.
+# One new detail: the plasmid is circular and the ORF sits near the end of the linear representation, so
+# the last 214 nt of the slice wrap to position 1. That junction is 136 nt past the stop codon, outside
+# any amplicon, and exists only to give --min_flank its flank.
+# Both caveats in the REFERENCE section still stand unchanged (proB promoter upstream; kRBS3 unknown for
+# pEDA2's tile 1).

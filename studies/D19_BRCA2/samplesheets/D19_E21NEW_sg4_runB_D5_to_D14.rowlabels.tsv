@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	E21NEW_sg4 rep1 D5	SRR29486405_1.fastq.gz
+output	1	E21NEW_sg4 rep1 D14	SRR29486406_1.fastq.gz
+input	2	E21NEW_sg4 rep2 D5	SRR29486441_1.fastq.gz
+output	2	E21NEW_sg4 rep2 D14	SRR29486442_1.fastq.gz
+input	3	E21NEW_sg4 rep3 D5	SRR29486438_1.fastq.gz
+output	3	E21NEW_sg4 rep3 D14	SRR29486439_1.fastq.gz

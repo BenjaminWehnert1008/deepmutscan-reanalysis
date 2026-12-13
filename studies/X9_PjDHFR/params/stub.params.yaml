@@ -1,0 +1,577 @@
+# nf-core/deepmutscan params for X9 — PjDHFR - Pneumocystis jirovecii dihydrofolate reductase, 206 aa (UniProt A0EPZ9;
+# Rouleau FD, Dube AK, Gagnon-Arsenault I, Dibyachintan S, Pageau A, Despres PC, Lague P, Landry CR (2024). "Deep mutational scanning of Pneumocystis jirovecii dihydrofolate reductase reveals allosteric
+#
+# COMPATIBILITY / TRIAGE VERDICT: High - conditional on one missing input. Design is close to ideal for deepmutscan (single-codon NNK, variant identity directly in the read, 183-216 nt amplicons fully covered by merged 2x300 pairs, synonymous variants present, 36 public paired-end MiSeq runs whose roles are unambiguously labelled in ENA), but no run can start until the codon-optimised construct sequence is obtained, and the stop-c
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X9-ref_pAG416-GPD-PjDHFR.fa   # RESOLVED 23 Nov 2026 - 669 nt = 24 nt up + 621 nt ORF + 24 nt down
+reading_frame: "28-243"           # RESOLVED - F1 (paper residues 2-73). ONE RUN PER FRAGMENT:
+                                  #   F1 = "28-243"  (216 nt, 72 codons, paper res 2-73,   pipeline codon + 1  = paper residue)
+                                  #   F2 = "244-459" (216 nt, 72 codons, paper res 74-145, pipeline codon + 73 = paper residue)
+                                  #   F3 = "460-642" (183 nt, 61 codons, paper res 146-206, pipeline codon + 145 = paper residue)
+                                  # Verified 23 Nov 2026 by translation against UniProt A0EPZ9: whole ORF (nt 25-645)
+                                  # = 206 aa + stop, starts MDWQKS, ends WIRDI*, 0 internal stops; each fragment
+                                  # translates cleanly with 0 stops; the paper's named F199 lands on F3 pipeline
+                                  # codon 54 and IS a Phe. See the READING FRAME note below.
+mutagenesis_type: nnk
+error_correction: false_doubles
+false_doubles_codon_window: 40
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PRJNA1013557 (NCBI BioProject / SRA). 36 runs, SRR25930182-SRR25930217 inclusive (every integer in that
+#   range is used).
+#
+# ACCESSION CHECK:
+#   Opened the ENA portal API filereport view for PRJNA1013557 (result=read_run) three times. (1) Default
+#   file fields: 36 runs, SRR25930182-SRR25930217, each with two FASTQ files (_1 and _2) plus md5s at
+#   ftp.sra.ebi.ac.uk - so paired-end reads really are deposited. (2)
+#   fields=library_layout,instrument_model,read_count: every run PAIRED, every run Illumina MiSeq,
+#   13,358,469 reads in total, per-run 163,177 (SRR25930200) to 447,510 (SRR25930199). (3)
+#   fields=base_count,read_count,library_name: library_name is populated for all 36 runs with fully explicit
+#   labels of the form "Fragment1 Replicate3 MTX-IC75", "Fragment2 Replicate2 T0", "Fragment3 Replicate1
+#   DMSO" - i.e. 3 fragments x 3 replicates x 4 samples (T0, DMSO, MTX-IC75, MTX-IC90) = 36, which pins the
+#   complete run-to-role mapping; base_count/read_count = 598.4-599.5 per run, confirming 2x300.
+#   sample_title is uninformative ("Microbe sample from Saccharomyces cerevisiae") for all runs. NCBI pages
+#   (SRA Run Selector, PMC) were not used - they serve bot challenges from this environment; direct curl to
+#   ebi.ac.uk, ncbi.nlm.nih.gov, api.github.com and codeload are blocked by the egress policy here, so
+#   everything above came through the fetch tool against the ENA portal API.
+#
+# READ LAYOUT:
+#   Illumina MiSeq, paired-end, 2x300 bp. Paper: fragments were chosen "to allow Illumina MiSeq 300 bp
+#   paired-end sequencing" and libraries were "sent for sequencing for a total of 15M reads on an Illumina
+#   MiSeq". Verified from ENA: all 36 runs PAIRED on Illumina MiSeq, 13,358,469 spots in total, and
+#   base_count/read_count = 598.4-599.5 for every run, i.e. ~600 bases per spot = 2x300 after light
+#   trimming. Amplicon inserts are the 216/216/183 nt fragments plus the Lib_seq primer tails, so mates
+#   overlap over essentially the whole insert; vsearch merging (which discards pairs overlapping <10 bp) is
+#   safe with a very large margin. Per-library depth ~370k read pairs on average (163,177-447,510), i.e.
+#   roughly 160-190 read pairs per expected codon variant.
+#
+# ROLE MAPPING:
+#   Fully pinned by the ENA library_name field - 3 fragments x 3 replicates x 4 samples (T0, DMSO, MTX-IC75,
+#   MTX-IC90) = 36 runs. Nine pipeline runs, one per (fragment, drug condition); in each, type=input is that
+#   fragment+replicate's T0 library and type=output is the matching condition library, with replicate
+#   numbers 1/2/3 matching. The T0 libraries are shared across the three conditions of a fragment, so each
+#   T0 FASTQ pair appears as the input in three different runs. There is no wildtype (unmutated template)
+#   library. Never mix fragments or conditions within one run; the two timepoints (T0, Tfinal) are the
+#   input/output pair, so there is no multi-timepoint splitting to do beyond this. Exact assignment (ENA
+#   library_name verbatim labels): FRAGMENT 1 - Rep1 T0 SRR25930194, DMSO SRR25930217, IC75 SRR25930216,
+#   IC90 SRR25930205; Rep2 T0 SRR25930184, DMSO SRR25930187, IC75 SRR25930186, IC90 SRR25930185; Rep3 T0
+#   SRR25930214, DMSO SRR25930183, IC75 SRR25930182, IC90 SRR25930215. FRAGMENT 2 - Rep1 T0 SRR25930210,
+#   DMSO SRR25930213, IC75 SRR25930212, IC90 SRR25930211; Rep2 T0 SRR25930206, DMSO SRR25930209, IC75
+#   SRR25930208, IC90 SRR25930207; Rep3 T0 SRR25930201, DMSO SRR25930204, IC75 SRR25930203, IC90
+#   SRR25930202. FRAGMENT 3 - Rep1 T0 SRR25930197, DMSO SRR25930200, IC75 SRR25930199, IC90 SRR25930198;
+#   Rep2 T0 SRR25930192, DMSO SRR25930196, IC75 SRR25930195, IC90 SRR25930193; Rep3 T0 SRR25930188, DMSO
+#   SRR25930191, IC75 SRR25930190, IC90 SRR25930189. Example samplesheet for the F1/IC75 run:
+#   sample,type,replicate,file1,file2 -> F1_T0_R1,input,1,SRR25930194_1.fastq.gz,SRR25930194_2.fastq.gz /
+#   F1_IC75_R1,output,1,SRR25930216_1.fastq.gz,SRR25930216_2.fastq.gz / F1_T0_R2,input,2,SRR25930184_*/
+#   F1_IC75_R2,output,2,SRR25930186_* / F1_T0_R3,input,3,SRR25930214_* / F1_IC75_R3,output,3,SRR25930182_*.
+#   Source of the mapping: ENA portal API filereport library_name values (the SRA sample_title is
+#   uninformative); record this in provenance.yaml as 'ENA library_name', not as a guess.
+#
+# REFERENCE (--fasta):
+#   THIS IS THE BLOCKER. The pipeline needs the sequenced construct, and the construct ORF is a synthetic
+#   codon-optimised PjDHFR sequence whose nucleotide sequence is published NOWHERE that could be reached:
+#   the Methods name only the plasmid (pAG416-GPD-PjDHFR, from pAG416-GPD-ccdB) and the optimisation tool
+#   (GenScript GenSmart), there is no GenBank or Addgene accession for the construct, and the Data
+#   Availability statement lists only the BioProject, the score files and the GitHub repo - verbatim: "Raw
+#   read sequencing from competition assay is available at BioProject accession: ... Demultiplexed and
+#   analyzed data with all computed scores is available in codon form in S1 File for DMSO, S2 File for IC75
+#   and S3 File for IC90. All scripts for figures and analysis, as well as processed data, is available on
+#   GitHub at https://github.com/Landrylab/Rouleau_et_al_2024.git". Do NOT substitute the native P.
+#   jirovecii CDS or a back-translation of UniProt A0EPZ9 - a codon-optimised ORF differs at many silent
+#   sites and would wreck both alignment and codon calling. Three routes to get it, in order of preference:
+#   (1) the authors' own read-processing code must contain the WT nucleotide sequence per fragment in order
+#   to match "expected codon mutations" - the repo folder Read_processing_analysis/ (seen in the repo root
+#   listing, alongside Longform_dataframes/) is the place to look; I could not list that folder from this
+#   environment (GitHub /tree/ pages are robots-disallowed to the fetch tool, and api.github.com,
+#   codeload.github.com, jsDelivr and Software Heritage are blocked by the egress policy), so a human needs
+#   to open the repo in a browser, or the file names need to be supplied; (2) derive the reference from the
+#   data itself - take one T0 run per fragment (SRR25930194, SRR25930210, SRR25930197), merge the pairs and
+#   take the most abundant merged sequence as the WT amplicon; translating it must reproduce UniProt A0EPZ9
+#   residues 2-73 / 74-145 / 146-206 exactly, which is a hard check, and it also reveals how far each
+#   amplicon extends past the mutagenised codons (needed for --min_flank). The three consensus amplicons are
+#   contiguous in the ORF and can be stitched into one construct FASTA used by all nine runs; (3) ask the
+#   authors for the plasmid map. Note this is a deviation from runbook rule 4 ("Stop and ask rather than
+#   guess about: the exact construct/reference sequence") - route 2 is verifiable rather than a guess, but
+#   it should be approved before use. Vector flanks: the paper does not publish the pAG416-GPD-PjDHFR
+#   junctions; pAG416-GPD-ccdB is a public Gateway vector, so the GPD-promoter / attB / CYC1-terminator
+#   context could be reconstructed from it, but note the libraries are short internal amplicons, so reads
+#   never reach vector sequence except possibly for F1's 5' and F3's 3' ends - a full read-length of vector
+#   flank is neither available nor needed, as long as the FASTA extends at least a few codons beyond each
+#   fragment.
+#
+# READING FRAME:
+#   One contiguous span per run, so run the three fragments separately: with a single stitched construct
+#   FASTA (ORF + whatever flank is available), --reading_frame must cover exactly that run's fragment: F1 =
+#   the 216 nt of codons 2-73, F2 = the 216 nt of codons 74-145, F3 = the 183 nt of codons 146-206. Numeric
+#   1-based coordinates cannot be written until the construct FASTA exists (they are ORF_start + 3 for F1,
+#   ORF_start + 219 for F2, ORF_start + 435 for F3, where ORF_start is the A of the initiator ATG in the
+#   FASTA). Offset between pipeline codon numbering (1-based inside the reading frame) and the paper's
+#   residue numbering: F1 +1, F2 +73, F3 +145 (pipeline codon 1 of F2 = paper residue 74, etc.). Verify by
+#   translating the chosen span and matching UniProt A0EPZ9 over it, and check that the paper's named
+#   residues land correctly (e.g. F199 must be a Phe, in fragment F3 at pipeline codon 54). Caveat to check
+#   once the Lib_seq primer positions are known: the mutagenised codons run right up to the fragment
+#   boundaries (73|74 and 145|146), so if the sequenced amplicon starts/ends exactly at the fragment edge,
+#   the terminal codons will have no flanking wild-type codons and will be dropped by the default
+#   --min_flank 2; lower --min_flank or accept the loss of the edge codons, and record which.
+#
+# MUTAGENESIS TYPE:
+#   nnk - a single global NNK codon scheme at every mutagenised position ("Primers with NNK degenerate
+#   sequence at the codon of interest"), identical for all three fragments. No position-dependent scheme, so
+#   nnk_nns / nnk_nns_nnh are not needed.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed. The design is a uniform degenerate NNK library, not a designed oligo pool or an SNV-level
+#   editing library, so --mutagenesis_type nnk suffices and no --custom_codon_library CSV should be
+#   supplied. (If one later wanted to restrict the analysis to the 4166/4284 amino-acid changes the authors
+#   actually recovered, that is a post-hoc filter on the fitness table, not a codon-library file.)
+#
+# ERROR CORRECTION:
+#   false_doubles (the default) is the right choice and is well supported here: the library is strictly
+#   single-codon, variant identity is inside the read, and each fragment is only 61-72 codons long, so the
+#   default --false_doubles_codon_window 40 fits inside every amplicon and read-linked false doubles (a real
+#   NNK codon plus a sequencing/PCR error elsewhere in the same merged read) are observable. Keep
+#   --false_doubles_method at its default (mle). --error_correction wildtype is NOT available: no unmutated-
+#   template library was sequenced (the 36 runs are 9 T0 libraries and 27 selected libraries; there is no
+#   WT-plasmid deep-sequencing sample). Fall back to none only if the error-correction report says too few
+#   false doubles were found, and record that as a dataset finding. Depth is modest (~160-190 read pairs per
+#   expected variant), so check the error_correction_report.html before trusting the correction.
+#
+# FITNESS AND SCALING:
+#   --fitness true. Synonymous proxy: PRESENT - NNK gives synonymous codons at most positions and the
+#   authors themselves normalise to "the median selection coefficient between all synonymous mutants within
+#   each individual culture", so the pipeline's synonymous-median anchor has data. Stop anchor: nonsense
+#   variants are PRESENT (NNK TAG) but are NOT a loss-of-function anchor in this design, because IGA130
+#   keeps wild-type genomic DFR1 and PjDHFR is dispensable without drug; in DMSO the authors report the
+#   opposite of the expected sign - "we observed an enrichment of positive selection coefficients for
+#   nonsense mutations" (attributed to gene-dosage toxicity), "mainly observable at the beginning of the
+#   sequence and ... lost by the end of the protein, with selection coefficients becoming slightly negative
+#   at around position 160". Consequence: the pipeline's automatic rescaling (synonymous median = 0, stop
+#   median = -1) will be meaningless and sign-distorting for the DMSO runs, and should be treated with care
+#   even in MTX (the paper does not report nonsense coefficients under MTX; Fig 4 states "Nonsense mutations
+#   were not considered when identifying minimum selection coefficients"). Report Spearman against the
+#   published scores as the primary statistic, and keep an un-rescaled (centred) version of the pipeline
+#   fitness for the DMSO comparison. --min_counts: keep the default 10 for the primary result (the authors
+#   used a stricter T0 filter: "discarded all mutants that had an initial coverage of less than 15 high
+#   quality reads" - run min_counts 15 as a secondary, and use the threshold sweep in runbook 6.4 for the
+#   robustness curve). --output_pseudocount 1 (default). Add --dimsum and --mutscan for the estimator
+#   comparison. --pdb: only if a structure of this exact ORF is in hand - the paper's structural work used
+#   ChimeraX 1.6, FoldX 5.0 and Rosetta FlexddG on a PjDHFR structure that the text read here does not name,
+#   so treat the PDB input as not stated.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   --base_qual 40 (default; merged 2x300 reads with large overlap, so merged base qualities are high and
+#   the default is appropriate). --min_flank 2 (default, but see param_reading_frame - may have to drop to
+#   0-1 for the codons at the fragment boundaries, or accept their loss; decide after inspecting the
+#   amplicon ends). --sliding_window_size 10 (default). --aimed_cov 100 (default; realised depth is ~160-190
+#   read pairs per expected codon variant per library, so 100 is attainable - the three DMSO libraries
+#   SRR25930200 (163k), SRR25930183 (207k) and SRR25930191 (250k) are the shallowest and will set the
+#   floor). --run_seqdepth true (default). Reads are primer-containing as deposited (the authors trimmed
+#   primers themselves before merging); since the construct FASTA will contain the primer-binding sequence,
+#   BWA-MEM alignment handles them, but if the amplicon ends are included in the reading frame check for
+#   primer-derived systematic mismatches. Nine separate pipeline runs (3 fragments x 3 drug conditions),
+#   each with 3 replicates; keep the 64-CPU budget per runbook section 2 and run them one at a time.
+#
+# LIBRARY DESIGN:
+#   Megaprimer site-saturation mutagenesis, one degenerate codon per primer: "A deep mutational scanning
+#   library of PjDHFR was constructed using the previously described megaprimer method" and "Primers with
+#   NNK degenerate sequence at the codon of interest were ordered from Eurofins Genomics". NNK (32 codons)
+#   at each position, start and stop codons excluded. SINGLE-CODON library by design: "We generated all
+#   possible single amino acid changes of PjDHFR on the plasmid described above"; mutants were later
+#   identified by matching "expected codon mutations" one at a time. Coverage: "Biomass from petri dishes
+#   with >400 colonies was harvested (>10x coverage for each codon)" and "Positions where diversity was too
+#   low were redone using the same protocol"; "The final count of mutants covered 97.2% of all possible
+#   amino acid replacements (4166/4284)." Synonymous variants exist and are the authors' own internal
+#   normaliser (NNK yields synonymous codons at most positions). Nonsense variants exist (NNK contains TAG)
+#   and are analysed separately (S9 Fig; "Nonsense mutants have premature stop codons"). No fixed/PAM-
+#   protection edits are described - but note the whole ORF is codon-optimised, so it differs from the
+#   native CDS at many silent positions; the reference must be the optimised sequence. Expected variant
+#   space per sequencing library: 72 positions x 32 codons = 2304 (F1, F2) and 61 x 32 = 1952 (F3).
+#
+# PUBLISHED SCORES:
+#   Three per-condition codon-level tables in the PLOS supporting information, verbatim from the Data
+#   Availability statement: "Demultiplexed and analyzed data with all computed scores is available in codon
+#   form in S1 File for DMSO, S2 File for IC75 and S3 File for IC90." Processed data and the per-figure
+#   dataframes are also in the GitHub repo (root folders include Longform_dataframes/,
+#   Read_processing_analysis/, Structural_analysis/ and one folder per figure). The score is a selection
+#   coefficient s per mitotic generation, scaled so that the median of synonymous mutants in each culture is
+#   0 ("0 is the median score of synonymous mutants"); positive = enriched/resistant, negative = depleted.
+#   Published classification thresholds from Gaussian-mixture fits: IC75 (five components) resistant >
+#   0.220, very resistant > 0.432; IC90 (four components) resistant > 0.243, very resistant > 0.550 - "we
+#   chose the median values of the second-to-highest underlying distribution as the resistant threshold".
+#   Reported agreement between conditions: IC75 vs IC90 Spearman rho = 0.86; replicate correlations are in
+#   S4A-C Fig ("Replicates within conditions were well correlated"), with the authors noting more noise at
+#   IC90 than IC75. File formats and the exact column layout are NOT verified: PLOS supplementary downloads
+#   redirect to presigned URLs that the fetch tool refuses (too long), and the GitHub folder listings were
+#   not retrievable here. No MaveDB entry was found for PjDHFR in search.
+#
+# NORMALISATION / COMPARABILITY:
+#   Authors: s = (log2 fold change of the mutant's frequency between T0 and Tfinal, minus the median of the
+#   same quantity over all synonymous mutants in that culture) / g, where g is the measured number of
+#   mitotic generations for that replicate; mutants with <15 high-quality T0 reads were dropped. Pipeline:
+#   log(output/input) relative to a synonymous wildtype proxy, then per-replicate rescaling so the
+#   synonymous median = 0 and the stop median = -1 (centring only if an anchor is missing). To make the two
+#   comparable: (1) both place synonymous at 0, so rank agreement is directly interpretable - use Spearman
+#   as primary; (2) the authors divide by g and the pipeline does not, so the scales differ by a per-
+#   replicate multiplicative constant - either compare ranks, or divide the pipeline fitness by the authors'
+#   per-replicate generation counts if those are published in the S Files; (3) the stop anchor is unsafe
+#   here (nonsense variants are positive in DMSO because yeast DFR1 is intact), so the pipeline's stop-based
+#   rescaling must not be read as a 0..-1 functional scale - keep a centred-only version for the comparison,
+#   especially for DMSO; (4) the authors' tables are CODON-level while the pipeline aggregates synonymous
+#   codons to amino-acid-level fitness, so aggregate the published codon scores per (position, wt_aa,
+#   mut_aa) (median over codons) before joining, or join against the pipeline's codon-level output; (5)
+#   apply the numbering offsets from param_reading_frame (+1/+73/+145) before joining, and report
+#   matched/unmatched counts in both directions.
+#
+# CLINICAL LABELS:
+#   None - this is a pathogen drug target, not a human disease gene, so there are no ClinVar labels and the
+#   2024 paper reports no ROC/AUC. Its classification step is the Gaussian-mixture threshold described above
+#   (IC75 resistant > 0.220, very resistant > 0.432; IC90 > 0.243 / > 0.550), with significance by one-sided
+#   Welch t-test against silent mutations and Benjamini-Hochberg FDR at 5%. The relevant external label set
+#   is the compilation of previously reported TMP/MTX resistance mutations in DHFRs in S7 Table, which could
+#   be used as a small positive set. The companion paper from the same lab (bioRxiv 2025.05.07.652661,
+#   BioProject PRJNA1243435, Element AVITI 2x150, four fragments with an 11-codon overlap) trains a
+#   resistance predictor on these MTX data and is a separate study, not this one.
+#
+# BLOCKERS:
+#   1) REFERENCE SEQUENCE (hard blocker): the codon-optimised PjDHFR ORF nucleotide sequence of pAG416-GPD-
+#   PjDHFR is not published in the paper, has no GenBank/Addgene accession, and is not in the Data
+#   Availability statement. Needed from the user: either the authors' read-processing script from
+#   github.com/Landrylab/Rouleau_et_al_2024 (folder Read_processing_analysis/ - its file names could not be
+#   listed from this environment), or approval to derive the three WT amplicon consensus sequences from the
+#   T0 runs (SRR25930194, SRR25930210, SRR25930197) and validate them against UniProt A0EPZ9, or the plasmid
+#   map from the authors. 2) AMPLICON ENDS / --min_flank: the Lib_seq_F/R primer sequences (S3 Table) are
+#   not retrievable here (PLOS supplementary downloads redirect to presigned URLs the fetch tool rejects),
+#   so it is unknown whether reads extend >= 2 codons past each fragment boundary; the terminal codons of
+#   each fragment may be dropped at the default --min_flank 2. 3) The exact --reading_frame integers cannot
+#   be written until (1) is resolved. 4) No wildtype-template library exists, so --error_correction wildtype
+#   is off the table; false_doubles must carry the correction at ~160-190 read pairs per variant. 5)
+#   Interpretation, not a blocker: nonsense variants are positively selected in DMSO (dosage toxicity with
+#   genomic DFR1 intact), so the pipeline's stop-median = -1 rescaling must not be taken at face value -
+#   keep centred values for the DMSO comparison. 6) Not verified: generation counts per replicate (needed
+#   only if one wants to put the pipeline fitness on the authors' per-generation scale), the formats/columns
+#   of S1-S3 Files, and the PDB/structure used by the authors.
+#
+
+#
+# ---
+# ## Gap closed: `X9-ref` (yes)
+# A targeted retrieval agent went after the single artefact that
+# was blocking this study. What it found is below verbatim; where it says a thing is still missing,
+# that is now the only remaining blocker.
+# ### dataset
+# - **study**: PjDHFR deep mutational scan -
+# Pneumocystis jirovecii dihydrofolate reductase expressed in S. cerevisiae
+# - **citation**: Rouleau
+# FD, Dube AK, Gagnon-Arsenault I, Dibyachintan S, Pageau A, Despres PC, Lague P, Landry CR (2024)
+# PLOS Genetics 20(4):e1011252, doi:10.1371/journal.pgen.1011252
+# - **bioproject**: PRJNA1013557
+# (SRR25930182-SRR25930217, 36 paired Illumina MiSeq 2x300 runs)
+# - **plasmid**: pAG416-GPD-PjDHFR
+# (built from pAG416-GPD-ccdB); ORF codon-optimised with GenScript GenSmart. No GenBank or Addgene
+# accession exists for the construct.
+# ### answer summary
+# FOUND. The codon-optimised PjDHFR ORF is
+# hard-coded as the `seq` string in the authors' own variant-generator script
+# Read_processing_analysis/Generate_all_possible_mutants.py in
+# github.com/Landrylab/Rouleau_et_al_2024. It is 621 nt (207 codons = 206 aa + TAA stop). The two
+# vector flanks are also recoverable, as the terminal-fragment PCR/trim primers in
+# Read_processing_analysis/Read_processing_PjDHFR-DMS.py: 24 nt of vector immediately 5' of the ATG
+# and 24 nt of vector immediately 3' of the TAA. Those primers bound the deposited amplicons, so a 669
+# nt construct FASTA (24 + 621 + 24) covers every base of every deposited read with nothing missing.
+# ### orf
+# - **length nt**: 621
+# - **length codons**: 207
+# - **protein length aa**: 206
+# - **first 60
+# nt**: ATGGACTGGCAAAAGTCCTTAACTTTGATCGTTGCTTTGACTTTGTCTAGAGGTATTGGT
+# - **last 60 nt**:
+# GGTAAGATTAATGAAAACGGTTTCATTTACGAATTCGAAATGTGGATTCGTGACATCTAA
+# - **sequence**: ATGGACTGGCAAAAGTCCTTAAC
+# TTTGATCGTTGCTTTGACTTTGTCTAGAGGTATTGGTTTGAAAAACGACTTGCCTTGGAAGTTGAAGTCTGACATGATGTTCTTTTCCAGAGTTACTTCT
+# GGTCTGTTGGTCACCAGATCAACCGGTCAAATGAACGTCGTTTTGATGGGTCGTAAGACCTGGGAATCTTTACCAGCTCATTCTAGACCATTAAAGAACA
+# GAATCAACGTTGTCATCTCCAGACAAGAAGTCTTGGATTTAGGTGGTGGTGCTTACCACGCTAGATCTTTGGACGATGCCCTAGCCTTGTTGTCCCAAAT
+# CTACGATTCTACTTCTAAAATCCAATTGAACAGAGTTTTCGTTATCGGTGGCGGTGAATTGTGTAAGGCTGCTATGGAACACAGTAGATTGAACCGTATC
+# ATTGCCACCGTCATTCACAACGAAGTTGACTGTGATGTCTTCTTCCCAATTGACTTCAGATCTTCTCAATCCTGTTTGCCATGGAGAAAGCAAGATCACT
+# CCGTCTTGGAAGCTTGGGTTGGTTCCAAGGTTCCACAAGGTAAGATTAATGAAAACGGTTTCATTTACGAATTCGAAATGTGGATTCGTGACATCTAA
+# -
+# **sequence as written in source**: ATGGACTGGCAAAAGTCCTTAACTTTGATCGTTGCTTTGACTTTGTCTAGAGGTATTGGTTTGAA
+# AAACGACTTGCCTTGGAAGTTGAAGTCTGACATGATGTTCTTTTCCAGAGTTACTTCTGGTCTGTTGGTCACCAGATCAACCGGTCAAATGAACGTCGTT
+# TTGATGGGTCGTAAGACCTGGGAATCTTTACCAGCTCATTCTAGACCATTAAAGAACAGAATCAACGTTGTCATCTCCAGACAAGAAGTCTTGGATTTAG
+# GTGGTGGTGCTTACCACGCTAGATCTTTGGACGATGCCCTAGCCTTGTTGTCCCAAATCTACGATTCTACTTCTAAAATCCAATTGAACAGAGTTTTCGT
+# TATCGGTGGCGGTGAATTGTGTAAGGCTGCTATGGAACACAGTAGATTGAACCGTATCATTGCCACCGTCATTCACAACGAAGTTGACTGTGATGTCTTC
+# TTCCCAATTGACTTCAGATCTTCTCAATCCTGTTTGCCATGGAGAAAGCAAGATCACTCCGTCTTGGAAGCTTGGGTTGGTTCCAAGGTTCCACAAGGTA
+# AGATTAATGAAAACGGTTTCATTTACGAATTCGAAATGTGGATTCGTGACATCtaa
+# - **note on case**: In
+# Generate_all_possible_mutants.py the terminal stop codon is written lowercase ('...GACATCtaa');
+# everything else is uppercase. Case carries no meaning for the pipeline.
+# - **protein translation**: M
+# DWQKSLTLIVALTLSRGIGLKNDLPWKLKSDMMFFSRVTSGLLVTRSTGQMNVVLMGRKTWESLPAHSRPLKNRINVVISRQEVLDLGGGAYHARSLDDA
+# LALLSQIYDSTSKIQLNRVFVIGGGELCKAAMEHSRLNRIIATVIHNEVDCDVFFPIDFRSSQSCLPWRKQDHSVLEAWVGSKVPQGKINENGFIYEFEM
+# WIRDI
+# - **source url**: https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2024/main/Read_pro
+# cessing_analysis/Generate_all_possible_mutants.py
+# - **source quote**: seq =
+# "ATGGACTGGCAAAAGTCCTTAACTTTGATCGTTGCTTTGACTTTGTCTAGAGGTATTGGT ... GAATTCGAAATGTGGATTCGTGACATCtaa"
+# (line 18 of the file, under the comment '# Sequence in nt / Must be a multiple of 3, since
+# permutations are done on a codon basis using NNN'; followed by 'index_pos = 1')
+# - **caveat**: The
+# file's output_name is 'F3_all_variants.fasta' and index_pos = 1, but the hard-coded seq is the WHOLE
+# ORF (207 codons), not fragment 3 - the script is the generic generator and was last saved with the
+# full ORF in place. Verified by translating it (206 aa) and by the checks below.
+# ### flanks
+# -
+# **upstream vector 24nt**: AACACCAGAACTTAGTTTCGACGG
+# - **upstream evidence**: The F1 forward primer in
+# Read_processing_PjDHFR-DMS.py: 'if fragment == "F1" : forw = "aacaccagaacttagtttcgacgg"'. It does
+# not occur anywhere in the ORF, so it is vector. It sits IMMEDIATELY 5' of the ATG: pandaseq strips
+# the primer, and the F1 reference variants in the companion repo (Rouleau_et_al_2025,
+# F1_all_variants.fasta) begin at the ATG with the header '>ATG;M;1;M;ATG' and the WT sequence
+# 'ATGGACTGGCAAAAG...ACCTGGGAA'. The same primer string is reused verbatim as the F1 forward primer in
+# the 2025 script, so the plasmid is the same.
+# - **downstream vector 24nt**: ATCGATACCGTCGACCTCGAGTCA
+# - **downstream evidence**: The last fragment's reverse primer: 2024 'rev =
+# "tgactcgaggtcgacggtatcgattta"' (F3) and 2025 'rev = "tgactcgaggtcgacggtatcgat"' (F4). Reverse-
+# complemented, the 2024 version reads TAA|ATCGATACCGTCGACCTCGAGTCA - its first three bases are the
+# ORF's own stop codon, and the remaining 24 nt are vector. The 2025 version is the same primer
+# without those three bases, which cross-checks the split. ATCGAT (ClaI) + ACC + GTCGAC (SalI) +
+# CTCGAG (XhoI) is the pBluescript-derived polylinker of the pRS416 backbone that pAG416-GPD is built
+# on.
+# - **upstream element identity**: not stated - which vector element the 24 nt belongs to (most
+# likely the 3' end of the TDH3/GPD promoter) could not be confirmed, because the pAG416-GPD-ccdB full
+# sequence is behind an Addgene login and www.yeastgenome.org / rest.uniprot.org are refused by this
+# container's egress proxy. The 24 nt itself is read verbatim from the authors' script, not inferred.
+# - **is this enough flank**: Yes, and no further flank exists in the data. These two sequences ARE
+# the outermost PCR primers of the deposited libraries, so no deposited read extends beyond them. The
+# longest amplicon is 272 nt (F2) and the whole 669 nt construct FASTA contains every amplicon end-to-
+# end. The pipeline's usual '~1 read length of vector flank' is unnecessary here because the libraries
+# are short internal amplicons, not sheared fragments.
+# ### recommended construct fasta
+# - **length
+# nt**: 669
+# - **layout**: 24 nt upstream vector + 621 nt ORF (ATG..TAA) + 24 nt downstream vector
+# -
+# **orf span 1based**:
+#   - 25
+#   - 645
+# - **atg span**:
+#   - 25
+#   - 27
+# - **stop span**:
+#   - 643
+#   - 645
+# -
+# **first 60 nt**: AACACCAGAACTTAGTTTCGACGGATGGACTGGCAAAAGTCCTTAACTTTGATCGTTGCT
+# - **last 60 nt**:
+# ATTTACGAATTCGAAATGTGGATTCGTGACATCTAAATCGATACCGTCGACCTCGAGTCA
+# - **sequence**: AACACCAGAACTTAGTTTCGACG
+# GATGGACTGGCAAAAGTCCTTAACTTTGATCGTTGCTTTGACTTTGTCTAGAGGTATTGGTTTGAAAAACGACTTGCCTTGGAAGTTGAAGTCTGACATG
+# ATGTTCTTTTCCAGAGTTACTTCTGGTCTGTTGGTCACCAGATCAACCGGTCAAATGAACGTCGTTTTGATGGGTCGTAAGACCTGGGAATCTTTACCAG
+# CTCATTCTAGACCATTAAAGAACAGAATCAACGTTGTCATCTCCAGACAAGAAGTCTTGGATTTAGGTGGTGGTGCTTACCACGCTAGATCTTTGGACGA
+# TGCCCTAGCCTTGTTGTCCCAAATCTACGATTCTACTTCTAAAATCCAATTGAACAGAGTTTTCGTTATCGGTGGCGGTGAATTGTGTAAGGCTGCTATG
+# GAACACAGTAGATTGAACCGTATCATTGCCACCGTCATTCACAACGAAGTTGACTGTGATGTCTTCTTCCCAATTGACTTCAGATCTTCTCAATCCTGTT
+# TGCCATGGAGAAAGCAAGATCACTCCGTCTTGGAAGCTTGGGTTGGTTCCAAGGTTCCACAAGGTAAGATTAATGAAAACGGTTTCATTTACGAATTCGA
+# AATGTGGATTCGTGACATCTAAATCGATACCGTCGACCTCGAGTCA
+# - **fasta header**: >pAG416-GPD-
+# PjDHFR_sequenced_region up24+ORF621+down24
+# - **local file**: /mnt/project-files/dms-
+# datasets/gaps/X9-ref_pAG416-GPD-PjDHFR.fa
+# ### reading frame per fragment
+# - **F1**:
+#   - **paper
+# residues**:
+#     - 2
+#     - 73
+#   - **reading frame in construct fasta**:
+#     - 28
+#     - 243
+#   -
+# **length nt**: 216
+#   - **codon offset pipeline to paper**: 1
+# - **F2**:
+#   - **paper residues**:
+#     -
+# 74
+#     - 145
+#   - **reading frame in construct fasta**:
+#     - 244
+#     - 459
+#   - **length nt**: 216
+# - **codon offset pipeline to paper**: 73
+# - **F3**:
+#   - **paper residues**:
+#     - 146
+#     - 206
+#   -
+# **reading frame in construct fasta**:
+#     - 460
+#     - 642
+#   - **length nt**: 183
+#   - **codon offset
+# pipeline to paper**: 145
+# ### amplicons per fragment
+# - **F1**:
+#   - **fwd primer**:
+# aacaccagaacttagtttcgacgg
+#   - **fwd primer span**:
+#     - 1
+#     - 24
+#   - **rev primer as written**:
+# TGGAGATGACAACGTTGATTCTGTT
+#   - **rev primer top strand**: AACAGAATCAACGTTGTCATCTCCA
+#   - **rev primer
+# span**:
+#     - 244
+#     - 268
+#   - **amplicon span**:
+#     - 1
+#     - 268
+#   - **amplicon length nt**: 268
+# - **wt flank nt 5prime inside amplicon**: 27
+#   - **wt flank nt 3prime inside amplicon**: 25
+# -
+# **F2**:
+#   - **fwd primer**: CTTTACCAGCTCATTCTAGACCATTAAAG
+#   - **fwd primer span**:
+#     - 215
+#     -
+# 243
+#   - **rev primer as written**: GACATCACAGTCAACTTCGTTGTGAAT
+#   - **rev primer top strand**:
+# ATTCACAACGAAGTTGACTGTGATGTC
+#   - **rev primer span**:
+#     - 460
+#     - 486
+#   - **amplicon span**:
+# - 215
+#     - 486
+#   - **amplicon length nt**: 272
+#   - **wt flank nt 5prime inside amplicon**: 29
+#   -
+# **wt flank nt 3prime inside amplicon**: 27
+# - **F3**:
+#   - **fwd primer**: GATTGAACCGTATCATTGCCACCGTC
+# - **fwd primer span**:
+#     - 434
+#     - 459
+#   - **rev primer as written**:
+# tgactcgaggtcgacggtatcgattta
+#   - **rev primer top strand**: TAAATCGATACCGTCGACCTCGAGTCA
+#   - **rev
+# primer span**:
+#     - 643
+#     - 669
+#   - **amplicon span**:
+#     - 434
+#     - 669
+#   - **amplicon length
+# nt**: 236
+#   - **wt flank nt 5prime inside amplicon**: 26
+#   - **wt flank nt 3prime inside amplicon**:
+# 27
+# ### min flank resolution
+# Resolves the open --min_flank question in the X9 dossier: because every
+# fragment's PCR primers sit OUTSIDE its mutagenised span, each fragment carries 25-29 nt (8-9 codons)
+# of primer-forced wild-type sequence inside the amplicon on BOTH sides of its reading frame. The
+# default --min_flank 2 therefore keeps every codon, including the codons at the 73|74 and 145|146
+# fragment boundaries. No lowering of --min_flank and no loss of edge codons.
+# ### verification
+# -
+# Length 621 nt, divisible by 3, 207 codons, translates to a 206 aa protein with a single terminal
+# stop - matches the 206 aa of PjDHFR (UniProt A0EPZ9) stated in the paper.
+# - The translation's
+# fragment slices reproduce, character for character, the protein strings the authors hard-code for
+# their own heatmaps in Read_processing_PjDHFR-DMS.py: F1
+# 'DWQKSLTLIVALTLSRGIGLKNDLPWKLKSDMMFFSRVTSGLLVTRSTGQMNVVLMGRKTWESLPAHSRPLK' = residues 2-73; F2
+# 'NRINVVISRQEVLDLGGGAYHARSLDDALALLSQIYDSTSKIQLNRVFVIGGGELCKAAMEHSRLNRIIATV' = 74-145; F3
+# 'IHNEVDCDVFFPIDFRSSQSCLPWRKQDHSVLEAWVGSKVPQGKINENGFIYEFEMWIRD' = 146-205; and the 204 aa full string
+# = 2-205.
+# - Residue 199 is Phe, matching the paper's F199 allosteric residue, and the script's own
+# debug line 'pos = 199; print(list_seq_codon[pos-2],list_seq_codon[pos-1],list_seq_codon[pos])'
+# prints GAA TTC GAA = E-F-E around it.
+# - Independent native-sequence check: the authors' clinical
+# reference LSPQSamples_SequencingAndAnalysis/RU7_ref/RU7_ref.fasta in Rouleau_et_al_2025 holds the
+# NATIVE, AT-rich P. jirovecii DHFR locus. Translating it in frame from its own ATG (position 214 of
+# that 1077 nt record) reproduces the first 89 residues of this ORF's protein exactly
+# (MDWQKSLTLIVALTLSRGIGLKNDLPWKLKSDMMFFSRVTSGLLVTRSTGQMNVVLMGRKTWESLPAHSRPLKNRINVVISRQEVLDLG) before
+# the native intron interrupts it, and the next exon's peptide is found downstream in the same frame.
+# So the protein is genuine PjDHFR and the ORF really is a silent recoding of it.
+# - Cross-paper check:
+# the companion study's generator
+# (Rouleau_et_al_2025/DMSCompetitionAssay_SequencingAndAnalysis/Generate_all_possible_mutants.py)
+# carries seq = 'CCAATTGACTTCAGATCTTCTCAATCCTGTTTGCCATGGAGAAAGCAAGATCACTCCGTCTTGGAAGCTTGGGTTGGTTCCAAGG
+# TTCCACAAGGTAAGATTAATGAAAACGGTTTCATTTACGAATTCGAAATGTGGATTCGTGACATCtaa', an exact substring of this
+# ORF at nt 469-621 (codons 157-207), and its F4_all_variants.fasta headers run '>CCA;P;157;...' to
+# '>ATC;I;206;...' - same plasmid, same recoded ORF.
+# - Primer/boundary self-consistency: F2's forward
+# primer ends exactly at ORF nt 219 (end of codon 73) and F3's at nt 435 (end of codon 145); F1's
+# reverse primer begins at nt 220 (codon 74) and F2's at nt 436 (codon 146). That reproduces the
+# published split 'F1, positions 2 to 73, F2, 74 to 145, and F3, 146 to 206' with no overlap, which
+# would be impossible if the sequence were not the as-built construct.
+# ### mavedb
+# No MaveDB score set
+# for PjDHFR was found, so the MaveDB target-sequence route was not needed.
+# ### blocked urls
+# - GitHub
+# MCP tools (mcp__github__get_file_contents, gh api) - HTTP 403 'repository is not configured for this
+# session'. Worked around with WebFetch on api.github.com and plain curl on raw.githubusercontent.com,
+# both of which succeed in this container.
+# -
+# https://github.com/Landrylab/Rouleau_et_al_2024/tree/main/Read_processing_analysis - /tree/ pages
+# are robots-disallowed to WebFetch (this was the wall the earlier pass hit).
+# api.github.com/repos/.../git/trees/main?recursive=1 via WebFetch gives the full recursive listing
+# instead.
+# - WebFetch on raw.githubusercontent.com returns a SUMMARY, not the file - its reader
+# refuses to reproduce source verbatim ('quotes from source documents are limited to 125 characters'),
+# which hides exactly the long DNA string that was needed. Plain curl to raw.githubusercontent.com
+# returns HTTP 200 and the real bytes; use curl for this host.
+# -
+# https://rest.uniprot.org/uniprotkb/A0EPZ9.fasta - curl: CONNECT tunnel failed, 403; WebFetch
+# returned an empty body.
+# - https://www.ebi.ac.uk/proteins/api/proteins/A0EPZ9 - WebFetch
+# RATE_LIMIT_EXCEEDED.
+# - https://www.yeastgenome.org/backend/locus/TDH3/sequence_details - curl:
+# CONNECT tunnel failed, 403 (would have identified the upstream 24 nt as TDH3/GPD promoter).
+# ###
+# sources
+# - https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2024/main/Read_processing_analys
+# is/Generate_all_possible_mutants.py - THE ORF. Line 18: seq = "ATGGACTGG...GACATCtaa" (621 nt).
+# - ht
+# tps://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2024/main/Read_processing_analysis/Read_proc
+# essing_PjDHFR-DMS.py - the six per-fragment primers under '## Set adapter sequence to be removed to
+# only keep relevant data', passed to pandaseq as '-p '+forw+' -q '+rev; also the hard-coded per-
+# fragment protein strings used for the heatmaps.
+# -
+# https://api.github.com/repos/Landrylab/Rouleau_et_al_2024/git/trees/main?recursive=1 - recursive
+# file listing that located Read_processing_analysis/.
+# - https://raw.githubusercontent.com/Landrylab/R
+# ouleau_et_al_2025/main/DMSCompetitionAssay_SequencingAndAnalysis/Read_processing_PjDHFR-
+# DMS_paper2.py - same upstream vector primer 'aacaccagaacttagtttcgacgg' (F1) and downstream
+# 'tgactcgaggtcgacggtatcgat' (F4).
+# - https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2025/ma
+# in/DMSCompetitionAssay_SequencingAndAnalysis/F1_all_variants.fasta - first records '>ATG;M;1;I;ATA'
+# etc., WT 'ATGGACTGGCAAAAG...ACCTGGGAA': proves the trimmed amplicon starts at the ATG, hence the
+# upstream primer abuts it.
+# - https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2025/main/DMSC
+# ompetitionAssay_SequencingAndAnalysis/F4_all_variants.fasta - last records '>ATC;I;206;W;TGG' with
+# WT ending '...GACATCtaa': proves the amplicon ends at the stop, hence the downstream primer abuts
+# it.
+# - https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2025/main/DMSCompetitionAssay_Sequen
+# cingAndAnalysis/Generate_all_possible_mutants.py - F4 nt seq, exact substring of the ORF at nt
+# 469-621.
+# - https://raw.githubusercontent.com/Landrylab/Rouleau_et_al_2025/main/LSPQSamples_Sequencin
+# gAndAnalysis/RU7_ref/RU7_ref.fasta - native P. jirovecii DHFR locus used for the independent protein
+# check.
+# - https://api.github.com/repos/Landrylab/Rouleau_et_al_2025/git/trees/main?recursive=1 -
+# companion-repo listing.

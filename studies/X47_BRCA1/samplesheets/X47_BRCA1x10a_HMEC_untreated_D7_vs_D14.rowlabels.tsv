@@ -1,0 +1,5 @@
+type	replicate	original_sample_label	file1
+input	1	BRCA1x10arHMEC1_D7	ERR17622440_1.fastq.gz
+input	2	BRCA1x10arHMEC2_D7	ERR17622443_1.fastq.gz
+output	2	BRCA1x10arHMEC2_D14	ERR17622441_1.fastq.gz
+output	1	BRCA1x10arHMEC1_D14	ERR17622438_1.fastq.gz

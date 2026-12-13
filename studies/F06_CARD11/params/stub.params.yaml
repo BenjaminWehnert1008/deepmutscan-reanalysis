@@ -1,0 +1,526 @@
+# nf-core/deepmutscan params for F06 — CARD11 (human)
+# MINED 23 Nov 2026: codon libraries built for all nine regions; regions 4.1/4.2 are NOT blocked after all. See the end of this file and mined/F06_CARD11.md.
+# Meitlis I, Allenspach EJ, Bauman BM, Phan IQ, Dabbah G, Schmitt EG, Camp ND, Torgerson TR, Nickerson DA, Bamshad MJ, Hagin D, Luthers CR, Stinson JR, Gray J, Lundgren I, Church JA, Butte MJ, Jordan MB
+#
+# COMPATIBILITY: Medium - genuinely runnable and worth including, but it cannot start today and it needs nine hand-built references plus three non-default parameters. In favour: public paired-end raw reads (276 PAIRED runs, PRJNA638386), direct sequencing of the mutated region with no barcodes and no UMIs, a clean s
+#
+# =====================  RESOLVED 23 Nov 2026 FROM TABLE S7 (mmc8.xlsx)  =====================
+# Table S7 was retrieved from the PMC Open Access S3 mirror (PMC7820631) and it closes this
+# study's two gating blockers. Artefacts: ref/F06_CARD11_refs/ (7 FASTAs + F06_CARD11_params.tsv),
+# ref/supp_F06/F06-mmc8.xlsx (source). Nothing below was taken from the authors' scores.
+#
+# 1. THE SECOND PCR IS NESTED, NOT A TAILING PCR -> THE MERGE WORKS.
+#    Table S7 lists "Outside Primers" (the 700-980 bp first round) AND a separate set of
+#    Nextera-tailed "Internal Primers". All six distinct internal gDNA pairs land inside the
+#    reconstructed reference window; none of the outside primers do. Computed inserts:
+#      amplicon A (regions 3.1, 3.2)  chr7:2,947,698-2,947,819   122 bp
+#      amplicon B (regions 3.3, 3.4)  chr7:2,947,599-2,947,755   157 bp
+#      amplicon C (region  3.5)       chr7:2,947,514-2,947,702   189 bp
+#      amplicon E (regions 5.1, 5.2)  chr7:2,944,420-2,944,565   146 bp
+#    At 2 x 150 every one of these merges with >=110 bp of mate overlap. The "zero overlap"
+#    risk flagged below is retired for these four amplicons.
+#
+# 2. THE REFERENCE MUST BE THE AS-EDITED ALLELE, NOT THE GENOMIC REFERENCE.
+#    Every HDR donor carries 2-3 synonymous PAM-protection substitutions, and they DIFFER PER
+#    REGION. Using one genomic reference for a whole exon makes every read in 4 of 5 exon-3
+#    libraries carry 2-3 spurious synonymous variants, which would push real single-codon
+#    variants into the multi-codon class and corrupt both the library annotation and the
+#    false_doubles estimator. Nine references are needed, not one per exon.
+#    Built here by overlap-assembling the 159 SGE ssODN donor sequences onto chr7 (each donor's
+#    length equals its stated genomic span to the nucleotide), taking the consensus as genomic
+#    WT, then re-applying only the relevant guide's edits. Recovered edits, each sitting at or
+#    within 3 nt of its own guide:
+#      3.1 chr7:2947780 C>T, 2947783 T>G      3.2 chr7:2947738 C>T, 2947741 T>C
+#      3.3 chr7:2947690 G>A, 2947693 G>A      3.4 chr7:2947654 A>T, 2947657 C>G, 2947660 G>A
+#      3.5 chr7:2947588 C>T, 2947591 G>C      5.1 chr7:2944521 T>C
+#      5.2 chr7:2944461 C>T, 2944464 G>A
+#    5.1 shows only one because its second edit lies outside any donor-donor overlap; 4.1 and
+#    4.2 show none for the same reason. Those three must be read off GRCh38 before running.
+#
+# 3. PER-REGION PARAMETERS (use one pipeline run per region; 7 of 9 are complete)
+#      region  fasta                                  reading_frame  aa in frame  targeted codons
+#      3.1     ref/F06_CARD11_refs/F06_CARD11_region3_1.fa  32-121     3-32         3-10
+#      3.2     ref/F06_CARD11_refs/F06_CARD11_region3_2.fa  32-121     3-32         10-27
+#      3.3     ref/F06_CARD11_refs/F06_CARD11_region3_3.fa  1-156      14-65        27-40
+#      3.4     ref/F06_CARD11_refs/F06_CARD11_region3_4.fa  1-156      14-65        40-57
+#      3.5     ref/F06_CARD11_refs/F06_CARD11_region3_5.fa  2-127      32-73        57-73
+#      5.1     ref/F06_CARD11_refs/F06_CARD11_region5_1.fa  31-144     121-158      121-135
+#      5.2     ref/F06_CARD11_refs/F06_CARD11_region5_2.fa  31-144     121-158      135-146
+#      4.1     BLOCKED - internal reverse primer falls outside the donor-derived window
+#      4.2     BLOCKED - same. Codons 75-119 (45 codons) need ~100 nt of GRCh38 chr7 either side
+#              of chr7:2,945,749-2,946,023 to place the primers. One `samtools faidx` on the
+#              cluster closes it; do that before the run, not after.
+#    Every frame above was verified by translating the reference and matching CARD11 residues
+#    assembled independently from the overlapping donors (aa 3-74 and aa 121-158); all 7 PASS.
+#    References are supplied in mRNA sense (CARD11 is on the chr7 minus strand), so the FASTAs
+#    are the reverse complement of the genomic coordinates in their headers.
+#
+# 4. TWO CODONS ARE UNSCORABLE BY CONSTRUCTION, AND THE AUTHORS SAY SO.
+#    The oligo table labels slots "74/intron" and "120/intron": codon 74 straddles exon 3|4 and
+#    codon 120 straddles exon 4|5, so neither is complete in any genomic amplicon. Confirmed
+#    independently here - amplicon C translates codon 74 as G from exon-3 bases alone because its
+#    first two bases are GG and the third is intronic. 142 of 144 targeted codons are scorable.
+#
+# 5. DISCREPANCY TO CHECK BEFORE DOWNLOADING (not resolved here).
+#    The SGE oligo table has NINE editing regions (3.1-3.5, 4.1, 4.2, 5.1, 5.2) but the SRA
+#    sample titles carry only EIGHT region codes plus an a/b split: 31a, 31b, 32, 33, 34, 41,
+#    42, 51, 52. There is no "35". Either 31a/31b are two attempts at region 3.1 and region 3.5
+#    (codons 57-73, 19 oligos) was never deposited, or the labelling differs from the oligo IDs.
+#    Check the GSE152129 sample table before building the samplesheet. Also note the gRNAs sheet
+#    lists a guide 4.3 that has no SGE oligos at all.
+#
+# 6. KNOWN ERRORS IN TABLE S7 ITSELF. The cDNA internal-primer rows for 3.4 and 3.5 give the
+#    SAME sequence in the forward and the reverse column, which cannot be right, and 3.5's gDNA
+#    reverse primer overlaps the 3.4/3.5 cDNA forward primer. Do not use the cDNA primer rows
+#    without an in-silico PCR check. This only affects the optional RNA-abundance arm.
+# ============================================================================================
+
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/F06_CARD11_refs/F06_CARD11_region3_1.fa   # RESOLVED - one per region, see note 3
+reading_frame: "32-121"           # RESOLVED - per region, see note 3 (this value is region 3.1)
+mutagenesis_type: nnk
+error_correction: none            # CONFIRMED for pass 1 - false_doubles needs an HDR pre-filter that does not exist yet
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   Raw reads EXIST and are public. GEO: GSE152129 (verbatim: "The amplicon sequencing datasets generated in
+#   this study have been deposited on the Gene Expression Omnibus," "record number GEO: GSE152129."). The
+#   backing INSDC raw-read study is BioProject PRJNA638386 / SRA study SRP266637, "Multiplexed functional
+#   assessment of dominant genetic variants in CARD11", center_name "Seattle Children's Research Institute",
+#   first_public 2020-07-02. 276 runs, ALL library_layout = PAIRED. Example FASTQ path (verbatim from ENA):
+#   ftp.sra.ebi.ac.uk/vol1/fastq/SRR119/075/SRR11966975/SRR11966975_1.fastq.gz (every run has a _1 and a _2
+#   URL).
+#
+# ACCESSION CHECK:
+#   Checked three ways. (1) The paper's own Data and Code Availability statement, read verbatim from the
+#   Europe PMC full text XML (PMC7820631), gives GEO: GSE152129 and nothing else. (2) OmicsDI
+#   (omicsdi.org/dataset/geo/GSE152129) confirms the GEO record exists, title "Multiplexed functional
+#   assessment of dominant genetic variants in CARD11", submitted 2020/07/01, Homo sapiens - but it lists no
+#   SRA/BioProject link and no sample list. (3) ENA portal API (ebi.ac.uk/ena/portal/api) was queried for
+#   studies whose title contains CARD11; exactly one matched this paper: PRJNA638386 / SRP266637, Seattle
+#   Children's Research Institute, 2020-07-02 - the title matches the GEO title verbatim and the date
+#   matches the GEO submission date. A read_run filereport on PRJNA638386 returned 276 PAIRED runs with
+#   _1/_2 FASTQ URLs, read_count and base_count. GEO and PMC themselves were not fetched (bot challenges).
+#   NOT checked: whether GSE152129 also carries processed supplementary count/score files - that needs a GEO
+#   page read. MaveDB: NOT confirmed either way; the /api/v1/target-genes listing I could read was truncated
+#   at ~50 entries, so absence of CARD11 there is unproven.
+#
+# READ LAYOUT:
+#   Illumina NextSeq 500, "NextSeq v2 300 cycle kit", paired-end; a handful of runs on Illumina MiSeq. Read
+#   length confirmed arithmetically from ENA: base_count/read_count = 205,413,900/684,713 = 300.0 exactly
+#   for SRR11966975 -> 2 x 150 bp. The MiSeq runs give 301.99 -> 2 x 151 bp.
+#   Per-run depth is extremely uneven: from 111 read pairs (SRR11967019, "32_t14_2") to 1,560,211
+#   (SRR11967094, "34_t12_d"); most are 0.1-1.5 M pairs.
+#   AMPLICON / INSERT SIZE IS THE BIG UNKNOWN. First-round product is 700-980 bp (verbatim). The second PCR
+#   used "locus-specific primers containing Illumina adaptor sequences", which is ambiguous between (a) a
+#   NESTED second PCR giving a shorter, overlap-compatible insert and (b) an adaptor-TAILING PCR on the same
+#   700-980 bp product. The paper never states the final amplicon length or the insert size - "not stated"
+#   (checked: main text Methods and the full Europe PMC XML, including figure legends). Consequence: with 2
+#   x 150 reads, a 700-980 bp insert gives ZERO mate overlap, and nf-core/deepmutscan discards pairs
+#   overlapping <10 bp at the vsearch merge step - the run would yield nothing. A nested insert of <=~290 bp
+#   merges fine. This must be resolved before any run, either from Table S7 primer coordinates or
+#   empirically by running vsearch --fastq_mergepairs on one run and reading the merge rate. Note the
+#   targeted window per region is only ~14-22 codons (42-66 nt), so it does fit inside a single 150 bp read
+#   - which is why a non-overlapping design would still have worked for the authors' own Enrich2 analysis
+#   but not for this pipeline.
+#
+# ROLE MAPPING:
+#   The SRA sample_title encodes everything: <region>_<transfection>_<arm>, e.g. "31a_t12_d", "33_t14_2",
+#   "52_t11_i [S88]", "51-t20-g_S2_L001".
+#   - region prefix (9 values): 31a (10 runs), 31b (22), 32 (38), 33 (37), 34 (37), 41 (38), 42 (38), 51
+#   (37), 52 (19) = 276.
+#   - transfection/replicate token: t9 (84), t11 (80), t12 (27), t13 (26), t14 (27), t15 (12), t16 (14), t20
+#   (4), t22 (2).
+#   - arm token: "2" (83) = day-2 gDNA; "d" (78) = day-16 DMSO; "i" (63 plain + 20 with a trailing "[S##]"
+#   tag = 83) = day-16 ibrutinib; "c" (13) = day-2 cDNA; "g" (13) = day-2 gDNA under an alternate label. c
+#   and g are both exactly 13 and co-occur on the same t20/t22 MiSeq samples (e.g. "51-t20-c_S4_L001" and
+#   "51-t20-g_S2_L001"), so INFERENCE: g = gDNA and c = cDNA for the matched RNA-depletion pairs; "2" and
+#   "g" are the same material. 6 titles use the fuller "<region>-<t>-<arm>_S#_L001" form.
+#   Mapping onto the samplesheet - ONE PIPELINE RUN PER REGION (9 runs), because each region has its own
+#   reference FASTA:
+#   sample = <region>_growth and <region>_ibrutinib (two samples per region, so both arms share one input)
+#   type=input -> the "_2"/"_g" day-2 gDNA run(s) of that region and that transfection
+#   type=output -> the "_d" run for the growth sample, the "_i" run for the ibrutinib sample
+#   replicate -> derived from the t-token, SAME integer for the input and the output of the same
+#   transfection (e.g. t9->1, t11->2, t12->3, t13->4, t14->5). Pair strictly by t-token, never by file
+#   order; the pipeline requires matching input/output replicate numbers.
+#   type=wildtype -> NOT AVAILABLE (see param_error_correction).
+#   Two mandatory pre-steps:
+#   1. Several distinct SRR runs share one sample_title (e.g. "32_t9_2" = SRR11967032 + SRR11967034;
+#   "51_t9_d" = SRR11967223/4/6). These are the same library across lanes/re-runs and must be concatenated
+#   (cat the gzipped R1s, cat the R2s) into one FASTQ pair per library before writing the samplesheet.
+#   Deduplicate by sample_title first.
+#   2. The arm counts (~9 day-2 and ~9 ibrutinib runs per region) exceed the stated 5 replicates per region,
+#   so after deduplication pick the 5 transfections that have a complete 2/d/i set, and drop failed
+#   libraries - above all SRR11967019 ("32_t14_2", 111 read pairs).
+#   The day-2 cDNA ("_c") libraries must NOT be used as input or output in the fitness model - they measure
+#   transcript abundance, not fitness. Optionally run them as a separate sample (input = "_g" day-2 gDNA,
+#   output = "_c" day-2 cDNA) to reproduce the authors' NMD/RNA-depletion analysis, but label the result an
+#   abundance ratio, not fitness.
+#
+# REFERENCE (--fasta):
+#   NOT published as a FASTA anywhere. This is the gating blocker. Nine reference FASTAs are needed, one per
+#   region, and each must be built by hand.
+#   Recipe per region:
+#   1. Take the region's amplicon interval on GRCh38 chr7 from the Table S7 PCR primers.
+#   2. Reverse-complement it - CARD11 is on the MINUS strand (Ensembl: strand -1), so the raw genomic plus-
+#   strand sequence reads antisense to the ORF and would give a nonsensical reading frame.
+#   3. Apply that region's TWO synonymous PAM-protection substitutions to the sequence, i.e. use the PAM-
+#   EDITED allele as the reference, not the genomic wild type. This is essential: every HDR allele carries
+#   those two changes, so against the plain genomic reference every single programmed variant becomes a
+#   multi-codon mutant, the library stops being a single-codon library, and both the variant calling and the
+#   false-doubles error model break. The PAM-edit positions come from the Table S7 repair-template
+#   sequences.
+#   4. Set --reading_frame to the in-frame exonic window inside that FASTA (see param_reading_frame).
+#   The construct is a GENOMIC amplicon - there are no vector flanks at all, so the "ORF plus ~1 read length
+#   of flanking vector" requirement is met by intronic/exonic genomic flanks instead. Keep >=150 bp of
+#   genomic flank on each side of the reading frame so reads are not clipped.
+#   What is published vs. what is missing: the GRCh38 sequence is public and the exon/frame coordinates are
+#   derived and cross-checked above, so the only missing pieces are (a) the amplicon primer coordinates and
+#   (b) the per-region PAM-edit positions and identities - BOTH of which live in Table S7 ("gRNAs, repair
+#   templates, and primers"), which I could not open. Until then, the exon +/- 250 bp fallback references in
+#   param_reading_frame can be used, but they still lack the PAM edits and therefore cannot be run with
+#   false_doubles correction.
+#   Side effect to expect even with a correct PAM-edited reference: the unedited wild-type alleles (55-97%
+#   of reads, since observed HDR was ~3-45%) now MISMATCH the reference at the two PAM-edit positions and
+#   will be counted as a huge artefactual variant pile-up at that one codon. Those positions must be
+#   masked/ignored in the output. The same signature is what the authors used upstream ("the data were
+#   filtered to isolate HDR events"), and pre-filtering the FASTQs on it is the cleanest fix (see
+#   param_error_correction).
+#
+# READING FRAME:
+#   Because the mutagenised ORF is split over three exons, there is NO single reading frame - each of the 9
+#   region runs needs its own, and it must be the in-frame EXONIC stretch inside that region's amplicon.
+#   Codons 74 and 120 straddle exon junctions and are unscorable (141 of 143 positions remain).
+#   Fallback values usable today (until Table S7 gives the true amplicon bounds), for references built as
+#   exon +/- 250 bp of GRCh38 chr7, reverse-complemented to ORF sense:
+#   - exon 3 reference = revcomp(chr7:2,947,325-2,948,037), 713 nt -> --reading_frame 253-462 (210 nt, 70
+#   codons = CARD11 residues 4-73)
+#   - exon 4 reference = revcomp(chr7:2,945,569-2,946,206), 638 nt -> --reading_frame 253-387 (135 nt, 45
+#   codons = residues 75-119)
+#   - exon 5 reference = revcomp(chr7:2,943,962-2,944,787), 826 nt -> --reading_frame 253-330 (78 nt, 26
+#   codons = residues 121-146); use 253-576 (324 nt) if you want the whole in-frame exon-5 stretch (residues
+#   121-228).
+#   All lengths are divisible by 3. The uniform start of 253 is a consequence of the uniform 250 bp flank:
+#   each exon's first coding base lands at index 251, and all three exons begin in phase 2 (their first full
+#   codon starts 2 nt in).
+#   NUMBERING OFFSET (pipeline codon -> CARD11 residue):
+#   - exon 3 references: residue = pipeline codon + 3 (pipeline codon 1 = p.4)
+#   - exon 4 references: residue = pipeline codon + 74 (pipeline codon 1 = p.75)
+#   - exon 5 references: residue = pipeline codon + 120 (pipeline codon 1 = p.121)
+#   If instead you trim each reading frame to the region's own ~14-22 codon window, the offset is region-
+#   specific and must come from Table S7.
+#   Derivation and validation: exon coordinates from Ensembl REST (ENST00000396946.9, GRCh38, minus strand,
+#   CDS start chr7:2,958,506); exon 2 coding = c.1-c.7 (7 nt), exon 3 = c.8-c.220, exon 4 = c.221-c.358,
+#   exon 5 = c.359-c.684. This predicts the exon3/intron3 junction base c.220+1 at chr7:2,947,574, which is
+#   exactly the one hg38 coordinate the paper publishes ("hg38: chr7:2947574G>A; c.220+1G>A"), and predicts
+#   exon 4 = 138 nt, consistent with the paper's observation that "complete deletion of exon three, exon
+#   four, or both exons would produce an in-frame transcript". The frame derivation is therefore
+#   independently cross-checked, not assumed.
+#
+# MUTAGENESIS TYPE:
+#   nnk
+#   Justification: the ORF-sense degenerate codon is NNK, one per donor - "libraries of ssODNs for each
+#   amino acid position were ordered from IDT with mixed bases NNK" ... "to generate HDR templates with each
+#   of the 20 possible amino acids and one of the STOP codons." The "NNM for non target strands" wording
+#   describes the same codon written on the complementary strand (revcomp(NNK) = MNN), not a second codon
+#   scheme. Do NOT use nnk_nns or nnn.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed. mutagenesis_type=nnk covers the library exactly (32 codons, 20 aa + TAG).
+#   One optional refinement: if Table S7 shows that some positions were omitted or ordered as fixed-codon
+#   rather than degenerate ssODNs (the paper says only that 98.9% of intended amino-acid variants were
+#   "successfully introduced", which is an outcome, not a design restriction), a position-wise
+#   custom_codon_library CSV with a "Position" header could be built from the Table S7 repair-template list
+#   to suppress positions that were never programmed in a given region. This matters for the 9-region split:
+#   within any one region's amplicon only ~14-22 codons were mutagenised, and the rest of the exon carries
+#   no programmed variants, so library-QC plots will show a long flat zero stretch unless you either trim
+#   the reading frame to the region's own window or declare a position-wise codon library. Trimming the
+#   reading frame is simpler; it needs the per-region codon ranges from Table S7.
+#
+# ERROR CORRECTION:
+#   Recommended: --error_correction none for the first pass.
+#   Why not 'wildtype': it "requires samplesheet rows with type 'wildtype'", i.e. deep sequencing of an
+#   unmutated template library. No such library exists here. The paper mentions no mock-electroporated,
+#   untransfected or unedited control amplicon library ("not stated"; the only "unedited" category in the
+#   paper belongs to the separate CCR5 clonal-genotyping experiment), and no SRA sample_title code
+#   corresponds to one - the only non-selection codes are "c" (day-2 cDNA) and "g" (day-2 gDNA), which pair
+#   13-to-13 on the same samples. Do NOT fake it by listing the day-2 gDNA as both input and wildtype: that
+#   would subtract the real programmed variants.
+#   Why not 'false_doubles' yet: it needs a clean single-codon library and read-linked programmed multi-
+#   nucleotide codon variants. Against a PAM-edited reference the library IS single-codon, and NNK supplies
+#   plenty of 2- and 3-nt codon changes, so the estimator is applicable in principle. But in these libraries
+#   the majority of reads are unedited wild type, and those reads mismatch the PAM-edited reference at the
+#   PAM codon; the estimator would read that PAM-codon change as a "nearby programmed codon variant" on
+#   every such read and attribute every genuine single-nucleotide variant in the window to sequencing error,
+#   inflating the error rate and subtracting real signal. false_doubles only becomes defensible after the
+#   FASTQs are pre-filtered to HDR reads (keep only reads carrying the region's PAM-edit signature) - the
+#   same step the authors took. If you do that pre-filter, use --error_correction false_doubles with
+#   --false_doubles_codon_window set to the region's own width (~20, not the default 40, since the regions
+#   are only ~14-22 codons wide) and --false_doubles_method eb (the empirical-Bayes estimator pools across
+#   variants and is steadier for the sparse per-region counts here).
+#   So: pass 1 = none, with the PAM-edit codon masked in the output; pass 2 = external HDR pre-filter, then
+#   false_doubles + eb, and compare.
+#
+# FITNESS AND SCALING:
+#   --fitness true
+#   --min_counts 10 (keep the default for the deeper libraries; raise to 20-25 for regions whose day-2
+#   libraries are >500k pairs, and drop libraries below ~50k pairs entirely rather than lowering it)
+#   --output_pseudocount 1 (keep the default - stop variants and strong LoF variants genuinely drop out by
+#   day 16, and the pseudocount is what keeps them finite)
+#   ANCHORS: both present, so no centring-only fallback. Synonymous proxy = NNK codons encoding the wild-
+#   type residue at each position (present at every position by NNK degeneracy, and used by the authors
+#   themselves as the functional-threshold anchor). Stop anchor = programmed TAG from NNK, present at every
+#   position and explicitly used by the authors as the loss-of-function anchor. The default synonymous-
+#   median=0 / stop-median=-1 rescaling is therefore fully supported.
+#   Caveats specific to this design:
+#   - Rescale per region as well as per replicate. The 9 regions are independent electroporations with
+#   different HDR rates (~3-45%) and very different depths; pooling them before rescaling would mix the
+#   scales.
+#   - The ibrutinib arm is a gain-of-function readout. The rescaling still works mechanically (stops deplete
+#   under ibrutinib too), but the informative range is the positive tail and the two arms must not be put on
+#   a common axis without re-anchoring.
+#   - The same day-2 gDNA library serves as input for both the growth and the ibrutinib sample of a region.
+#   That is legitimate (one culture split at day 2) and the samplesheet allows it, but the two arms' fitness
+#   estimates then share input noise - do not treat them as independent replicates.
+#   - Effective depth check before trusting min_counts: a 14-codon region programs ~280 amino-acid variants
+#   (~450 codon variants). At --aimed_cov 100 that needs ~28k HDR-derived reads per library, which at 3-45%
+#   HDR means ~60k to ~1M raw read pairs; a 22-codon region roughly doubles that. Many deposited libraries
+#   sit at 0.1-1.5M pairs, so most regions clear this at mid-to-high HDR but the low-HDR regions will not.
+#   Expect dropouts, and expect SRR11967019 (111 pairs) to be unusable.
+#   --dimsum: optional second opinion; it needs its own experimental design table and will not accept the
+#   shared input across arms as cleanly - run it per arm if at all. --mutscan: worth enabling for the
+#   ibrutinib arm, where edgeR/limma handles the count-level overdispersion of a 2-condition comparison
+#   well.
+#
+# OTHER PARAMETERS:
+#   --base_qual 30 (NOT the default 40). This is the single most likely silent-failure parameter. The data
+#   are NextSeq 500, and NextSeq RTA2 bins base qualities into a small set of discrete values whose maximum
+#   is Q37, so a Q40 threshold would reject essentially every base and every count would come out zero. The
+#   MiSeq runs (t20/t22) do reach Q40. VERIFY FIRST on one FASTQ before committing, e.g. decompress a few
+#   thousand reads and take the maximum quality character: if the highest character is 'F' (Q37) the default
+#   is fatal and 30 is the right value. I could not verify this myself because the ENA FASTQ host was not
+#   reachable from this session.
+#   --min_flank 2 (keep the default; the mutagenised window sits well inside the read, so edge trimming
+#   costs nothing).
+#   --sliding_window_size 3 (default 10 is wider than the ~14-22 codon region window and would smooth the
+#   whole signal away in the QC plots).
+#   --aimed_cov 100 (keep; it only sets the reference line in the coverage plots - but read it per region,
+#   see param_fitness).
+#   --run_seqdepth true (keep; the per-library saturation estimate is genuinely informative here given the
+#   111-to-1.5M pair spread).
+#   --pdb: optional. A CARD11 CARD-domain structure exists in the literature and an AlphaFold model of the
+#   full protein is available, but I did not verify any specific PDB ID in this session - do not hard-code
+#   one from memory. If used, remember the structure is numbered in CARD11 residues, so it only lines up
+#   after applying the per-region numbering offset.
+#   Upstream, outside the pipeline: concatenate the multi-run libraries, drop the failed ones, and run
+#   vsearch --fastq_mergepairs on one library to measure the merge rate before launching all nine runs.
+#
+# LIBRARY DESIGN:
+#   SGE with single-stranded oligodeoxynucleotide (ssODN) HDR donors delivered as Cas9 RNP, one sgRNA per
+#   region.
+#   Codon scheme - verbatim: "libraries of ssODNs for each amino acid position were ordered from IDT with
+#   mixed bases NNK" ... "NNM for non target strands" ... "to generate HDR templates with each of the 20
+#   possible amino acids and one of the STOP codons." The ORF-sense degenerate codon is therefore NNK (the
+#   "NNM" refers to the reverse-complement strand on which the ssODN is written; revcomp(NNK) = MNN).
+#   Mutations per clone: ONE degenerate codon per ssODN - verbatim "a single NNK/NNM amino acid variant".
+#   FIXED EDITS (critical): every HDR donor also carries PAM-protection changes - verbatim "two synonymous
+#   substitutions at and near the PAM site to prevent Cas9-mediated cleavage of repaired DNA". These are
+#   present on EVERY edited allele and differ per region (9 sgRNAs = 9 different PAM-edit signatures). Donor
+#   chemistry: "asymmetrical homology arms (longer on the PAM-proximal side)", complementary to the non-
+#   target strand, "two phosphorothioate bonds on each end". Homology-arm lengths and total ssODN length:
+#   not stated in the main text (deferred to Table S7 / Supplemental Methods).
+#   Synonymous variants: YES - they arise from NNK degeneracy (codons encoding the wild-type residue) and
+#   are used explicitly as the authors' normalisation anchor ("the lower bound of the confidence interval
+#   for synonymous variants").
+#   Stop variants: YES - programmed (NNK contains TAG); used as the other anchor ("relative to that of all
+#   nonsense and synonymous variants").
+#   Scale: "We generated functional scores for 2,542 coding and 38 noncoding variants of CARD11." and "We
+#   successfully introduced 98.9% of intended amino acid variants". The 38 noncoding variants are "single
+#   nucleotide variants at exon-intron junctions" - these are OUT OF SCOPE for deepmutscan (not codon
+#   variants inside a reading frame). Arithmetic check: 143 targeted codons (aa 4-146) x 20 non-WT amino-
+#   acid states = 2,860; 2,542/2,860 = 88.9%, matching "A functional score was computed for 88.9% of
+#   possible amino acid variants". So the 2,542 are missense + nonsense; synonymous variants were measured
+#   but are not part of that count.
+#   HDR efficiency is low-to-moderate, so most reads in every library are UNEDITED wild type: the authors
+#   simulated "low (3%), mid (15%), and high (45%) HDR" to "mimic the observed rates we saw in the CARD11
+#   SGE experiments". Per-sgRNA HDR/NHEJ/WT read fractions are not stated.
+#
+# PUBLISHED SCORES:
+#   Supplemental tables of the paper, cited in text as: Table S1 = per-variant functional scores; Table S2 =
+#   functional classifications (nonfunctional / likely nonfunctional / functional / not definitive) with the
+#   scores behind them; Table S3 = RNA-abundance (day-2 cDNA) results; Table S5 = pathogenicity
+#   classifications; Table S7 = gRNAs, repair templates and primers. In the publisher package these are the
+#   mmc*.xlsx files attached to doi:10.1016/j.ajhg.2020.10.015 (mmc1 = Supplemental Material and Methods +
+#   Figures S1-S6 + Supplemental Note). I could NOT open any of them (see blockers), so their exact column
+#   layout is unverified.
+#   Score meaning and scale: log2(day-16 count / day-2 count) normalised to the wild-type ratio, so ~0 =
+#   wild-type-like and negative = loss of function. Published anchors: functionally-normal threshold = 0.216
+#   (lower bound of the synonymous 95% CI); loss-of-function threshold = upper bound of the nonsense 95% CI
+#   (numeric value not stated). Two arms are reported: the growth assay (LoF) and the ibrutinib assay (GoF,
+#   threshold = the lowest-scoring known GoF variant). 2,542 coding + 38 noncoding variants scored; the
+#   ibrutinib-only variant count is not stated. Not in MaveDB as far as I could check (unproven - the
+#   listing was truncated). Custom scripts are "available upon request", i.e. no public repository.
+#
+# NORMALISATION / COMPARABILITY:
+#   Authors' own method (verbatim fragments): "To generate functional scores for both assays, we scaled,
+#   normalized, and log transformed all variant count data."; score = "the log2 ratio of the variant's count
+#   on day 14 divided by the count on day 2" and "normalizing the result to the wild-type ratio".
+#   Classification: "individual variants were classified based on the distribution of the variant"
+#   "replicate data relative to that of all nonsense and synonymous variants."; "we defined loss-of-function
+#   threshold as the upper bound of the 95% confidence interval for nonsense variants"; "defined the
+#   functionally normal threshold as the lower bound of the confidence interval for synonymous variants"
+#   (numeric value 0.216, from "All measurements of CADINS disease-associated variants fell below the
+#   functional threshold (0.216; Figure 3F)."). Ibrutinib arm: "Variants were classified in the ibrutinib
+#   assay using the value for the lowest scoring known gain-of-function variant". Counting/filtering with
+#   "the Enrich2 algorithm and custom Python scripts to count variants and filter variants" (low quality,
+#   low coverage, or depleted at the RNA level), after "the data were filtered to isolate HDR events."
+#   Comparability with pipeline fitness: GOOD, because this library HAS both anchors. The authors normalise
+#   to the unedited wild-type allele's day16/day2 ratio; deepmutscan's --fitness rescales each replicate so
+#   the SYNONYMOUS median = 0 and the STOP median = -1. Both the synonymous set (NNK codons encoding the WT
+#   residue) and the stop set (programmed TAG) are present in every region, so no centring-only fallback is
+#   needed and no synonymous proxy has to be invented. The two scales differ only by a monotone affine map
+#   (the authors' WT reference is synonymous-equivalent by construction), so compare by Spearman directly
+#   and by Pearson after mapping the authors' scores with (x - median_syn)/(median_syn - median_stop). Watch
+#   two things: (i) rescale PER REGION as well as per replicate, since the 9 regions are independent
+#   libraries with different HDR rates and depths - the authors' day-2 normalisation does the same
+#   implicitly; (ii) the ibrutinib arm is a gain-of-function readout, so a synonymous=0 / stop=-1 rescaling
+#   is mechanically valid (stops still deplete) but the informative signal is in the POSITIVE tail, and the
+#   two arms' scales are not interchangeable.
+#
+# CLINICAL LABELS:
+#   The authors benchmarked against a curated clinical set rather than a raw ClinVar dump.
+#   Pathogenic/"disease" set = previously published CARD11 variants plus the variants characterised in this
+#   study; benign/"healthy" set = gnomAD variants above an allele frequency of ~1 in 300,000. Exact counts
+#   are NOT stated in the main text (the text implies >11 likely pathogenic and >11 likely benign; Table S5
+#   holds the pathogenicity classifications). Performance: verbatim "The classification of reported clinical
+#   variants was sensitive (94.6%) and specific (88.9%)" and "a ROC curve showed a sensitivity of 94.6% at
+#   88.9% specificity for the SGE data to detect". NO AUC is reported anywhere - only the ROC curve and that
+#   single operating point. Internal inconsistency: the Discussion gives 94.8% where the Abstract and
+#   Results give 94.6%. The study's own variant interpretations were submitted to ClinVar ("these
+#   interpretations and evidence have been submitted to ClinVar"), so present-day ClinVar labels for CARD11
+#   are partly circular with this dataset - use a pre-2020 ClinVar snapshot, or gnomAD plus the published
+#   CADINS set, for any independent benchmark. The paper also notes "All measurements of CADINS disease-
+#   associated variants fell below the functional threshold (0.216; Figure 3F)."
+#
+# BLOCKERS:
+#   Ranked, with exactly what is needed from the user.
+#   1. Table S7 (publisher file mmc8, "gRNAs, repair templates, and primers"). HARD BLOCKER. It supplies the
+#   amplicon primer coordinates, the per-region sgRNA/target windows, and - critically - the repair-template
+#   sequences from which the two synonymous PAM-protection substitutions per region are read. Without it the
+#   nine PAM-edited reference FASTAs cannot be built, the per-region codon ranges and numbering offsets are
+#   unknown, and the final amplicon length stays unknown. PLEASE SUPPLY: the Table S7 spreadsheet from
+#   doi:10.1016/j.ajhg.2020.10.015.
+#   2. Supplemental Material and Methods (publisher file mmc1). HARD BLOCKER for the error-correction
+#   decision. It holds the actual HDR-read filtering criteria and the Enrich2 configuration; the main text
+#   only says "the data were filtered to isolate HDR events." PLEASE SUPPLY: mmc1.pdf (Supplemental Material
+#   and Methods + Figures S1-S6 + Supplemental Note).
+#   3. Mate-overlap verification. The final insert length is "not stated" (checked: main-text Methods and
+#   the complete Europe PMC full-text XML, figure legends included). Resolvable from item 1, or empirically
+#   from one FASTQ - but the ENA FASTQ host (ftp.sra.ebi.ac.uk) and every NCBI host were refused by this
+#   session's egress proxy, so I could not test it. If the insert really is 700-980 bp, 2 x 150 reads do not
+#   overlap, vsearch discards the pairs, and this study cannot be run without a pipeline change.
+#   4. Base-quality ceiling verification on the NextSeq FASTQs (see param_other). Same proxy block; needs
+#   one downloaded FASTQ.
+#   5. Table S1/S2 (functional scores and classifications) for the benchmark comparison. Not a blocker for
+#   the run, only for the comparison. PLEASE SUPPLY if you want the score-vs-score correlation computed.
+#   6. Nice to have, not blocking: whether GSE152129 carries processed count files (the GEO page was not
+#   fetched - bot challenge), and whether this dataset is in MaveDB (my MaveDB target-gene listing was
+#   truncated at ~50 entries, so I cannot say either way).
+#   Session limitation worth recording: the web-search budget for this turn was exhausted before I made any
+#   search, and curl was refused by the egress proxy for escholarship.org, cell.com, ebi.ac.uk, every
+#   ncbi.nlm.nih.gov host, europepmc.org, uniprot and UCSC. Everything above came from WebFetch against the
+#   eScholarship author PDF, the Europe PMC REST full-text XML, the ENA portal API, Ensembl REST, OmicsDI,
+#   and the nf-core/deepmutscan schema files on raw.githubusercontent.com.
+#
+
+# ==========================================================================
+#              MINED 23 Nov 2026 - THE CODON-LIBRARY GAP IS CLOSED
+# Full record, analyst + adversarial verifier: ../mined/F06_CARD11.md
+#
+# THE DESIGN: one NNK codon per position, written as NNK on the four non-target-strand donor sets
+#   (3.1, 3.2, 4.1, 5.1) and as MNN = revcomp(NNK) on the five target-strand sets (3.3, 3.4, 3.5, 4.2,
+#   5.2). In mRNA sense it is NNK in all of them. Source: mmc8 :: "SGE ssODN" rows 2-159 = 158 oligos
+#   (NOT 159 - the earlier pass's README said 159; row 160 is empty). Per guide: 3.1 10, 3.2 18, 3.3 14,
+#   3.4 18, 3.5 19, 4.1 24, 4.2 26, 5.1 17, 5.2 12. Ten rows carry NNN rather than NNK/MNN and mark the
+#   non-coding slots at exon-junction positions.
+#
+# CODON LIBRARIES at ref/F06_CARD11_refs/codon_libraries/ - seven final plus two PROVISIONAL (4.1, 4.2).
+#   Measured per region (project helper): 253 / 563 / 440 / 565 / 536 / 693 / 756 / 474 / 376 designed
+#   codons, designed synonymous 9 / 12 / 16 / 17 / 22 / 32 / 30 / 17 / 8, INFORMATIVE in all nine,
+#   2-or-3-nt share 87.7 / 82.1 / 84.5 / 83.9 / 86.2 / 85.7 / 85.7 / 87.3 / 83.0 %.
+#
+# *** REGIONS 4.1 AND 4.2 ARE NOT BLOCKED - and no GRCh38 fetch is needed. ***
+#   The earlier claim was that their internal amplicon primers fall outside the 275 nt donor-derived
+#   exon-4 window. They do not. mmc8 :: "Illumina Amplification Primers" rows 30-31 (a sheet nobody had
+#   cited) give, after stripping the Nextera stubs:
+#     4.1  CAGAGACTTGCGTTCCATCA / AATCTCCGAGTGGGCTCTTT   -> amplicon chr7:2,945,833-2,946,015 (183 nt)
+#     4.2  ACGCCCCTCCTCTTAGAGTC / TACATACCAAGGGGCAAAGG   -> amplicon chr7:2,945,770-2,945,938 (169 nt)
+#   Both pairs match EXACTLY against each region's own allele (the PROVISIONAL_*_region4_*.fa files);
+#   the apparent mismatches were an artefact of searching a chimeric consensus that carries the OTHER
+#   guide's PAM edits at the primer site. *** Tell whoever is doing genomic fetches that F06 no longer
+#   needs one. ***
+#
+# *** FOUR OF THE SEVEN ON-DISK REFERENCES ARE SHORT AT BOTH ENDS - FIX BEFORE RUNNING. ***
+#   Placing the internal primers shows the delivered set was built inconsistently: 3.3/3.4 (157 nt) and
+#   3.5 (189 nt) are primer-INCLUSIVE and correct, but
+#     3.1 / 3.2  delivered chr7:2,947,698-2,947,819 (122 nt);  the amplicon is chr7:2,947,679-2,947,839 (161 nt)
+#     5.1 / 5.2  delivered chr7:2,944,420-2,944,565 (146 nt);  the amplicon is chr7:2,944,400-2,944,584 (185 nt)
+#   Reads from a Nextera-tailed nested PCR begin at the locus-specific primer, so for 3.1, 3.2, 5.1 and
+#   5.2 every read overhangs the delivered reference by ~19-20 nt at BOTH ends. Since the pipeline moved
+#   to bwa-mem3 with `--fast -L 100 -O 12,12 -B 3` it no longer soft-clips, so those overhangs become
+#   mismatches and the reads look like multi-codon mutants. Rebuild those four to the primer-inclusive
+#   coordinates above (the donor assembly route, runbook 3.4 route 2) before any run.
+#   A corrected region 5.2 and the two provisional exon-4 alleles are at
+#   ref/F06_CARD11_refs/rebuilt_this_pass/ as a starting point.
+#
+# error_correction STAYS none for pass 1. The design precondition IS met (INFORMATIVE in all nine
+#   regions), so `none` is not forced by the split - but false_doubles here depends on an HDR pre-filter
+#   that does not exist as a script yet, so it is a pass-2 aspiration. Write `none` today, and record
+#   false_doubles as the planned second pass.
+#
+# find_syn_mutation.R TRAP: APPLIES. Read synonymous_wt.txt and its counts after each region's run.
+#
+# TWO MORE CORRECTIONS WORTH KNOWING
+#   1. F06_params.json disagrees with the FASTA headers and params.tsv on reading_frame for FIVE of
+#      seven regions (3.1 and 3.2 say 2-121 vs 32-121; 3.5 says 2-187 vs 2-127; 5.1 and 5.2 say 1-144
+#      vs 31-144) and on first_aa_in_frame for all seven. The FASTA headers and params.tsv are the ones
+#      to trust; F06_params.json should be regenerated or deleted so it cannot be picked up by mistake.
+#   2. The published score tables' identifier columns are SWAPPED relative to the earlier note: column 7
+#      "aa change" holds PROTEIN HGVS (p.Gly4Arg), and column 11 "aa_pos" holds the c. HGVS string. Also
+#      the "score" column of mmc2/mmc3 is the CATEGORICAL verdict (functional / nonfunctional / not
+#      definitive / ...), not a continuous score; "log2_score" is the continuous one.
+
+# =====================  SAMPLESHEETS BUILT  =====================
+# 23 Nov 2026. 18 samplesheets at samplesheets/F06_CARD11/F06_CARD11_<region>_{growth,ibrutinib}.csv,
+# all validating. The sample_title decoder in ROLE MAPPING works on all 276 runs with zero unparsed
+# titles, after stripping a trailing " [S##]" or "_S#_L###" and normalising "-" to "_".
+# 276 runs collapse to 143 distinct (region, transfection, arm) libraries, so 39 of the libraries that
+# the sheets use are spread over several runs and MUST be concatenated first. The list is at
+# samplesheets/F06_CARD11/F06_fastq_concatenation.tsv — 105 libraries, each with its run accessions and
+# total read pairs. The sheets reference the concatenated names <raw>/F06_<region>_<t>_<arm>_{1,2}.fastq.gz,
+# so build those files before the run; a single-run library is a plain copy or symlink.
+# Complete 2/d/i transfection sets per region: 33, 34, 41, 42 have 5; 32 and 51 have 4; 31b and 52 have
+# 3; 31a has 2. Replicate numbers run 1..N in ascending t-token order within each region.
+# This stub's warning about the failed library is confirmed independently: 32_t14_2 totals 356 read
+# pairs across its runs, so replicate 4 of region 32 is dropped from both arms.
+# ONE DEPARTURE from ROLE MAPPING, bookkeeping only: this stub proposed one run per region with two
+# sample values in one sheet. Every one of the project's other sheets carries exactly one sample value,
+# so the growth and ibrutinib arms were written as separate sheets (18 rather than 9 runs) to stay
+# inside the proven convention. The day-2 input is shared between the two arms either way.
+#
+# The three F06 counts, to stop them being conflated: the deposit holds 276 runs = 143 distinct
+# (region, transfection, arm) libraries; the 18 sheets reference 105 of those libraries, covering 226
+# runs; 39 of the 105 span more than one run and are the ones needing concatenation. The 38 unused
+# libraries (50 runs) are the 16 "_c" and 16 "_g" day-2 cDNA/gDNA pairs, which must never serve as
+# input or output in the fitness model, plus 6 from transfections with no complete 2/d/i set.

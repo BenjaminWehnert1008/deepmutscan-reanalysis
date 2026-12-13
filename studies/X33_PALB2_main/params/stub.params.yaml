@@ -1,0 +1,166 @@
+# nf-core/deepmutscan params for X33 - PALB2 (human; partner and localizer of BRCA2), MAIN SCREENS
+# Boonen RACM et al. "Site-saturation functional screens identify PALB2 missense variants associated
+# with increased breast cancer risk." Nature Communications 2026;17(1):775. doi 10.1038/s41467-025-67252-z
+# PMC12824253. Leiden UMC with Mayo Clinic, Ambry Genetics, Bio-Prodict and Weill Cornell.
+#
+# ===============  STATUS CHANGE 23 Nov 2026 - THE MAIN SCREENS ARE RUNNABLE  ===============
+# SECOND UPDATE, same day: --fasta IS NOW CLOSED TOO. All six per-library references are built and
+# verified - see note 3. The only remaining caveats are the two incomplete vector ends (CC and
+# WD40-5, note 3) and that this stays an `nnn` run until the design files arrive (note 4).
+# X33's dossier records that no deposit exists for the six cDNA site-saturation screens. That is
+# wrong. The paper's own Data availability statement, verbatim:
+#
+#   "The raw NGS data from the site-saturation functional screens and SGE have been deposited in the
+#    Sequence Read Archive (SRA, https://www.ncbi.nlm.nih.gov/sra/, accession nr. PRJNA1074372) and
+#    in the Gene Expression Omnibus (GEO, https://www.ncbi.nlm.nih.gov/geo/, accession nr.
+#    GSE255117), respectively."
+#
+# PRJNA1074372 = the six main screens (130 runs). GSE255117 / PRJNA1073543 = the exon-10 SGE
+# validation (6 runs), which is the part the dossier already had. They are different experiments.
+# This stub covers the MAIN SCREENS. The SGE part keeps its own entry.
+#
+# Full working note, census and reference gate: ref/X33_PALB2/README.md
+#
+# -------------------------------------------------------------------------------------------------
+# 1. ONE RUN PER LIBRARY - SIX RUNS, NOT ONE.
+#    Six designed libraries, each its own amplicon. Samplesheets are built and sit in
+#    samplesheets/X33_PALB2/.
+#      library          aa window         cDNA window    runs   complete input/output pairs
+#      CC-library       p.L9-p.K43        c.25-129        36     18
+#      WD40-library-1   p.Q856-p.Q921     c.2566-2763     18      9
+#      WD40-library-2   p.I922-p.Q987     c.2764-2961     16      8   (this one really holds 16)
+#      WD40-library-3   p.Q988-p.D1053    c.2962-3159     18      9
+#      WD40-library-4   p.S1054-p.L1119   c.3160-3357     18      4   (7 runs still to enumerate)
+#      WD40-library-5   p.E1120-p.S1186   c.3358-3558     18      0   (16 runs still to enumerate)
+#    Each WD40 construct carries the ENTIRE WD40 region, not just its own window, so the five WD40
+#    libraries share sequence and are separated only by their amplicons. Never merge them.
+#
+# 2. ROLE MAPPING, settled from the Methods and reflected in the samplesheets.
+#    Sample names are <library>_integration-<i>_replicate-<r>_<min|plus>-PARPi_S<n>.
+#      min-PARPi  -> type: input    (the non-treated control arm)
+#      plus-PARPi -> type: output   (the PARP-inhibitor arm)
+#    The published score is "the ratio of variant frequencies before and after PARPi treatment", so
+#    that direction is the authors' own. `integration` is the biological replicate ("six times the CC
+#    library and three times each WD40 library"); `replicate` is one of "3 technical replicates" of
+#    the assay. The samplesheets number each (integration, replicate) pair as one deepmutscan
+#    replicate, which keeps the input and output arms of the same culture paired.
+#    The six Plasmid_<library> runs are the pre-integration plasmid pools. They are NOT a timepoint of
+#    the selection and are deliberately left out of the samplesheets - there is one per library, so
+#    they cannot pair with 18 selection replicates. Use them separately, as a library-composition QC
+#    against ref/X33_PALB2/X33_PALB2_library_composition.tsv.
+#
+# 3. --fasta IS CLOSED, 23 Nov 2026. All six references are built, and the verification gate below
+#    was run and PASSED. ref/X33_PALB2/main_screens/ holds:
+#      X33_PALB2_NM_024675.4_CDS.fa  the full CDS, 3,561 nt = 1,186 codons + stop, spliced from hg38
+#                                    chr16 (minus strand, 13 exons) via api.genome.ucsc.edu, which is
+#                                    reachable from the environment this project now runs on
+#      X33_PALB2_CC.fa  X33_PALB2_WD40-1.fa ... X33_PALB2_WD40-5.fa   the six per-library references,
+#                                    each with its --reading_frame and mutagenised window in the header
+#    THE GATE PASSED ON ALL THREE CHECKS: 3,090 of 3,090 reference bases from the enriched HGVS table
+#    (and 3,036 of 3,036 from the original), 359 of 359 published wild-type residues, and - the new
+#    one - each of the 10 locus-specific primer parts claimed to be in the CDS has EXACTLY ONE
+#    zero-mismatch match AT PRECISELY THE CLAIMED COORDINATE, while the two primers marked NA have no
+#    CDS match at all, confirming they are vector. So the X25 UBE2I trap does not apply here.
+#    Per-library frames: CC 1-210 (p.1-70), WD40-1 2-301 (p.837-936), WD40-2 1-285 (p.909-1003),
+#    WD40-3 3-317 (p.972-1076), WD40-4 1-342 (p.1025-1138), WD40-5 1-252 (p.1104-1187, ends on the
+#    stop). The five WD40 windows tile p.856-1186 with no gap and no overlap.
+#    USE THE FULL FRAME, NOT THE WINDOW: the unmutagenised flanks inside each frame are a free
+#    per-run error-rate control. Score only the window when correlating against published scores.
+#    TWO INCOMPLETE ENDS - CC and WD40-5 ONLY. CC's forward primer is the vector MCS (~23 nt 5' of
+#    c.1 unavailable) and WD40-5's reverse primer lies past the stop in vector (~22 nt 3' of c.3561).
+#    Reads of those two libraries overhang the reference by ~20 nt at one end, and under
+#    ext.args3 = '--fast -L 100 -O 12,12 -B 3' that is force-aligned as mismatches, not clipped - the
+#    D18 BAP1 trap. Either trim those reads to the reference span, or recover the two flanks from the
+#    first few thousand PRJNA1074372 reads (the primers are known, so the extension is pinned).
+#    WD40-1 to WD40-4 are complete primer to primer and need neither step.
+#    Full write-up: ref/X33_PALB2/main_screens/README.md
+#
+# 3b. THE ORIGINAL VERIFICATION GATE, kept for the record - it is what check 1 and 2 above ran.
+#    The construct (pRNA-251-MCS-RMCE, TaconicArtemis, human PALB2 cDNA under an Ef1-alpha promoter)
+#    is not published and the screen amplicon primers are not given. What is needed is just the human
+#    PALB2 cDNA, NM_024675.4. This container cannot reach any sequence database (UCSC, Ensembl,
+#    UniProt and the NCBI E-utilities are all blocked; only the PMC S3 mirror is open), so the
+#    sequence must be fetched on the cluster. Before using it, check it against the two files built
+#    here from the paper's own tables:
+#      ref/X33_PALB2/X33_PALB2_known_refbases.tsv  3,036 of 3,558 CDS positions, from HGVS c.
+#                                                  notations in four independent supplementary tables,
+#                                                  with ZERO conflicts between them
+#      ref/X33_PALB2/X33_PALB2_wt_residues.tsv     359 wild-type residues named by the paper
+#    Of the 359 residues, 214 codons are fully determined by the known bases alone and all 214
+#    translate to exactly the residue the paper names. Both checks must pass before the CDS is cut
+#    into six per-library references. This is the X25 UBE2I trap: one wrong base inside a scored
+#    window produces a false variant and the run still finishes normally.
+#    CC caveat: its window is c.25-129, so a ~450-590 nt amplicon reaches 5' of the ATG into vector
+#    sequence that is not public. A CDS-only reference still works because the overhang soft-clips in
+#    BWA-MEM (same resolution as X42 MUTYH tile 10); read the amplicon ends off the pileup.
+#
+# 4. --mutagenesis_type: `nnn`, and the reason is a limitation worth stating in the manuscript.
+#    These are DESIGNED libraries (Ranomics for CC, TWIST for the five WD40 fragments), not
+#    degenerate-codon libraries, so no --mutagenesis_type option describes them exactly. The
+#    per-position codon identities are published nowhere: the `Nucleotide variant` column of the
+#    Source Data reads `n/a` for every screened variant. A custom library built from "all codons
+#    encoding the amino acids actually present" would still be ~55-60 of 64 codons, because the
+#    libraries are near-complete at amino-acid level (95.3% for CC; 90.9-99.9% per WD40 library), so
+#    the tightening is not worth the extra assumption.
+#    CONSEQUENCE: the in-library denominator is wider than the true designed library, which inflates
+#    the apparent off-library fraction for this study. Say so when X33 appears in the comparison.
+#    Worth asking the authors for: the Ranomics and TWIST design files, and the screen amplicon
+#    primers. Both would turn this into a clean `custom` run.
+#
+# 5. --error_correction: `none` for the primary run, same reasoning as X42 MUTYH.
+#    One variant per clone, so a genuine two-codon allele does not exist in these libraries and the
+#    false_doubles estimator has nothing to fit. See CRITIQUE.md on the estimator. This is a
+#    structural point, not a per-study quirk: a designed single-substitution library cannot
+#    demonstrate the new error correction, so X33 supports claims 1 and 2 but not claim 3 through
+#    false_doubles.
+#
+# 6. --fitness: true, but the normalisation differs from the authors'.
+#    49 synonymous variants exist across all six libraries (~8 per library), so the pipeline's
+#    synonymous anchor exists but is thin. The authors did NOT use it: "depletion scores were
+#    normalized to that of wild-type PALB2", and WT is present in every library. Expect a constant
+#    offset between our fitness values and theirs, and report Spearman alongside Pearson. The
+#    published scores also AGGREGATE all synonymous variants of a library into a single row, so a
+#    per-synonymous-variant comparison is not possible for this study.
+#
+# 7. DEPTH IS THE LIMITING FACTOR, NOT READ LAYOUT.
+#    All runs are PAIRED AMPLICON on an Illumina MiSeq, avgLength 456-597 (~2x230 to ~2x300), so a
+#    ~200 nt window plus primers merges with a wide overlap and the vsearch step is never near
+#    --fastq_minovlen. But the runs carry only 13k-390k spots: over ~1,320 variants per WD40 library
+#    that is ~60-300 reads per variant, and the thinnest runs are ~30x. --aimed_cov 100 will flag
+#    several. Decide a depth floor from the QC report before dropping anything, and record it.
+#    --base_qual: the pipeline default of 40 is reachable on MiSeq (unlike NovaSeq), but 2x300 v3
+#    reads degrade badly at the 3' end. Check the retained-read fraction in QC and lower to 30 only if
+#    it collapses - and record the change in provenance.yaml.
+#
+# 8. SPECIES. Every run is registered under Mus musculus (TaxID 10090) with LibraryName "mESC genomic
+#    DNA isolation-N". That is correct: human PALB2 cDNA is re-introduced by RMCE into Trp53-KO/
+#    Palb2-KO MOUSE ES cells, and the sequenced material is mouse gDNA carrying the human transgene.
+#    The reference is the human cDNA and human ClinVar labels do apply to the scored variants.
+#
+# 9. WHAT TO CORRELATE AGAINST.
+#    ref/X33_PALB2/X33_PALB2_published_scores.tsv          7,118 variants: depletion score, s.e.m.,
+#                                                          functional classification
+#    ref/X33_PALB2/X33_PALB2_per_integration_scores_CC.tsv  per-integration scores, 6 integrations
+#    ref/X33_PALB2/X33_PALB2_per_integration_scores_WD40.tsv per-integration scores, 3 per library
+#    The per-integration files allow a replicate-level comparison, not just a comparison of averages,
+#    which is the stronger test of whether our estimates track theirs. Scores were computed with
+#    Enrich2 and filtered at SE > 0.5.
+#    Their ClinVar snapshot is dated June 30, 2025 - use the same one for any ROC comparison.
+# ===================================================================================================
+
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes above before changing anything, and record every change in provenance.yaml.
+
+input: ./samplesheets/X33_PALB2/X33_PALB2_CC-library.csv   # ONE PER LIBRARY, see note 1
+outdir: ./results
+fasta: ./ref/X33_PALB2/main_screens/X33_PALB2_<LIBRARY>.fa   # CC, WD40-1 .. WD40-5; see note 3
+reading_frame: "<FROM THE FASTA HEADER>"   # per library, e.g. 2-301 for WD40-1; see note 3
+mutagenesis_type: nnn             # designed library, no published codons, see note 4
+error_correction: none            # single-substitution library, see note 5
+false_doubles_codon_window: 40
+false_doubles_method: mle
+fitness: true                     # synonymous anchor is thin; authors normalised to WT, see note 6
+min_counts: 10
+aimed_cov: 100                    # expect flags on the low-depth runs, see note 7
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true

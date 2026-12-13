@@ -1,0 +1,484 @@
+# nf-core/deepmutscan params for X25 — TWO human genes, the two arms of this deposit that X44 left uncovered
+# Weile J, Sun S, Cote AG, Knapp J, Verby M, Mellor JC, Wu Y, Pons C, Wong C, van Lieshout N, Yang F, Tasan M, Tan G, Yang S, Fowler DM, Nussbaum R, Bloom JD, Vidal M, Hill DE, Aloy P, Roth FP. "A frame
+#
+# COMPATIBILITY / TRIAGE VERDICT: Included - with the arm split stated plainly, because half of this record is runnable and half is not.
+
+UBE2I: FULLY COMPATIBLE AND RUNNABLE NOW (Tier 1, nothing needed from Benni). Paired-end reads deposited (30 runs, all PAIRED, NextSeq 500, ~2x150); variant identity inside the read (TileSeq, no barcode layer); saturation single-codon-per-read library with synonymous and stop variants in quantit
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+# !! THIS RECORD IS TWO ARMS AND THEY HAVE DIFFERENT ANSWERS. RUN THEM SEPARATELY. !!
+#
+# ---- ARM 1: UBE2I — Tier 1, nothing needed from Benni, fasta SETTLED ----
+#   fasta: ./ref/X44_Four_proteins_refs/X44_UBE2I_template_published.fa   # CORRECTED 23 Nov 2026
+#     Build it from the 1147 nt `UBE2I_template` record in
+#     raw.githubusercontent.com/rothlab/tileseq_package/master/UBE2I_seq.txt
+#     DO NOT use the MaveDB target sequence for UBE2I. Verified trap: MaveDB's 477 nt UBE2I DNA
+#     differs from the as-built clone at exactly one base — nt 477, A (TAA, stop) where the real
+#     clone has C (TAC, Tyr), because the real construct is a stop-LESS Gateway clone whose frame
+#     continues TAC CCA ACT TTC TTG TAC AAA GTG GTT TGA with the real stop 24 nt into the attB2
+#     linker. MaveDB's version puts a false A>C variant at a scored position in tile 5 and the run
+#     completes normally. See §3.4 route 3 of AGENT_RUNBOOK.md.
+#   reading_frame: the UBE2I ORF within that 1147 nt record (181 nt 5' flank, 489 nt 3' flank per the
+#     note below) — compute it from the record itself and translate to check, do not copy this line.
+#   One pipeline run per tile, tiles 1–5. Only --input and --outdir change between tiles.
+#
+# ---- ARM 2: SUMO1 — Tier 2, one artefact away ----
+#   The ORF is NOT in doubt: MaveDB urn:mavedb:00000001-b-1/-b-2 serve a 306 nt CC0 sequence, and
+#   codons 2–97 reconstruct independently from the wt_codon column of raw_counts_SUMO1_tileseq.tsv,
+#   agreeing exactly. What is missing is the VECTOR FLANK: there is no SUMO1_seq.txt in the TileSeq
+#   package (404), pHYCDest is not on Addgene, and the paper gives no construct. Transplanting
+#   UBE2I's flanks is a reconstruction, not a mechanical step, because UBE2I's clone is stop-less
+#   while MaveDB's SUMO1 ORF carries its own TAG and nothing published says which the real clone is.
+#   NEEDED FROM BENNI: the pHYCDest sequence, or the lab's SUMO1_seq.txt. Tiles 1–3.
+#
+fasta: ./ref/X44_Four_proteins_refs/X44_UBE2I_template_published.fa   # UBE2I arm. CORRECTED
+#   23 Nov 2026: ./ref/X25_UBE2I_template.fa never existed on disk. The published 1,147 nt
+#   UBE2I_template (rothlab/tileseq_package/UBE2I_seq.txt, reading_frame 182-658) is already in the
+#   container under the X44 reference set - same Roth-lab genes, same pHYCDest vector. Its 477 nt
+#   frame carries codon 159 = TAC (Tyr), i.e. the real stop-less Gateway clone, which is the whole
+#   point of not using MaveDB's version. Verified on disk: 1,147 nt.
+#   SUMO1 arm: still FILL_ME - the pHYCDest flank. Do NOT transplant UBE2I's flanks here (UBE2I's
+#   clone is stop-less while the published SUMO1 ORF carries its own stop).
+reading_frame: "FILL_ME"          # derive from the chosen record; 1-based inclusive, divisible by 3
+mutagenesis_type: nnn   # ok (read out of the triage prose, re-check the note)
+error_correction: wildtype   # ok — POPCode/TileSeq with a sequenced WT control. NOTE: the authors'
+                          # tileseqMave already corrected against that same control, so agreeing with
+                          # their scores is a concordance test, not a validation. See CRITIQUE.md §1.
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   BioProject PRJNA390305 = SRA/ENA secondary study SRP109119, "Expanding the Atlas of Functional Missense
+#   Variation for Human Genes". 114 runs total, every one PAIRED, every one Illumina NextSeq 500. I
+#   enumerated all 114 from the SRA run table and they partition exactly: 113 DMS-TileSeq runs named
+#   tileseq_<gene>_tile<N>_<role><rep> (ube2i 30 = tiles 1-5, calm1 30 = tiles 1-5, tpk1 35 = tiles 1-7,
+#   sumo1 18 = tiles 1-3) plus ONE DMS-BarSeq run, SRR5680696 "barseq_ube2i_timeseries" (142,090,733 spots),
+#   which is barcode-only and EXCLUDED. 30 + 30 + 35 + 18 + 1 = 114, no leftovers.
+#   THE 48 RUNS THIS PROFILE USES:
+#   UBE2I tile1 697/698/699/700/701/702; tile2 703/704/705/710/711/712; tile3 713/706/707/708/709/714; tile4
+#   715/728/727/730/729/732; tile5 731/734/733/736/735/626 (all prefixed SRR5680, order
+#   nonselect1/nonselect2/select1/select2/wt1/wt2).
+#   SUMO1 tile1 627/624/625/630/631/628; tile2 629/633/634/643/642/641; tile3 640/639/638/637/636/645 (same
+#   order).
+#   THE SEED'S ACCESSION LEAD IS WRONG AND WOULD HAVE WASTED A DOWNLOAD. The seed offers SRP109101. I opened
+#   it: 115 runs named bplr_left_pass1_plate1, emlr_right_pass2_patch3 and so on - LibraryStrategy AMPLICON,
+#   LibrarySource PCR, LibrarySelection SYNTHETIC, ~145-149 bases per spot, plates 1-36 and patches 1-9 on
+#   left/right and pass1/pass2. That is KiloSeq: arrayed-clone barcode-to-clone linkage sequencing, which
+#   exists only to decode the BarSeq barcodes. It contains no selection screen and must not be downloaded
+#   for a deepmutscan run. The paper itself says so: "accession numbers SRP109101 (KiloSeq)" "and SRP109119
+#   (DMS screens)." MaveDB lists BOTH under the UBE2I experiment's rawReadIdentifiers, which is exactly how
+#   the seed was misled - the SRP109101 x1 / SRP109119 x5 counts in the seed are MaveDB index hits, not
+#   evidence about content.
+#   Published maps: MaveDB experiment set urn:mavedb:00000001 (-a UBE2I, -b SUMO1, -c calmodulin, -d TPK1),
+#   all CC0.
+#
+# ACCESSION CHECK:
+#   Everything I opened, in order, and what each returned.
+#   (1) SRA RUN TABLE, trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP109119 - THE SOURCE THAT
+#   SETTLED IT. Returned the full run table with LibraryName, LibraryLayout, spots, bases, avgLength, Model.
+#   Verbatim from the result: "Every row has LibraryLayout PAIRED, Platform ILLUMINA, and Model NextSeq 500,
+#   and LibraryName matches SampleName." The library names are fully self-describing, which is what makes
+#   the role mapping evidence rather than inference. The page is longer than one fetch, so I read it at
+#   three offsets (0, 28000, 34000) and assembled 113 of 114 rows.
+#   (2) THE 114th RUN, FOUND BY ARITHMETIC AND THEN CONFIRMED. After assembling the table, exactly one
+#   accession in the block SRR5680623-SRR5680736 was unaccounted for: SRR5680626. I queried it directly
+#   (runinfo?acc=SRR5680626) and it returned LibraryName "tileseq_ube2i_tile5_wt2", PAIRED, 2,382,345 spots,
+#   avgLength 297, SRAStudy SRP109119, BioProject PRJNA390305, Model NextSeq 500. That completes UBE2I tile
+#   5 and the whole study at 114. I also checked the neighbouring accessions and found the block's edge:
+#   SRR5680737 and SRR5680738 are "Listeria monocytogenes Nextera XT v2 shotgun" in an unrelated study
+#   (SRP028928 / PRJNA215355), so the numbering genuinely stops where I said it does and there is no 115th
+#   TileSeq run hiding above it.
+#   (3) THE PAPER'S OWN AVAILABILITY STATEMENT, from the publisher PDF
+#   (link.springer.com/content/pdf/10.15252/msb.20177908.pdf): "Raw sequencing data can be obtained from the
+#   NCBI Short Read Archive, accession numbers SRP109101 (KiloSeq)" "and SRP109119 (DMS screens)." Two
+#   independent sources therefore agree on which accession is the screen.
+#   (4) MaveDB, reached independently of the paper. GET
+#   api.mavedb.org/api/v1/experiments/urn:mavedb:00000001-a ("UBE2I yeast complementation") returns
+#   rawReadIdentifiers SRP109101 and SRP109119 and FOUR score sets (-a-1..-a-4); urn:mavedb:00000001-b
+#   ("SUMO1 yeast complementation") returns rawReadIdentifiers SRP109119 ONLY and two score sets (-b-1,
+#   -b-2). The SUMO1 record's method text says the scan used DMS-TileSeq and that a machine-learning method
+#   imputed missing variants. The absence of SRP109101 from the SUMO1 experiment is a second, independent
+#   confirmation that SRP109101 belongs to the UBE2I-only barcode arm.
+#   (5) SRP109101 OPENED DIRECTLY (runinfo?acc=SRP109101) - 115 rows, naming pattern
+#   <bplr|emlr>_<left|right>_pass<N>_<plate|patch><M>, all AMPLICON / PCR / SYNTHETIC, ~145-149 bases per
+#   spot. Described above. This is the check that disposes of the seed's lead.
+#   NOT DONE, AND WHY IT DOES NOT MATTER: the ENA portal API. I tried
+#   www.ebi.ac.uk/ena/portal/api/filereport for SRP109119 FOUR times (twice for the full field set, twice
+#   for just run_accession/library_name/library_layout) and was returned RATE_LIMIT_EXCEEDED every time; a
+#   direct curl to www.ebi.ac.uk was refused by this session's egress proxy (CONNECT tunnel failed, HTTP
+#   403). So the PAIRED/SINGLE tally in this profile comes from NCBI's run table rather than ENA's
+#   library_layout column. They are two views of one deposit and NCBI is the submitting archive here
+#   (submitting centre University of Toronto), so this is a missing corroboration, not a missing fact. X44
+#   did get the ENA filereport through and reported 114 rows all PAIRED, which matches my count exactly.
+#   NOT CHECKED: the EBI BioStudies record S-BSST60, named in the paper's availability section. X44 was
+#   rate-limited on it twice and I did not retry. It is the one unexhausted lead that could in principle
+#   hold the SUMO1 construct.
+#
+# READ LAYOUT:
+#   Paired-end throughout; 48 runs for this profile (30 UBE2I + 18 SUMO1), every one PAIRED, every one
+#   Illumina NextSeq 500.
+#   READ LENGTH IS NOT STATED IN THE PAPER. I asked the PDF directly and the Methods say only "We perform
+#   paired-end sequencing on the tiled regions across the ORF" - the one sequencer named, NextSeq 500, is
+#   named for the barcode and KiloSeq work, not for the tiling. So the length is DERIVED, not quoted: the
+#   SRA table's avgLength (bases per spot, both mates) is 297-299 across all 48 runs, and the instrument
+#   field is NextSeq 500, whose longest configuration is 2x150. Hence 2 x 150 bp with 1-3 nt trimmed. Treat
+#   as MEDIUM confidence and read it off the FASTQ headers with head -2 before fixing base-quality
+#   parameters, per runbook 3.1.
+#   Depth per run: UBE2I 1.45 M - 7.02 M spots (median ~2.2 M); SUMO1 1.49 M - 4.35 M (median ~2.4 M).
+#   Comfortable for a 16-37 codon window.
+#   MERGE GEOMETRY - AND AN EXPLICIT CORRECTION TO X44. With 150 nt reads against a 48-111 nt scored window
+#   the mates do not merely overlap, they overlap completely and each read runs past the opposing primer.
+#   That is NOT a risk. The pipeline's vsearch call is --fastq_minovlen 10 --fastq_allowmergestagger, so
+#   staggered pairs are merged and the overhang beyond the opposing primer is clipped in the merge; the 10
+#   bp floor is irrelevant here because the overlap is ~100%. X44 recorded adaptor read-through as "the one
+#   read-level risk in the whole dataset" and flagged it for confirmation - on the pipeline's own merge
+#   flags that flag should be downgraded to a note. Full overlap is in fact the regime the authors designed
+#   for, since their error model needs every base called twice.
+#   ONE GENUINE METHODOLOGICAL DIFFERENCE, worth stating in the write-up: the authors did NOT merge mates.
+#   TileSEQ_FASTQ2Function.pl aligns R1 and R2 SEPARATELY with bowtie2 --local -U, then sam2mut.pl requires
+#   the two mates to agree on the mutant codon. deepmutscan merges with vsearch and then aligns the
+#   consensus. Same intent (two-strand error suppression), different mechanism, and a plausible source of
+#   small count differences that is nothing to do with parameter choice.
+#
+# ROLE MAPPING:
+#   Fully determined from the SRA library names, with no guessing anywhere in this profile's 48 runs. Every
+#   run is named tileseq_<gene>_tile<N>_<role><rep> with role in {nonselect, select, wt}.
+#   type=input <- nonselect (the non-selective culture; pre-selection)
+#   type=output <- select (the 36 degC selective culture; post-selection)
+#   type=wildtype <- wt (the separately transformed unmutagenised-ORF control library - what the Methods
+#   call "(two replicates of wild-type control)")
+#   replicate <- the trailing 1 or 2
+#   The mapping is corroborated by the authors' own code: mut2func_info.csv's six data lines are labelled
+#   exactly nonselect1, nonselect2, select1, select2, wt1, wt2, and tileseq.R consumes columns of those
+#   names.
+#   BOTH ARMS ARE COMPLETE AND SYMMETRIC - which is the main practical advantage over X44. UBE2I: 5 tiles x
+#   6 runs = 30, two independent inputs, two outputs and two wildtypes per tile, nothing missing or reused.
+#   SUMO1: 3 tiles x 6 = 18, likewise. Contrast X44's TPK1, which has only ONE nonselect per tile so its
+#   single input library has to be reused across both output replicates (non-independent replicates), and
+#   whose tile-1 wildtype runs are named "wt" and "wt1" with no wt2, forcing an outright guess. Neither
+#   problem exists for UBE2I or SUMO1.
+#   WHAT MUST BE SPLIT ACROSS SEPARATE PIPELINE RUNS: the TILE axis, because deepmutscan takes one construct
+#   per run and a tiled amplicon set gives deliberately patchy coverage. UBE2I = 5 runs, SUMO1 = 3 runs.
+#   There is no timepoint axis and no gate axis in the TileSeq arm, so nothing else splits. The alternative
+#   - concatenating a gene's tile FASTQs per role/replicate and running the gene once - matches the authors'
+#   whole-gene syn/stop rescaling but merges tiles of 1.45-7.02 M depth into one coverage profile and will
+#   make run_seqdepth QC look pathological. Prefer per-tile runs and join the per-tile score tables
+#   afterwards.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   _status: For UBE2I every value below is settled by a published source - including --fasta, which is the
+#   parameter that blocks most of this set. For SUMO1 everything except --fasta and --reading_frame is
+#   settled. One pipeline run per tile; only --input and --outdir change between tiles of a gene.
+#   input: Use the matching CSV from samplesheets_per_tile (UBE2I_tile1..5, SUMO1_tile1..3). Substitute
+#   <raw> with the local FASTQ directory. All 48 accessions were read off the SRA run table for SRP109119.
+#   outdir: per-tile results directory, e.g. results/UBE2I_tile3
+#   fasta: UBE2I - SETTLED, NO RECONSTRUCTION NEEDED. Use the 1147 nt UBE2I_template record from
+#   https://raw.githubusercontent.com/rothlab/tileseq_package/master/UBE2I_seq.txt, written out as a single-
+#   record FASTA. This is not an inference from the ORF: the authors' own driver script builds its aligner
+#   index from exactly this record. TileSEQ_FASTQ2Function.pl line 24, verbatim: "##job1 use bowtie2-build
+#   to build a Bowtie index from the template DNA seqeucne which is provided in the geneName_seq.txt
+#   file##", and line 69 writes that template into bowtieIndex/<gene>.fasta. The README defines the format:
+#   the template is "the actual template sequence including the coding sequence and upstream/downstream
+#   sequences". I downloaded it and measured it locally: template 1147 nt; the 477 nt coding record occurs
+#   in it EXACTLY ONCE, at 1-based 182..658; 5' flank 181 nt, 3' flank 489 nt. Both flanks exceed the ~150
+#   nt read length, so no padding is needed. The 5' flank ends with the attB1 core TTGTACAAAAAAG at 1-based
+#   164..176 followed by TTGGC and then the ATG; the attB2 core TTGTACAAAGTGG sits at 668..680, i.e. 10 nt
+#   past the ORF end. sam2mut.pl independently confirms the geometry by offsetting every called position by
+#   $length_up, the upstream flank length.
+#   DO NOT USE THE MaveDB TARGET SEQUENCE FOR UBE2I. This is a verified trap and a correction to the
+#   runbook, which lists 'the MaveDB target sequence' as a proven route to --fasta (proven on D08 GCK).
+#   MaveDB's UBE2I target DNA (identical across score sets -a-1, -a-2 and -a-3) is 477 nt and differs from
+#   the as-built construct at EXACTLY ONE position - nt 477: MaveDB has A, giving codon 159 = TAA (stop);
+#   the real clone has C, giving TAC (Tyr). I compared the two strings character by character and that is
+#   the only difference. MaveDB stores the idealised stop-terminated ORF; the sequenced molecule is a stop-
+#   LESS Gateway clone whose frame continues TAC CCA ACT TTC TTG TAC AAA GTG GTT TGA, with the real stop 24
+#   nt downstream inside the attB2 linker. Using MaveDB's version as --fasta would make every read pair
+#   covering the last codon of tile 5 carry a false A>C variant at a scored position. It would not fail
+#   loudly.
+#   SUMO1 - FILL_ME, the one hard blocker on this arm. The ORF is public twice over and the two agree
+#   exactly: MaveDB urn:mavedb:00000001-b-1/-b-2 serve a 306 nt CC0 target sequence (= 101 codons + TAG; I
+#   counted and translated it locally and it gives MSDQEAKPST...QEQTGGHSTV*), and codons 2-97 reconstruct
+#   unambiguously from the wt_codon column of raw_counts_SUMO1_tileseq.tsv - I did that and the 288 nt
+#   reconstruction is a verbatim substring of the MaveDB sequence starting at its nt 4. So the ORF is not in
+#   doubt. WHAT IS MISSING IS THE VECTOR FLANK: there is no SUMO1_seq.txt in the TileSeq package (HTTP 404;
+#   the repo root holds only UBE2I_seq.txt, and even the README's example CBS_seq.txt is absent), pHYCDest
+#   is not on Addgene, and no construct sequence appears in the paper. Transplanting UBE2I's 181 nt / 489 nt
+#   flanks onto the SUMO1 ORF is a reconstruction -> runbook rule 4 stop-and-ask. It is NOT mechanical,
+#   because of a specific unknown stated under param_reading_frame: UBE2I's clone is stop-less while
+#   MaveDB's SUMO1 ORF carries its own TAG, and nothing published says which the real SUMO1 clone is. NEEDED
+#   FROM BENNI: the pHYCDest sequence, or the lab's SUMO1_seq.txt (the package format proves such a file
+#   existed for every gene they ran), or explicit sign-off on the transplant plus a decision on the stop.
+#   reading_frame: UBE2I - SETTLED: 182..658 (477 nt, 159 codons, divisible by 3, no internal stop; I
+#   translated it and got MSGIALSRLA...RVRAQAKKFAPSY with zero internal stops). This is byte-for-byte the
+#   authors' own declared coding record, so pipeline codon indices align 1:1 with the published maps and
+#   with the count tables (codon 1 = Met1). TWO THINGS TO KNOW. (i) Codon 159 (TAC/Tyr) is NOT a UBE2I
+#   residue - UniProt P63279 is 158 aa ending RVRAQAKKFAPS, which I fetched and confirmed - it is the first
+#   codon of the attB2 linker in a stop-less Gateway clone. The authors include it in their own reference
+#   (res/UBE2I_aa.fa is a 159-mer ending ...FAPSY) but never score it: the count table stops at 158. So drop
+#   codon 159 before correlating; it is one column, not a problem. (ii) There is NO stop codon inside the
+#   declared frame, so the frame's own terminus gives the pipeline nothing - the stop anchor for --fitness
+#   comes from the library's 328 nonsense VARIANTS, which is the correct source anyway. ALTERNATIVE, equally
+#   valid: 182..655 (474 nt, 158 codons) ends exactly at Ser158 and omits the linker codon. I recommend
+#   182..658 only because it reproduces the authors' frame exactly; pick one and record it.
+#   SUMO1 - FILL_ME, and it cannot be fixed by choosing an offset, because it depends on an unpublished
+#   fact. IF the flanks are transplanted from UBE2I AND the SUMO1 clone is stop-terminated like MaveDB's 306
+#   nt sequence, the frame is 182..487 (306 nt, 102 codons including the TAG). IF the clone is stop-LESS
+#   like UBE2I's, the ORF is 303 nt, the frame is 182..484, and the 3' junction differs. Nothing published
+#   distinguishes these. Note that MaveDB's terminal stop proves nothing either way - it is an idealisation,
+#   as the one-nucleotide UBE2I discrepancy above demonstrates on a gene where the truth is known.
+#   mutagenesis_type: nnn for BOTH genes. Not nnk, and - correcting X44 - not custom either.
+#   WHY NOT nnk, although the paper says NNK: the authors' own counts put only 70.6% (UBE2I) and 85.4%
+#   (SUMO1) of control-subtracted library weight in NNK-compatible codons, and only 63% / 81% of the stop
+#   weight in TAG, the one stop NNK can make. Declaring nnk would close 32 of the 64 codons, discard ~29% of
+#   UBE2I's real library, and throw away 37% of its stop anchor - the anchor --fitness depends on.
+#   WHY NOT custom: a custom CSV has to be generated from the observed codons, and at a typical position
+#   47-48 of the 63 possible non-wildtype codons are observed with positive weight (UBE2I median 47, range
+#   22-62; SUMO1 median 48, range 34-60), with all 32 non-NNK codon classes represented. That is NNN with
+#   depth-driven ragged edges; a CSV would encode sampling depth as library design and would differ between
+#   tiles for no biological reason.
+#   WHY nnn is honest rather than lazy: it is a superset that opens every codon the library demonstrably
+#   made, it costs only a slightly larger hypothesis space, and it cannot silently delete observed variants.
+#   It DOES overstate the programmed design, and that must be said in the write-up: the declared design is
+#   NNK, the realised library is closer to NNN plus a large single-nucleotide component, and this study is
+#   the set's clearest example of the two diverging. Fix this value before looking at any correlation
+#   (runbook rule 3).
+#   custom_codon_library: Not used, since --mutagenesis_type is nnn. If Benni overrules and wants custom,
+#   the CSV is fully generatable from published CC0 data - one row per position from the mut_codon column of
+#   jweile/dmsPipeline input/raw_counts_UBE2I_tileseq.tsv (positions 2-158) or raw_counts_SUMO1_tileseq.tsv
+#   (positions 2-97) - but check the header format against the pipeline docs first, and expect ~48 codons
+#   per row.
+#   error_correction: wildtype - for both genes, and this is the strongest-evidenced parameter in the
+#   profile. The deposit contains a genuine sequenced unmutated template library for every tile and
+#   replicate (the wt1/wt2 runs, 12 of UBE2I's 30 runs and 6 of SUMO1's 18), the Methods call them "(two
+#   replicates of wild-type control)" and describe them as a sequencing-error control, and the authors' own
+#   scoring code subtracts them per replicate: tileseq.R computes phi1=(select1 - control1)/(nonselect1 -
+#   control1). Choosing wildtype therefore reproduces the authors' own error model rather than approximating
+#   it.
+#   NOT false_doubles: that setting assumes a single-codon library, and this one is not - the paper states
+#   "our UBE2I library averages 2.1 amino acid changes per clone", and my Poisson estimate from their own
+#   tile windows puts ~21-23% of mutant read pairs in UBE2I tiles 1-4 at two or more codon changes within
+#   the single tile. Using false_doubles here would discard real double mutants as artefacts.
+#   NOT none: there is no reason to take the higher background when a matched WT library is deposited per
+#   tile.
+#   fitness: Default (enabled). Both anchors are present in quantity, so --fitness will RESCALE, not merely
+#   centre: UBE2I has 347 SYN and 328 STOP rows in the authors' own table, SUMO1 has 201 SYN and 218 STOP.
+#   The authors' code confirms both are used - tileseq.R's plotStopSyn() builds the stop and synonymous
+#   distributions explicitly.
+#   AND THE COMPARISON CAVEAT THAT MATTERS MOST, because it differs BETWEEN THE TWO GENES IN THIS PROFILE.
+#   For SUMO1 (and TPK1 and calmodulin) the published score uses the SAME definition as deepmutscan's
+#   --fitness: verbatim "we rescaled scores such that a score of 0 corresponded to the median of nonsense
+#   variants" and "a score of 1 corresponded to the median of synonymous variants". For UBE2I it does NOT:
+#   UBE2I is the only gene with BarSeq data, and its TileSeq scores were regressed onto the BarSeq scale,
+#   where "0 corresponds to the median score of null mutant controls and 1 corresponds to the median score
+#   of wild-type controls"; the Methods add "The results from the barcoded and regional sequencing screens
+#   do not scale linearly to each other." So SUMO1 is a like-for-like test of deepmutscan's own fitness
+#   definition and UBE2I is not. Correlate UBE2I on rank, or rescale the published UBE2I map onto its own
+#   syn/stop medians first - and never pool UBE2I scores with the other genes'.
+#   other: Run one pipeline run per tile: 5 for UBE2I, 3 for SUMO1. Nothing else in this study needs a non-
+#   default value. Indel handling is a non-issue: the pipeline discards indel-containing alignments, and the
+#   authors likewise routed insertions and deletions to separate files (<n>deletion.txt, <n>insertion.txt)
+#   rather than scoring them, so both analyses ignore the same reads. The authors' base-quality cutoff was a
+#   Q-score argument with documented default 20 (TileSEQ_FASTQ2Function.pl argument 2, "Qscore e.g. 20
+#   (default value)"), which is worth matching if deepmutscan exposes an equivalent.
+#
+# LIBRARY DESIGN:
+#   POPCode, declared NNK, but the authors' own counts show the programmed NNK component is a MINORITY of
+#   the library for UBE2I and only a bare majority for SUMO1. This is the parameter decision that most
+#   changes the result, so I re-derived it from scratch rather than taking X44's word for it, and my numbers
+#   reproduce X44's exactly.
+#   (a) WHAT THE PAPER SAYS. POPCode anneals a mutagenic oligo per codon to a uracil-containing template
+#   "such that the target codon is replaced with an NNK degenerate codon". Coverage is whole-ORF: "POPCode
+#   requires design of an oligonucleotide centered on each codon in the open reading frame (ORF) of
+#   interest." The Methods ALSO contain a separate subsection on single-nucleotide mutagenesis - "Oxidized
+#   nucleotide PCR was performed as previously described by (Mohan et al, 2011)." - and the paper NEVER says
+#   which genes got which method. I asked the PDF for this explicitly and the answer was that the text does
+#   not say.
+#   (b) WHAT THE DATA SAYS. I downloaded the authors' per-variant, per-condition count tables
+#   (jweile/dmsPipeline input/raw_counts_UBE2I_tileseq.tsv, 7,408 data rows; raw_counts_SUMO1_tileseq.tsv,
+#   4,704 rows) and classified every row by how many nucleotides its mut_codon differs from its wt_codon,
+#   weighting by control-subtracted non-select counts. A clean NNK library averages ~2 nt changes per mutant
+#   codon and can make only ONE stop, the amber TAG.
+#   UBE2I: 61.5% of weight in 1-nt changes, 24.2% 2-nt, 14.4% 3-nt; only 70.6% of weight in NNK-compatible
+#   codons (3rd base G or T); stop weight TAG 63% / TAA 22% / TGA 15%.
+#   SUMO1: 49.1% 1-nt, 33.7% 2-nt, 17.2% 3-nt; 85.4% NNK-compatible; stop weight TAG 81% / TAA 14% / TGA 5%.
+#   So 29% (UBE2I) and 15% (SUMO1) of the real library weight sits in codons NNK cannot produce, and 37% /
+#   19% of the stop anchor sits in TAA and TGA, which NNK cannot make at all.
+#   (c) THE 1-nt ROWS ARE REAL LIBRARY MEMBERS, NOT SEQUENCING ERROR. This is the check that rules out the
+#   obvious objection. Using the authors' own wild-type control libraries as the error baseline, the
+#   control/nonselect ratio by codon distance is: UBE2I 0.054 (1-nt), 0.001 (2-nt), 0.001 (3-nt); SUMO1
+#   0.036, 0.000, 0.000. So single-nucleotide variants are ~19x (UBE2I) and ~28x (SUMO1) more abundant in
+#   the mutagenised pool than in the unmutagenised one. Sequencing error would appear equally in both.
+#   (d) HOW MANY CODONS ARE ACTUALLY OPEN PER POSITION - the number that settles custom-vs-nnn. Counting
+#   distinct mut_codons per position with positive control-subtracted weight: UBE2I min 22, median 47, max
+#   62 of the 63 possible non-wildtype codons; SUMO1 min 34, median 48, max 60. All 64 codons appear
+#   somewhere, 32 NNK-compatible and 32 not. A per-position custom CSV would therefore list roughly three
+#   quarters of the codon table at a typical position - it is NNN with ragged, depth-driven edges, not a
+#   designed set. THIS IS A CORRECTION TO X44, which recommended custom over nnn; on this evidence custom
+#   buys essentially nothing over nnn and would hard-code sampling depth into the library definition.
+#   (e) MUTATIONS PER CLONE - decisive, and stated only for UBE2I: verbatim "our UBE2I library averages 2.1
+#   amino acid changes per clone". So clones carry SEVERAL real mutations and this is NOT a single-codon
+#   library at the clone level. What rescues it is the tiling: each read pair sees only one tile. From the
+#   authors' published tile windows and their own 2.1 figure, assuming the changes fall uniformly over the
+#   157 scored codons (my arithmetic, Poisson, not their statement), the expected number of changes inside
+#   one tile is 0.46-0.50 for tiles 1-4 and 0.21 for tile 5, so among read pairs that carry any change,
+#   ~21-23% carry two or more in tiles 1-4 and ~10% in tile 5. Not negligible. SUMO1's per-clone figure is
+#   NOT STATED; its tiles are longer (96 codons over 3 tiles), so if its library is comparable the within-
+#   tile multi-mutant fraction is higher, not lower.
+#   (f) WHAT THE AUTHORS DID WITH MULTI-MUTANT READS, from tileseq_sam2mut.pl: every confirmed codon change
+#   increments the per-variant table, and read pairs with more than one confirmed change are ADDITIONALLY
+#   written to a separate <n>MultipleMut.txt file. They marginalise rather than discard - a double mutant
+#   contributes to both of its variants' counts. Any deepmutscan comparison has to match that convention or
+#   the counts will disagree for reasons that have nothing to do with the pipeline.
+#   SYNONYMOUS AND STOP VARIANTS BOTH EXIST, in quantity: the annotation column gives UBE2I 6,733 NONSYN /
+#   347 SYN / 328 STOP and SUMO1 4,285 NONSYN / 201 SYN / 218 STOP. No fixed edits, tags or synonymous
+#   markers are described anywhere in the Methods.
+#
+# PUBLISHED SCORES:
+#   Three layers, and an unusually clean one for a benchmark.
+#   (1) FINAL MAPS ON MaveDB, all CC0, under experiment set urn:mavedb:00000001. The arms in this profile:
+#   UBE2I experiment urn:mavedb:00000001-a has FOUR score sets. -a-1 "UBE2I imputed & refined" (3,180
+#   variants; columns score, sd, se, exp.score, exp.sd, df, pred.score); -a-2 "UBE2I DMS-BarSeq" (3,418;
+#   score, sd, se); -a-3 "UBE2I DMS-TileSeq" (7,390; score, sd, se, df); -a-4 not opened. THE RIGHT
+#   COMPARISON TARGET IS -a-3, the TileSeq-only map - NOT -a-1, which is machine-learning imputed and
+#   refined and is what a naive "first score set" lookup returns. -a-3's 7,390 variants line up with the
+#   7,408 rows of the authors' raw count table.
+#   SUMO1 experiment urn:mavedb:00000001-b has two: -b-1 "SUMO1 imputed and refined" (2,020; with exp.score
+#   and pred.score columns) and -b-2 "SUMO1 DMS-TileSeq" (4,698; score, sd, se). Use -b-2; its 4,698
+#   variants line up with the count table's 4,704 rows.
+#   No score set in this experiment set carries count columns (countColumns is empty on every one I opened).
+#   (2) THE SAME VALUES IN THE PAPER as Dataset EV1 ("All final variant maps and associated data tables can
+#   be found in Dataset EV1"), exposed on the article page as supplementary file #MOESM3.
+#   (3) RAW PER-VARIANT COUNTS - which almost no DMS paper publishes and which is the single best reason to
+#   run this study. jweile/dmsPipeline input/raw_counts_UBE2I_tileseq.tsv (7,408 data rows) and
+#   raw_counts_SUMO1_tileseq.tsv (4,704), with columns wt_aa, pos, mut_aa, wt_codon, mut_codon, annotation
+#   (NONSYN/SYN/STOP), nonselect1, nonselect2, select1, select2, control1, control2. CAVEAT: these are
+#   DEPTH-NORMALISED, not integer counts - sam2mut.pl divides every count by $depth - so they compare to
+#   deepmutscan's counts only after renormalisation, and the per-tile depth structure has been flattened out
+#   of them.
+#   SCORING PIPELINE, read line by line from the authors' own bin/tileseq.R so the comparison can be
+#   reproduced exactly: collapse codon-level rows into unique amino-acid changes by summing; drop any
+#   variant with a zero in either nonselect replicate; drop any variant where mean(control) + 3*SD(control)
+#   > min(mean(select), mean(nonselect)); compute phi per replicate as (select - control)/(nonselect -
+#   control); take log10; model sigma by linear regression on log read depth and log phi; Bayesian-
+#   regularise the empirical SD against that model with pseudo-count 2; set df = 4; write mean log10(phi).
+#   The 0/1 rescaling onto nonsense and synonymous medians happens DOWNSTREAM of this script. Note the
+#   collapse step: the published map is per amino-acid change, deepmutscan's output is per variant, so
+#   aggregate before correlating.
+#
+# NORMALISATION / COMPARABILITY:
+#   Two different normalisations in one paper, split exactly along the two genes in this profile - see
+#   param_fitness. SUMO1: 0 = median of nonsense variants, 1 = median of synonymous variants, open-ended
+#   above and below, which is deepmutscan's own --fitness definition. UBE2I: regressed onto the DMS-BarSeq
+#   scale, where 0 = median of null mutant controls and 1 = median of wild-type controls, because UBE2I is
+#   the only gene with BarSeq data. The underlying statistic in both cases is phi = (select - wildtype
+#   control)/(nonselect - wildtype control), per replicate, log10-transformed before error modelling. The
+#   imputed-and-refined score sets (-a-1, -b-1) add a machine-learning layer and are not a like-for-like
+#   target for any pipeline.
+#
+# CLINICAL LABELS:
+#   Thin for this profile's two genes, and that is a reason to prefer X44's calmodulin for any clinical-
+#   performance figure. Verbatim: "While no germline disease-associated missense variants are known for
+#   UBE2I and SUMO1 in ClinVar". So there is NO ClinVar-based precision-recall exercise for either gene
+#   here, and no AUC is reported for either. The paper's only AUC figures (DMS 0.72 vs PROVEAN 0.48 vs
+#   PolyPhen-2 0.47) belong to the calmodulin map, i.e. to X44. What UBE2I and SUMO1 are used for instead is
+#   structural and biochemical validation - the maps are read against the UBE2I/SUMO1 complex structure and
+#   against known interaction interfaces. Map coverage from the paper's Table 1: UBE2I 2,563 of 3,021
+#   possible amino acid changes (85%), SUMO1 1,700 of 1,919 (89%). CAUTION: the paper writes the UBE2I
+#   denominator as 3,021 in Table 1 and 3,012 in the body text, so that one figure is internally
+#   inconsistent in the source - 19 x 157 = 2,983 and 19 x 158 = 3,002, so neither printed denominator
+#   matches a simple 19-per-position count and I would not quote a coverage percentage without resolving it.
+#
+# WHAT IT ADDS TO THE SET:
+#   Honest first, because the seed itself flags this: the ASSAY FAMILY IS ALREADY IN THE SET TWICE OVER.
+#   Roth-lab TileSeq complementation is explicitly on the list, D07/D08 (GCK) already supplies a runnable
+#   TileSeq study with public reads, and X44 is the same paper. X25 opens no new assay category, no new
+#   organism and no new readout format. What it adds, in descending order of value:
+#   (1) IT REMOVES THE SET'S DOMINANT BLOCKER ON ONE STUDY, AND IS THE ONLY STUDY WHERE THE SEQUENCED
+#   CONSTRUCT IS PUBLISHED VERBATIM AS THE AUTHORS' OWN ALIGNER REFERENCE. The runbook's own framing is that
+#   "the sequenced construct is the bottleneck, not the reads", and that what is almost never published is
+#   the ORF plus a read length of flank. For UBE2I it is published: UBE2I_template, 1147 nt, ORF at
+#   182..658, 181 and 489 nt of real vector flank, and the driver script states it builds its bowtie2 index
+#   from that record. Nothing has to be reconstructed, padded or signed off. That makes UBE2I the set's
+#   REFERENCE-CORRECTNESS POSITIVE CONTROL: the one run where a poor correlation cannot be blamed on the
+#   --fasta, and therefore the right first study to run before trusting any correlation obtained with a
+#   reconstructed reference elsewhere.
+#   (2) IT FALSIFIES ONE OF THE RUNBOOK'S FIVE CONSTRUCT ROUTES, ON A GENE WHERE THE TRUTH IS KNOWN. The
+#   runbook lists "the MaveDB target sequence" as a proven route to --fasta. Here MaveDB's UBE2I DNA differs
+#   from the as-built construct at exactly one nucleotide - the last ORF codon, TAA instead of TAC - because
+#   MaveDB stores an idealised stop-terminated ORF while the clone is a stop-less Gateway clone. One
+#   nucleotide, at a scored position, inside tile 5, failing silently. No other study in the set can
+#   demonstrate that, because no other study publishes both the MaveDB sequence AND the real template. It is
+#   a set-level methodological correction that should change how D08's GCK reference is treated.
+#   (3) A WITHIN-PAPER BARCODED-VERSUS-DIRECT YARDSTICK ON THE SAME GENE AND THE SAME LIBRARY. UBE2I alone
+#   was scored both ways and both maps are deposited: urn:mavedb:00000001-a-2 "UBE2I DMS-BarSeq" (3,418
+#   variants) and -a-3 "UBE2I DMS-TileSeq" (7,390). The set's other barcoded studies are excluded outright,
+#   so nothing else in it can quantify how much of a deepmutscan-versus-published discrepancy is method
+#   noise rather than pipeline disagreement. This supplies an author-measured noise floor for free.
+#   (4) A SCORE-DEFINITION CONTROLLED EXPERIMENT INSIDE ONE DEPOSIT. SUMO1's published score uses
+#   deepmutscan's exact --fitness definition (nonsense median = 0, synonymous median = 1); UBE2I's is
+#   regressed onto the BarSeq scale. Same lab, same protocol, same vector, same sequencing run, same scoring
+#   code - differing only in the final rescaling. Running both separates 'the pipeline disagrees with the
+#   authors' from 'the two scores are not the same quantity', which every other single-gene comparison in
+#   the set conflates.
+#   (5) A MULTI-MUTANT LIBRARY READ OUT ONE TILE AT A TIME - a regime nothing else in the set occupies.
+#   Every other entry on the list is a designed single-codon pool, an SNV-editing library or a sorted
+#   single-variant screen. Here clones carry 2.1 amino-acid changes on average, but tiling means ~78% of
+#   mutant read pairs within a tile are single-codon and ~21-23% are not. That is the direct test of whether
+#   deepmutscan's single-variant assumptions and its --error_correction choices survive a library that is
+#   genuinely multi-mutant at the clone level.
+#   (6) PUBLISHED PER-VARIANT PRE- AND POST-SELECTION COUNTS, including the wild-type control columns.
+#   Everywhere else the comparison is fitness-against-fitness, which conflates counting with scoring; here
+#   the pipeline's counts can be compared against the authors' counts and the scoring step isolated. (X44
+#   claims this too - it is the same repository - but it applies to UBE2I and SUMO1 as well, and UBE2I is
+#   the arm that can actually be run.)
+#   (7) THE TWO SMALLEST COMPLETE-ORF TARGETS IN THE SET: UBE2I 159 codons, SUMO1 102. Cheap to run, and
+#   they exercise the short-construct end of the pipeline's behaviour.
+#   WHAT IT DOES NOT ADD: no new clinical benchmark (ClinVar has no germline missense variants for either
+#   gene, so the precision-recall exercise is calmodulin's and belongs to X44), no new organism, no new
+#   selection principle, and - if X44 is kept as a separate entry - no new study.
+#
+# BLOCKERS:
+#   Four, and only one of them stops a run.
+#   (1) SUMO1'S SEQUENCED CONSTRUCT IS NOT PUBLISHED - the only hard blocker, and it blocks the SUMO1 arm
+#   only. The ORF is certain (MaveDB 306 nt CC0, and codons 2-97 reconstruct from the authors' count table;
+#   I verified the two agree exactly). The flanks are not: no SUMO1_seq.txt exists in the TileSeq package
+#   (404), pHYCDest is not on Addgene, and the paper carries no construct sequence. Transplanting UBE2I's
+#   flanks is a reconstruction (rule 4) AND is underdetermined, because nobody has published whether the
+#   SUMO1 clone is stop-less like UBE2I's or stop-terminated like MaveDB's idealisation - and the two give
+#   different --reading_frame values. NEEDED FROM BENNI: pHYCDest, or the lab's SUMO1_seq.txt, or sign-off
+#   on the transplant plus a ruling on the stop. ONE UNEXHAUSTED LEAD: the EBI BioStudies record S-BSST60,
+#   named in the paper's availability section, which X44 was rate-limited on twice and which I did not
+#   retry. UBE2I NEEDS NONE OF THIS and can be launched today.
+#   (2) --mutagenesis_type IS A JUDGEMENT CALL THAT CHANGES THE RESULT, though I believe it is now settled.
+#   The paper says NNK; the authors' own counts say 70.6% (UBE2I) / 85.4% (SUMO1) NNK-compatible weight and
+#   a stop anchor that is only 63% / 81% amber. My recommendation is nnn, with the evidence that a custom
+#   per-position CSV would list ~48 of 63 codons at a typical position and so encodes depth rather than
+#   design. This is a CHANGE from X44, which recommended custom. Benni should confirm nnn before the first
+#   run, and it must be fixed before any correlation is looked at (rule 3).
+#   (3) SUMO1'S TILE BOUNDARIES ARE NOT PUBLISHED (UBE2I's are, verbatim, in mut2func_info.csv). A nuisance,
+#   not a blocker: each tile runs against the full-construct FASTA with the whole-ORF reading frame, so the
+#   boundaries are not a parameter. Do NOT try to recover them from per-position depth in the count tables -
+#   X44 tested that method against UBE2I's known boundaries and it failed, because sam2mut.pl depth-
+#   normalises per tile and has erased the signal.
+#   (4) RECORD-ONLY CAVEATS, none blocking. Read length is derived (avgLength 297-299 + NextSeq 500 =>
+#   2x150), not stated - verify with head -2 per runbook 3.1. The published maps are per amino-acid change
+#   while deepmutscan reports per variant, so aggregate before correlating. The authors' counts are depth-
+#   normalised, not integers. For UBE2I the published map is on the BarSeq scale, so correlate on rank or
+#   rescale first. Codon 159 of the UBE2I frame is an attB2 linker artefact and must be dropped from the
+#   comparison. The authors aligned R1 and R2 separately and required mate agreement, whereas deepmutscan
+#   merges first - expect small count differences from that alone. Selective temperature is printed as 36
+#   degC (Methods) and 37 degC (Results); medium, permissive temperature, duration and number of doublings
+#   are NOT STATED for the TileSeq arm, so no per-generation fitness can be derived. AND EXPLICITLY NOT A
+#   BLOCKER: the mates fully overlap a 48-111 nt window on 150 nt reads - with --fastq_allowmergestagger
+#   that merges normally, and X44's flag of adaptor read-through as "the one read-level risk" should be
+#   downgraded.
+#

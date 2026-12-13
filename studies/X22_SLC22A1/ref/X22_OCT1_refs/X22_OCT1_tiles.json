@@ -1,0 +1,132 @@
+{
+ "ref_len": 1789,
+ "orf": "39-1781",
+ "codons": 581,
+ "tiles": {
+  "1": {
+   "res_start": 2,
+   "res_end": 51,
+   "npos": 50,
+   "reading_frame": "42-191",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 1
+  },
+  "2": {
+   "res_start": 52,
+   "res_end": 102,
+   "npos": 51,
+   "reading_frame": "192-344",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 51
+  },
+  "3": {
+   "res_start": 103,
+   "res_end": 153,
+   "npos": 51,
+   "reading_frame": "345-497",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 102
+  },
+  "4": {
+   "res_start": 154,
+   "res_end": 204,
+   "npos": 51,
+   "reading_frame": "498-650",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 153
+  },
+  "5": {
+   "res_start": 205,
+   "res_end": 253,
+   "npos": 49,
+   "reading_frame": "651-797",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 204
+  },
+  "6": {
+   "res_start": 254,
+   "res_end": 304,
+   "npos": 51,
+   "reading_frame": "798-950",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 253
+  },
+  "7": {
+   "res_start": 305,
+   "res_end": 354,
+   "npos": 50,
+   "reading_frame": "951-1100",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 304
+  },
+  "8": {
+   "res_start": 355,
+   "res_end": 404,
+   "npos": 50,
+   "reading_frame": "1101-1250",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 354
+  },
+  "9": {
+   "res_start": 405,
+   "res_end": 454,
+   "npos": 50,
+   "reading_frame": "1251-1400",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 404
+  },
+  "10": {
+   "res_start": 455,
+   "res_end": 504,
+   "npos": 50,
+   "reading_frame": "1401-1550",
+   "codons_per_pos": [
+    19,
+    20
+   ],
+   "offset_codon_to_residue": 454
+  },
+  "11": {
+   "res_start": 505,
+   "res_end": 554,
+   "npos": 50,
+   "reading_frame": "1551-1700",
+   "codons_per_pos": [
+    1,
+    20
+   ],
+   "offset_codon_to_residue": 504
+  }
+ },
+ "designed_substitutions": 11029,
+ "indel_designs_skipped": 543,
+ "wt_mismatches": 0,
+ "source": "refs.fasta record OCT1_ref + designed_variants/oct1_variants.csv (github.com/odcambc/OCT1_DMS)"
+}

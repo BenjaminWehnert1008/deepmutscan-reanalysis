@@ -1,0 +1,92 @@
+{
+ "A1": {
+  "codon_range": [
+   2,
+   47
+  ],
+  "n_positions": 46,
+  "orf_nt": [
+   4,
+   141
+  ],
+  "codon_library": "X32_APH3II_tileA1_codons.csv",
+  "strand": [
+   "+"
+  ]
+ },
+ "A2": {
+  "codon_range": [
+   94,
+   139
+  ],
+  "n_positions": 46,
+  "orf_nt": [
+   280,
+   417
+  ],
+  "codon_library": "X32_APH3II_tileA2_codons.csv",
+  "strand": [
+   "+"
+  ]
+ },
+ "A3": {
+  "codon_range": [
+   186,
+   231
+  ],
+  "n_positions": 46,
+  "orf_nt": [
+   556,
+   693
+  ],
+  "codon_library": "X32_APH3II_tileA3_codons.csv",
+  "strand": [
+   "+"
+  ]
+ },
+ "B1": {
+  "codon_range": [
+   48,
+   93
+  ],
+  "n_positions": 46,
+  "orf_nt": [
+   142,
+   279
+  ],
+  "codon_library": "X32_APH3II_tileB1_codons.csv",
+  "strand": [
+   "+"
+  ]
+ },
+ "B2": {
+  "codon_range": [
+   140,
+   185
+  ],
+  "n_positions": 46,
+  "orf_nt": [
+   418,
+   555
+  ],
+  "codon_library": "X32_APH3II_tileB2_codons.csv",
+  "strand": [
+   "+"
+  ]
+ },
+ "B3": {
+  "codon_range": [
+   232,
+   264
+  ],
+  "n_positions": 33,
+  "orf_nt": [
+   694,
+   792
+  ],
+  "codon_library": "X32_APH3II_tileB3_codons.csv",
+  "strand": [
+   "-"
+  ]
+ }
+}

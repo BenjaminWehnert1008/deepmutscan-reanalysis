@@ -1,0 +1,325 @@
+# nf-core/deepmutscan params for X32 — APH(3')-II, the aminoglycoside 3'-phosphotransferase type II of transposon Tn5 (
+# Melnikov A, Rogov P, Wang L, Gnirke A, Mikkelsen TS. "Comprehensive mutational scanning of a kinase in vivo reveals substrate-dependent fitness landscapes." Nucleic Acids Research 2014;42(14):e112. do
+#
+# COMPATIBILITY / TRIAGE VERDICT: NEEDS-USER-INPUT - the data clear every hard gate (62/62 deposited runs are PAIRED 2x150 Illumina MiSeq under SRP042113 / PRJNA196551; variant identity is read directly off the ORF with no barcodes anywhere; two input libraries are matched to 60 post-selection libraries with explicit L1/L2 replicate labels), but it cannot be parameterised from the published text alone: the sequenced molecule is a 
+#
+# ================  WIRED UP 23 Nov 2026 — nothing was missing, it was just never written down  ======
+# `fasta` and `custom_codon_library` read FILL_ME here while BOTH artefacts already sat in ref/:
+# the ORF (`ref/X32-APH3II_neo_ORF_KKA2_KLEPN_opt.fa`, 795 nt = 264 aa + stop) and the authors' own
+# oligo order (`ref/X32-gku511_programmed_codon_table.tsv`, 4,997 rows). They are now turned into run
+# parameters in `ref/X32_APH3II_refs/` — see its README for the full working.
+#
+# THIS IS THE CLEANEST CUSTOM LIBRARY IN THE SET, because the order itself is published:
+#   263 positions, codons 2-264 (the start Met and the stop were not mutagenised);
+#   EXACTLY 19 mutant codons at every position - min = median = max - i.e. one codon per non-WT amino
+#     acid, a designed library and not a degenerate one;
+#   all 263 wild-type codons match the ORF exactly, zero mismatches, which is the check that the
+#     table and the FASTA describe the same construct.
+# So `custom` here is exact, unlike X33 PALB2 where the designed codons were never published.
+#
+# SIX TILES, abutting, no gap and no overlap:
+#   A1 codons 2-47 (ORF nt 4-141)      B1 48-93 (142-279)     A2 94-139 (280-417)
+#   B2 140-185 (418-555)               A3 186-231 (556-693)   B3 232-264 (694-792)
+#
+# RUN ONE TILE AT A TIME, BUT KEEP THE WHOLE ORF AS THE REFERENCE. With `fasta` = the full ORF and
+# `reading_frame` = 1-795, the codon index the pipeline computes IS the ORF codon number, so the
+# Position column needs no offset - this sidesteps the frame-local indexing trap documented in X42's
+# stub rather than having to compensate for it. The cost is that four fifths of the reference has no
+# coverage in any one tile's run, so expect --aimed_cov warnings outside the tile's window; read
+# coverage inside the tile's own codon range as the real number.
+# `X32_APH3II_wholeORF_codons.csv` is the union of all six, for a pooled run if that is ever wanted.
+# Prefer the per-tile files: they make a variant seen outside its own tile count as off-library.
+#
+# ONE NOTE FROM THE FASTA HEADER, worth keeping: the authors aligned to CONCATENATED copies of this
+# ORF with BWA 0.5.9 and used no vector flank. We do not need to imitate that - one copy plus BWA-MEM
+# soft-clipping handles the tile amplicons - but it means a primer-side overhang clips rather than
+# mismatches, so do not read a low alignment-identity warning at a tile edge as a reference error.
+# ===================================================================================================
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X32_APH3II_refs/X32_APH3II_ORF.fa   # RESOLVED 23 Nov - 795 nt, whole ORF for every tile
+reading_frame: "1-795"            # RESOLVED - the whole ORF, so codon index = ORF codon number
+mutagenesis_type: custom   # ok (read out of the triage prose, re-check the note)
+custom_codon_library: ./ref/X32_APH3II_refs/codon_libraries/X32_APH3II_tileA1_codons.csv   # RESOLVED - ONE PER TILE (A1,B1,A2,B2,A3,B3)
+error_correction: none            # deliberate: the designed library puts 7.8% REAL double substitutions
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/X32_APH3II_refs
+#   designed oligo library, whole ORF, frame 1-795 - 4,997 designed codons: 14.0% sit 1 nt from wild type, 41.1% at 2 nt, 44.8% at 3 nt.
+#   VERDICT: INFORMATIVE. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so `false_doubles` has a real pool to fit on and IS the right primary setting.
+#   Report the corrected-vs-raw difference as a measurement, not as a cleanup step.
+                                  # in the pool, which violates false_doubles' assumption. Run BOTH none
+                                  # and false_doubles and report the pair — with the 7.8% rate as the
+                                  # known answer this is the set's best stress test of that option.
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   SRA Study SRP042113, BioProject PRJNA196551 (BioSamples SAMN02795871-SAMN02795904 range, Experiments
+#   SRX547413-SRX547764 range). Data-availability sentence, verbatim from the NAR paper: "Illumina
+#   sequencing data has been submitted to the NCBI Sequence Read Archive (SRA) under SRA Study accession
+#   SRP042113." 62 runs, SRR1292592-SRR1293160, released 2014-06-10, every one: LibraryLayout PAIRED,
+#   Platform ILLUMINA, Model Illumina MiSeq, avgLength 300, LibraryStrategy OTHER, LibrarySelection
+#   "Restriction Digest", LibrarySource SYNTHETIC, InsertSize 0 (unset). 2 input libraries: SRR1292901
+#   KKA2_Bkg1 (809,486 spots / 242,845,800 bases) and SRR1293147 KKA2_Bkg2 (848,583 / 254,574,900). 60
+#   selected libraries named KKA2_S{1,2,3,4}_{Drug}{dilution}_L{1,2}, where the drug codes are Kan, Neo,
+#   Paro, Ribo, G418, Ami and the dilution codes are 11/12/14/18/116/132 for 1:1, 1:2, 1:4, 1:8, 1:16, 1:32
+#   of the WT MIC, and _L1/_L2 is the mutant library. S1 = 24 runs on L1 (6 drugs x 4 dilutions; amikacin at
+#   1:4,1:8,1:16,1:32); S2 = the same 24 on L2; S3 = 8 runs on L1 (Kan and Ami at 1:1,1:2,1:4,1:8); S4 = 4
+#   runs on L2 (Ami at 1:1,1:2,1:4,1:8). Examples: SRR1292709 KKA2_S1_Kan11_L1 (349,723 / 104,916,900);
+#   SRR1293155 KKA2_S3_Ami14_L1 (1,318,971 spots, the largest run). Two defective runs to handle: SRR1292930
+#   (KKA2_S2_Ami132_L2) has spots 279,382 but spots_with_mates 0 and empty RunHash/ReadHash; SRR1292908
+#   (KKA2_S2_Kan18_L2) has only 2,995 spots (0 MB), i.e. effectively empty.
+#
+# ACCESSION CHECK:
+#   Repository and publisher views actually opened in this session, and what each returned. (1)
+#   trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP042113 - THE view that settles requirement 1.
+#   Returned the full SRA run-info CSV, header verbatim: "Run,ReleaseDate,LoadDate,spots,bases,spots_with_ma
+#   tes,avgLength,size_MB,AssemblyName,download_path,Experiment,LibraryName,LibraryStrategy,LibrarySelection
+#   ,LibrarySource,LibraryLayout,InsertSize,InsertDev,Platform,Model,SRAStudy,BioProject,Study_Pubmed_id,Pro
+#   jectID,Sample,BioSample,SampleType,TaxID,ScientificName,SampleName,g1k_pop_code,source,g1k_analysis_grou
+#   p,Subject_ID,Sex,Disease,Tumor,Affection_Status,Analyte_Type,Histological_Type,Body_Site,CenterName,Subm
+#   ission,dbgap_study_accession,Consent,RunHash,ReadHash". 62 data rows; distinct values across all 62
+#   rows: LibraryLayout {PAIRED}, avgLength {300}, Model {Illumina MiSeq}, LibraryStrategy {OTHER},
+#   LibrarySelection {Restriction Digest}, InsertSize {0}. bases/spots = 300.0 exactly (242,845,800 /
+#   809,486), consistent with the paper's 2x150. Two anomalous rows found by scanning all 62 (SRR1292930
+#   spots_with_mates 0; SRR1292908 2,995 spots); no other row had spots_with_mates != spots or spots <
+#   100,000. (2) ENA, www.ebi.ac.uk - FIVE attempts, all failed: portal/api/filereport?accession=PRJNA196551
+#   and three variants of ?accession=SRP042113&result=read_run (different field lists), plus
+#   ena/browser/api/xml/SRP042113. Every one returned RATE_LIMIT_EXCEEDED from the target host, spread over
+#   the whole session. So ENA was never reached: the fastq_ftp download paths and ENA's own
+#   read_count/base_count are UNVERIFIED, and the run metadata above comes from SRA's run-info endpoint
+#   instead. ENA mirrors INSDC, so the files are expected to be there, but I did not see them. (3)
+#   academic.oup.com/nar/article/42/14/e112/1282567 (three passes with different prompts) - the data-
+#   availability sentence, the Methods, and the supplementary-file listing: one file only, "Supplementary
+#   Data" as a zip, gku511_Supplementary_Data.zip, served from oup.silverchair-cdn.com behind a signed query
+#   string. (4) biorxiv.org/content/10.1101/004317v2.full and .../004317.full.pdf - the preprint Methods
+#   (library design, selection, concatemer sequencing, scoring). Confirmed the preprint contains NO
+#   repository accession at all. (5) rcastoragev2.blob.core.windows.net/.../PMC4132701.pdf - a mirror of the
+#   PMC PDF, used instead of pmc.ncbi.nlm.nih.gov (bot-challenged per the fetch guidance). Confirms the
+#   accession sentence and that the words stop/nonsense/synonymous/silent never appear in the paper. (6)
+#   omicsdi.org/dataset/biostudies-literature/S-EPMC4132701 - a literature-only BioStudies stub: title,
+#   abstract, Melnikov A as submitter, August 2014; NO raw-data link, NO SRA/SRP/PRJNA/GEO accession, no
+#   cross-references. So GEO/BioStudies hold nothing here; the reads are SRA-only. (7)
+#   db.cngb.org/data_resources/project/PRJNA196551 - appeared in search results under the preprint-era
+#   project title "Comprehensive mutational scanning of an enzyme in vivo reveals activity- and specificity-
+#   determining residues", but the page served only the CNGBdb JavaScript shell, no metadata. Its existence
+#   is still the independent hint that PRJNA196551 is this study's BioProject, which SRA run-info then
+#   confirmed directly. (8) ddbj.nig.ac.jp/search/entry/sra-study/SRP042113 - JavaScript shell, nothing
+#   readable. (9) MaveDB: WebSearch restricted to mavedb.org returned only documentation pages and one
+#   unrelated experiment URN (urn:mavedb:00001257-a); no APH(3')-II / Melnikov / aminoglycoside score set
+#   surfaced. MaveDB's own search API is POST-only and my fetch tool is GET-only, so this is NOT conclusive
+#   - a human should check mavedb.org directly. (10) Downloads are impossible from this container: curl to
+#   www.ebi.ac.uk, ftp.ncbi.nlm.nih.gov, www.ncbi.nlm.nih.gov, academic.oup.com, oup.silverchair-cdn.com and
+#   europepmc.org all returned HTTP 000 (connection refused by the egress proxy). That is why the
+#   supplementary zip could not be opened, and it also rules out fetching a FASTQ here to check the read
+#   geometry empirically.
+#
+# READ LAYOUT:
+#   Illumina MiSeq, PAIRED, 2x150 nt: "sequenced on Illumina MiSeq instruments using 2 x 150 nt reads", and
+#   SRA run-info gives avgLength 300 for all 62 runs with bases/spots = 300.0 exactly. BUT the molecule is
+#   not an amplicon. The ORF was cut out of the plasmid pool and self-ligated into concatemers, then
+#   tagmented: "were first isolated from the plasmid pools by SacI digest"; "The SacI fragments were ligated
+#   into high molecular weight concatemers using T4 DNA ligase"; "The concatemers were fragmented and
+#   converted to sequencing libraries using Nextera DNA Sample Prep kits"; "Library fragments from the
+#   200-800 nt size range were selected using agarose gels". So (a) there is NO vector flank in anything
+#   that was sequenced - the context of the ORF ends is another copy of the ORF across a SacI junction,
+#   which is exactly why the authors aligned to "concatenated copies of the WT APH(3')II coding region"; and
+#   (b) with 2x150 on a 200-800 nt insert distribution, only the short tail of that distribution gives mates
+#   that overlap at all, so vsearch's ">= 10 bp overlap" rule will discard the large majority of pairs. The
+#   insert-size field in SRA is 0 (unset) and the paper gives no median fragment size, so the merge rate
+#   cannot be predicted from the metadata - it has to be measured on a subsample (runbook 3.10). Depth makes
+#   that affordable: nominal coverage is bases/795 nt, i.e. ~305,000x for the Bkg1 input and ~132,000x for a
+#   typical selected run (the paper's own figures are ~120,000x input and a 51,400x selected median after
+#   their filtering), so even a 10-20% merge survival leaves tens of thousands of fold. Two runs need
+#   watching: SRR1292930 (spots_with_mates 0 - may be unusable as a pair) and SRR1292908 (2,995 spots).
+#
+# ROLE MAPPING:
+#   Clean, and readable straight off the SRA sample names. input: SRR1292901 (KKA2_Bkg1) is the unselected
+#   library L1 and SRR1293147 (KKA2_Bkg2) the unselected library L2 - "the original input libraries",
+#   sequenced from the plasmid pools, so the ratio also carries the transformation bottleneck; that is the
+#   authors' own baseline too. output: each KKA2_S*_{Drug}{dil}_L{n} run. replicate: the library index, L1
+#   -> replicate 1 (input Bkg1), L2 -> replicate 2 (input Bkg2). SPLITS. Each (drug, concentration) must be
+#   its own pipeline run with its own samplesheet, exactly as the runbook demands for multi-condition
+#   studies: 24 primary runs = 6 drugs x 4 MIC dilutions, each with replicate 1 = Bkg1 + *_L1 (from S1) and
+#   replicate 2 = Bkg2 + *_L2 (from S2). That is the full primary matrix. Then two extras that need Benni's
+#   call: (i) the S3/S4 amikacin series at 1:1-1:8 is a SECOND selection of the same two libraries, so it
+#   can be 4 more runs (replicate 1 = S3_L1, replicate 2 = S4_L2) - note the S1/S2 amikacin runs are at
+#   different concentrations (1:4-1:32), so they are not replicates of these, they are different conditions;
+#   (ii) S3 also repeats kanamycin 1:1-1:8 on L1 only, with no L2 counterpart, so those four runs are either
+#   a third replicate of the Kan conditions (replicate 3, re-using the Bkg1 FASTQ as its input row) or a
+#   separate run - both require listing the same input file twice under different replicate numbers, which
+#   is a decision to record, not to improvise. Also, KKA2_S2_Kan18_L2 is the near-empty run, so kanamycin
+#   1:8 effectively has no L2 replicate and would lean on S1_L1 + S3_L1, i.e. two selections of the SAME
+#   library - report it that way rather than calling them biological replicates. wildtype role: NOT
+#   AVAILABLE. SRP042113 contains no sequencing of an unmutated template; the 2.2% of clones with no
+#   substitution sit inside the mutant library itself. That rules out --error_correction wildtype.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   Values I can fix now, and exactly what is missing. --fasta: CANNOT be written yet, but the sequence IS
+#   published. "All sequences used in this study" are "provided as Supplementary Data 1"
+#   (gku511_Supplementary_Data.zip), which is where the synthetic neo ORF and its SacI context must be read;
+#   GenBank's native Tn5 nptII sequence must NOT be substituted, because the gene is synthetic. The deeper
+#   issue is geometry, and it is a stop-and-ask item (runbook 3.4 / rule 4): the sequenced molecule is a
+#   head-to-tail concatemer of the SacI fragment, so there is no vector flank anywhere in the data. The
+#   reference I would propose, for Benni to approve, is fasta = [last ~150 nt of the SacI fragment] + [the
+#   full SacI fragment] + [first ~150 nt of the SacI fragment], about 1.1-1.5 kb, so that junction-spanning
+#   reads align and the ORF's terminal codons get the one-read-length context the pipeline expects. The cost
+#   must be stated in the provenance: the flanks are exact duplicates of ORF sequence, so a read lying
+#   wholly inside a flank is multi-mapping (MAPQ 0) and will be filtered; the alternative - a bare single
+#   SacI fragment with no flanks - instead loses coverage and variant calls at the first and last few
+#   codons. Do not pad with N or with a guessed vector. --reading_frame: the 792 nt (264 codons) of the neo
+#   CDS inside the CENTRAL copy of that reference; 792 is divisible by 3. The 1-based offsets are computable
+#   only once the Supplementary Data 1 sequence is in hand. Then verify by translation (no internal stop;
+#   sequence matches the 264-aa APH(3')-II protein, probably UniProt P00552 - check), and record the offset
+#   between pipeline codon numbering and the authors' residue numbering: they report 263 mutagenised
+#   positions out of 264, and which residue is excluded is not stated. --mutagenesis_type: custom, with
+#   --custom_codon_library a per-position CSV built from the Supplementary Data 1 oligo sequences (263
+#   positions x the 19 designed codons, plus each position's wild-type codon). It cannot be generated from
+#   the paper, which never names a codon - and per runbook 3.6 it must be generated from the variant list,
+#   not by hand. If the oligo sequences turn out unusable, the only fallback is nnn as a deliberately
+#   permissive superset of all 64 codons; record that as a decision, since it lets sequencing-error codons
+#   into the library space and weakens the error model. Do NOT declare nnk/nns/nnh - this is not a
+#   degenerate library. --error_correction: wildtype is impossible (no unmutated-template library exists in
+#   SRP042113). The default false_doubles has its assumption violated here: 7.8% of clones carry two REAL
+#   amino-acid substitutions by design, so genuine doubles will be read as single-variant-plus-sequencing-
+#   error and inflate the estimated error rate - and note that each merged read sees only ~200-290 nt of a
+#   792 nt ORF, so a read can never prove its clone is a single mutant. Run both false_doubles and none,
+#   keep none as the primary if error_correction_report.html shows an implausible rate, and report the pair
+#   - this dataset is a good stress test for that very option (runbook figure 6.5), with the 7.8% real-
+#   double rate as the known answer. --fitness: on, but expect CENTRED ONLY, not rescaled: the designed
+#   library has neither a synonymous proxy variant nor a stop anchor (see library_design), so both anchors
+#   are missing. Say so explicitly in the results row - X32 is the set's clean demonstration of the
+#   centring-only fallback. --base_qual: keep the default 40 for cross-study comparability, and record that
+#   the authors' own counting used "phred quality scores >= 30", so the pipeline is stricter than the
+#   published analysis - a candidate explanation if counts come out lower than theirs. --min_flank 2,
+#   --min_counts 10: defaults; depth is ample (tens of thousands of fold even after merge losses), and the
+#   robustness curve (6.4) can vary min_counts freely here. --dimsum, --mutscan: add both for the estimator
+#   comparison. --pdb: yes - the authors cite "PDB ID: 1ND4" for APH(3')II; check its chain and residue
+#   numbering covers the ORF before using it. Samplesheet: 24 primary runs (6 drugs x 4 MIC dilutions), each
+#   2 replicates, as set out in role_mapping, plus up to 12 secondary runs from the S3/S4 series. aimed_cov:
+#   leave at default and read the coverage QC. Smoke test first (runbook 3.10) on one subsampled pair - here
+#   it is not optional, because the merge rate and the concatemer-reference alignment rate are both unknown
+#   until measured.
+#
+# LIBRARY DESIGN:
+#   A PROGRAMMED, DESIGNED-OLIGO library - not a degenerate-codon library. "we design a set of long DNA
+#   oligonucleotides that encode all desired mutations, but are otherwise homologous to the template
+#   sequence", "by allowing explicit synthesis of each desired mutation". Geometry: "we first designed and
+#   synthesized six 200 nucleotide (nt) tiles that encoded all possible single amino acid substitutions
+#   across APH(3')II"; "Each tile contained a 140 nt variable region flanked by 30 nt constant ends"; "The
+#   tiles are staggered such that their variable regions collectively span the entire template". Two Agilent
+#   oligo pools of "26,250 and 23,666 distinct oligonucleotide sequences" were synthesised, but those
+#   include tiles for nine homologous proteins, so the APH-only oligo count is not broken out. Tiles were
+#   PCR-amplified, In-Fusion-assembled into PCR-linearised pBR322[EM7-neo], transformed separately, and "The
+#   six single-tile plasmid libraries were pooled in equimolar amounts" - so the sequenced library covers
+#   the whole ORF at once, unlike block-wise EMPIRIC designs. Mutations per clone, verbatim: "the majority
+#   (90%) of these clones carried a single amino acid substitution, while the rest carried either none
+#   (2.2%) or two substitutions (7.8%)" (from 90 fully sequenced subclones). CODON SCHEME: NOT STATED.
+#   Neither the NAR paper nor the preprint names the codon used for each designed substitution, says whether
+#   one codon per amino acid was chosen, or mentions codon usage; "All sequences used in this study" - gene
+#   synthesis products, oligonucleotide libraries and primers - "are provided as Supplementary Data 1",
+#   which is where the per-position codon table has to come from. SYNONYMOUS AND STOP VARIANTS: not stated
+#   either, and the evidence says there are none by design. The words stop, nonsense, premature, synonymous
+#   and silent appear nowhere in the paper (checked against the full PDF); the design is described purely in
+#   amino-acid terms ("all possible single amino acid substitutions"); and the authors' own count of
+#   possible variants, 4997, is exactly 263 x 19 - the 19 non-wild-type amino acids at each of 263
+#   positions, with no 20th class for a stop and no designed synonymous codons. Treat that as a strong
+#   inference, not a quote. Consequence for the pipeline: no synonymous proxy variant and no stop anchor
+#   (see params).
+#
+# PUBLISHED SCORES:
+#   Where: Supplementary Data 2 of the NAR paper, which is inside the single zip
+#   gku511_Supplementary_Data.zip at OUP ("Numerical values are provided in Supplementary Data 2", cited for
+#   the Figure 2 projections and for the sequencing coverage and amikacin notes). I could not open it here
+#   (no downloads from this container), so the exact column layout is unverified. There is no GitHub/Zenodo
+#   mirror named in the paper, and no MaveDB entry surfaced. What the score is: two quantities, dMut (per
+#   nucleotide-level mutant) and dAA (per amino acid), each a ratio of ratios - the mutant-to-wild-type
+#   count ratio at a position after selection divided by the same ratio in the input, built from "the
+#   observed counts of mutant and wild-type amino acids at that position in the input library". The exact
+#   formula is printed as an image in the text I fetched and I could not read it, so take the description,
+#   not a formula, from me. Normalisation is by the enzyme's MIC per drug ("To normalize the selective
+#   pressures induced by the different antibiotics, we first established their minimum inhibitory
+#   concentrations (MICs)"), not by synonymous or stop anchors. Significance was "estimated using a
+#   chi2-test for independence on a 2x2 contingency table that contained the four corresponding counts with
+#   a pseudocount of 1 added to each", with "the Benjamini-Hochberg procedure ... to identify the 5% false
+#   discovery rate (FDR) threshold". The authors flag the scale's asymmetry themselves: "dMut or dAA values
+#   greater than 1.0 do not necessarily indicate higher fitness relative to the WT APH(3')II". Join: the
+#   published table is per (position, amino acid) per drug per concentration per replicate, so the key is
+#   (position, wt_aa, mut_aa) after aggregating the pipeline's codon-level output - and because the library
+#   contains no designed synonymous or stop variants, the correlation scatter will have a missense class
+#   only (no synonymous or nonsense colouring, and no internal positive/negative control cloud). Compare on
+#   log10(dAA) with Spearman, as the authors themselves use "log10-transformed dAA values". Coverage of the
+#   comparison is near-complete: "we could detect 4993 of 4997 possible substitutions". The same dataset is
+#   widely redistributed in variant-effect benchmark collections as the APH(3')-II / kanamycin-kinase assay
+#   - I did not verify that in this session, so do not cite it without checking.
+#
+# CLINICAL LABELS:
+#   None. This is a bacterial antibiotic-resistance enzyme assayed for drug resistance in E. coli: there are
+#   no ClinVar or other clinical labels, no human variant interpretation, and no published ROC or AUC.
+#   Nothing here feeds the clinical-classification figure (runbook 6.7) or the dAUC summary (6.11). Its
+#   value to the benchmark is pipeline agreement and error signature, not pathogenicity prediction.
+#
+# WHAT IT ADDS TO THE SET:
+#   It adds four things the existing set does not have, and one of them is structural rather than cosmetic.
+#   (1) A RUNNABLE tagmented long-ORF shotgun dataset. The set's existing shotgun analogue, D15 TP53
+#   (Giacomelli), is the geometry Benni most cares about but it is gated on the pMT_025 vector flanks behind
+#   an Addgene login. X32 has the same geometry - whole ORF, one substitution per allele, Nextera-tagmented,
+#   2x150 - and sidesteps the flank problem by construction: because the sequenced molecule is a self-
+#   concatemer of the ORF, the flanking context IS the ORF's own ends, so the reference can be built from
+#   the published construct sequence alone with no plasmid map from anyone. If the Addgene route stalls, X32
+#   is the fallback that keeps the shotgun arm of the comparison alive. (2) The only designed-oligo (custom
+#   codon library) member. Everything else in the set is NNK/NNS/NNH/NNN degenerate or an SNV-editing
+#   library; this is a microarray-synthesised tile library with one designated codon per substitution. That
+#   exercises --mutagenesis_type custom + --custom_codon_library, and - because it has neither designed
+#   synonymous nor designed stop variants - it is the set's only clean test of what --fitness does when both
+#   anchors are absent and it can only centre. Both of those are pipeline code paths nothing else in the set
+#   touches. (3) A within-study condition matrix instead of a single phenotype: one library, six substrates,
+#   four MIC-scaled concentrations each, 60 selected libraries all sharing just two input libraries. That
+#   lets you separate pipeline noise from biological signal using the same input reads 24 times over, and it
+#   is the classical analogue of the two-phenotype designs - a dose-response axis no other member provides.
+#   (4) Breadth that is cheap to get: a new lab (Mikkelsen/Gnirke, Broad - nobody else from that group is in
+#   the set), a new protein class (an aminoglycoside-modifying antibiotic-resistance enzyme, with a crystal
+#   structure at 1ND4), and by far the oldest chemistry in the collection (2014 MiSeq, Nextera tagmentation
+#   rather than PCR amplicons), which is exactly the kind of annotation the cross-study error-signature
+#   matrix (figure 9) needs in order to say anything about platform and prep effects. Where it adds little,
+#   honestly: the assay family is bacterial growth selection, which the set already has; there are no
+#   clinical labels, so it contributes nothing to the ROC/AUC figures; the published scores are amino-acid-
+#   level only, so there is no codon-level ground truth and no synonymous/nonsense classes to colour a
+#   scatter with; and most read pairs will not overlap, so it is a weaker-than-average source for the merge-
+#   based error-reduction claim even though it is a strong one for the tagmentation error signature.
+#
+# BLOCKERS:
+#   1. THE supplementary zip. Both things I need are inside gku511_Supplementary_Data.zip at OUP:
+#   Supplementary Data 1 ("All sequences used in this study" - the synthetic neo ORF and its SacI context,
+#   i.e. --fasta, and the oligo sequences from which the per-position codon CSV must be derived) and
+#   Supplementary Data 2 (the published dMut/dAA values to correlate against). My fetch tool renders pages,
+#   not zips, and curl out of this container is refused for every host I tested (HTTP 000 from
+#   www.ebi.ac.uk, ftp.ncbi.nlm.nih.gov, www.ncbi.nlm.nih.gov, academic.oup.com, oup.silverchair-cdn.com,
+#   europepmc.org). Benni, or any machine with ordinary internet, needs to download that one zip; it
+#   unblocks almost everything below. 2. The --custom_codon_library CSV has to be generated from those oligo
+#   sequences. Nothing in the published text names a single designed codon. 3. A decision on the concatemer
+#   reference: tandem-duplicated flanks (junction reads align, flank-only reads become multi-mapping) versus
+#   a bare SacI fragment (terminal codons lose context). Runbook rule 4 says ask rather than guess, and this
+#   is the item to ask about. 4. ENA was unreachable for the whole session (5 rate-limited attempts), so the
+#   fastq_ftp paths and ENA-side read counts are unverified and the download step (3.3) has not been
+#   scouted. SRA run-info supplied the metadata instead; re-run the ENA filereport before downloading. 5.
+#   Mate overlap is unknown and probably poor: 200-800 nt inserts with 2x150 reads, insert size unset in SRA
+#   and no median given in the paper. Measure the vsearch merge rate on a subsample before committing; it is
+#   a result to record, not a thing to fix. 6. Two defective runs: SRR1292930 (spots_with_mates 0, empty
+#   hashes) and SRR1292908 (2,995 spots), the latter leaving kanamycin 1:8 without a usable second-library
+#   replicate. 7. Minor and only if wanted: the six tile boundaries are not published (needed for per-tile
+#   QC only), the selection host strain is not named, neomycin and paromomycin MIC values were not in the
+#   text I could read, and MaveDB could not be queried properly (POST-only API), so a human should confirm
+#   there is no MaveDB mirror of the scores.
+#

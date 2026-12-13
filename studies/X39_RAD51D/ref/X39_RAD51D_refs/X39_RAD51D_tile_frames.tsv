@@ -1,0 +1,7 @@
+tile	codon_first	codon_last	n_codons	reading_frame_in_CDS_fasta	frame_len	divisible_by_3	vector_flank_needed
+tile01	1	46	46	1-138	138	True	YES
+tile02	47	93	47	139-279	141	True	no
+tile03	94	139	46	280-417	138	True	no
+tile04	140	202	63	418-606	189	True	no
+tile05	203	265	63	607-795	189	True	no
+tile06	266	328	63	796-984	189	True	YES

@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	OCT1_cy1_a	SRR24837766_1.fastq.gz
+input	2	OCT1_cy1_b	SRR24837765_1.fastq.gz
+input	3	OCT1_cy1_c	SRR24837754_1.fastq.gz
+output	1	OCT1_cy3a	SRR24837746_1.fastq.gz
+output	2	OCT1_cy3b	SRR24837747_1.fastq.gz
+output	3	OCT1_cy3c	SRR24837748_1.fastq.gz

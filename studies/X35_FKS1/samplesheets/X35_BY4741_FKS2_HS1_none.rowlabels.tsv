@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	BY_FKS2-HS1_T0_1	SRR29468805_1.fastq.gz
+output	1	BY_FKS2-HS1_non_T2_1	SRR29468746_1.fastq.gz
+input	2	BY_FKS2-HS1_T0_2	SRR29468804_1.fastq.gz
+output	2	BY_FKS2-HS1_non_T2_2	SRR29468744_1.fastq.gz
+input	3	BY_FKS2-HS1_T0_3	SRR29468803_1.fastq.gz
+output	3	BY_FKS2-HS1_non_T2_3	SRR29468743_1.fastq.gz

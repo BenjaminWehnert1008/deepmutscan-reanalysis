@@ -1,0 +1,669 @@
+# nf-core/deepmutscan params for D20 — VHL (von Hippel-Lindau tumour suppressor)
+# Buckley M, …, Findlay GM (18 authors; Findlay GM corresponding). "Saturation genome editing maps the functional spectrum of pathogenic VHL alleles." Nature Genetics 56(7):1446–1455 (2024). doi 10.1038
+#
+# COMPATIBILITY: Medium — runnable, and worth running, but it is an SNV-level genomic-amplicon SGE study, so it exercises a different part of the pipeline than a plasmid NNK library and several structural losses are unavoidable.
+
+In favour: the sequenced construct is published and the PAM-edited reference is reconst
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/D20_VHL_refs/D20_VHL_VHLx1c.fa   # RESOLVED 23 Nov 2026 - ONE RUN PER AMPLICON.
+                                  # These are the AUTHORS' OWN alignment references, taken unchanged from
+                                  # SGE_main_analysis/sh_input_files/fasta/ of github.com/FrancisCrickInstitute/VHL-SGE.
+reading_frame: "98-253"           # RESOLVED - VHLx1c. The eight runnable amplicons:
+                                  #   VHLx1c   "98-253"  52 codons  VHL res   1-52   pipeline codon +0
+                                  #   VHLx1c2  "98-256"  53 codons  VHL res   1-53   pipeline codon +0
+                                  #   VHLx1b   "1-213"   71 codons  VHL res  22-92   pipeline codon +21
+                                  #   VHLx1a   "3-155"   51 codons  VHL res  64-114  pipeline codon +63
+                                  #   VHLx1a2  "3-155"   51 codons  VHL res  64-114  pipeline codon +63
+                                  #   VHLx2    "69-191"  41 codons  VHL res 114-154  pipeline codon +113
+                                  #   VHLx3a   "70-237"  56 codons  VHL res 154-209  pipeline codon +153
+                                  #   VHLx3b   "3-140"   46 codons  VHL res 169-214  pipeline codon +168 (last codon = stop)
+                                  # Verified 23 Nov 2026: each amplicon's exonic block was located by exact
+                                  # substring search against the 642 nt VHL CDS (also in the repo, in
+                                  # VHL_global_20240419.Rmd), the frame snapped to whole codons, and the
+                                  # translation compared residue-for-residue with the CDS translation.
+                                  # ALL EIGHT MATCH EXACTLY, 0 internal stops, and together they cover every
+                                  # one of VHL's 213 residues with no gap. The nine amplicon lengths also
+                                  # reproduce the lengths this stub's earlier pass recorded independently.
+                                  # ***VHLx1p IS NOT RUNNABLE***: it is the promoter/5' amplicon and contains
+                                  # no coding block at all, so there is no reading frame for deepmutscan to
+                                  # score. Its published variants are out of scope, like D19's intronic SNVs.
+                                  # VHLx1a and VHLx1a2 are byte-identical references for two separate
+                                  # libraries; VHLx1c2 is VHLx1c extended by 5 nt (one extra residue).
+mutagenesis_type: custom
+custom_codon_library: ./ref/D20_VHL_refs/codon_libraries/D20_VHL_VHLx1c_codons.csv   # RESOLVED 23 Nov 2026
+                                  # ONE PER AMPLICON, same eight names. Built from each amplicon's own
+                                  # reference and frame: the reference codon plus the 9 codons one nucleotide
+                                  # away, exactly 10 per row (asserted at build time), 421 rows over the eight.
+                                  # Because these derive from the authors' own alignment references, the
+                                  # PAM-protection edits are already baked in, so each allowed set is built
+                                  # around the edited codon the reads actually carry. See the recipe below.
+error_correction: wildtype        # CORRECTED 23 Nov 2026 - was false_doubles, which is wrong here, and the
+                                  # ERROR CORRECTION note below is superseded on this point.
+                                  # Read directly from the pipeline source (modules/local/dmsanalysis/
+                                  # error_correction_false_doubles/templates/error_correction_false_doubles.R,
+                                  # dev @ 382a91a): the false-doubles estimator keeps only reads with
+                                  # varying_codons == 2 and varying_bases in [3,5), then explicitly deletes
+                                  # the 1+1, 2+2 and 2+3/3+2 combinations - i.e. it fits on 2+1 and 3+1 only,
+                                  # one MULTI-nucleotide codon change (the real designed variant) plus one
+                                  # single-nucleotide change (the sequencing error). An SNV-only library has
+                                  # no multi-nucleotide codon changes at all, so nothing survives those
+                                  # filters. The module's own guard then fires - "a run can legitimately
+                                  # contain NO observed false double mutants ... where every variant is
+                                  # single-codon ... the correct answer is a no-op: corrected == raw" - so
+                                  # declaring false_doubles here is not fatal, just misleading.
+                                  # wildtype IS right for D20 and needs no multi-nt variants: it subtracts a
+                                  # deep WT-only sample's per-base error profile. D20 is one of the few SGE
+                                  # studies that has one - the per-region `{region}_neg` libraries, cells
+                                  # co-transfected with the HDR library and a gRNA targeting HPRT1, so VHL is
+                                  # never cut and the amplicon is pure wild-type on the same flowcell
+                                  # chemistry. Map those samples to `type: wildtype` in the samplesheet.
+                                  # Use `none` only if the _neg libraries turn out to be unusable.
+false_doubles_codon_window: 45
+false_doubles_method: mle
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PRJEB62650 (European Nucleotide Archive) — raw reads. NOT INDEPENDENTLY VERIFIED IN THIS SESSION (see
+#   accession_check).
+#
+# ACCESSION CHECK:
+#   Source: the bioRxiv v1 full text's data availability, reported to me as "European Nucleotide Archive
+#   accession: PRJEB62650". That is a single source and I could not confirm it against the registry.
+#   What I tried and what happened:
+#   - www.ebi.ac.uk ENA portal filereport and the Europe PMC fullTextXML: repeatedly RATE_LIMIT_EXCEEDED
+#   from the target site all turn (several agents in this workflow are hitting EBI at once). curl to
+#   ebi.ac.uk is separately blocked by this session's egress proxy (HTTP 403 connect_rejected), so there is
+#   no fallback route.
+#   - eutils.ncbi.nlm.nih.gov (SRA mirror): robots_disallowed.
+#   - www.omicsdi.org: robots_disallowed. ddbj.nig.ac.jp: JS-only page, no record text.
+#   - www.nature.com and europepmc.org HTML: client_error (blocked to the fetcher), so the FINAL paper's
+#   data-availability statement was never read — only the preprint's.
+#   ACTION NEEDED (runbook step 3.1, one call once EBI is reachable):
+#   curl -s "https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB62650&result=read_run&fields=run
+#   _accession,sample_title,library_layout,instrument_model,read_count,base_count,fastq_ftp&format=tsv&limit
+#   =0"
+#   Confirm library_layout=PAIRED, compute read length as base_count/read_count/2, and check that
+#   sample_title carries the VHLx..rL4n_D6/D13/D20 / _HDRL / _neg naming used in the code. Until that
+#   returns, treat the accession as unverified and do not start a download.
+#
+# READ LAYOUT:
+#   Illumina NextSeq, "mid-or high-output 300 cycle kits", paired-end, merged with SeqPrep on a perfect-
+#   match overlap. EXACT READ LENGTH IS NOT STATED (a 300-cycle kit is conventionally 2x150, but I am not
+#   asserting it — derive it from ENA base_count/read_count).
+#   Amplicon (sequenced construct) lengths, computed from the published reference FASTAs: VHLx1a 206,
+#   VHLx1a2 206, VHLx1b 214, VHLx1c 253, VHLx1c2 258, VHLx1p 211, VHLx2 254, VHLx3a 237, VHLx3b 225 bp.
+#   MATES OVERLAP COMFORTABLY. At 2x150 the overlap is 300 minus amplicon length, i.e. 42 bp on the longest
+#   amplicon (VHLx1c2, 258 bp) and ~86-94 bp on the typical one — far above vsearch's 10 bp minimum. The
+#   authors' own design intent confirms it ("300-cycle kits would provide end-to-end coverage of
+#   amplicons"). So this study does NOT hit the CARD11-style non-overlapping-mate caveat, and vsearch
+#   merging plus the merge-based base-error reduction should work as intended. Worth checking the realised
+#   merge rate per library at QC anyway, since VHLx1c2 has the least headroom.
+#
+# ROLE MAPPING:
+#   ONE deepmutscan RUN PER REGION PER ARM (own FASTA, own frame, own codon library). Within a run:
+#   type=input -> the D6 library of that replicate
+#   type=output -> the D20 library of the same replicate (replicate numbers must match)
+#   type=wildtype-> the region's `{region}_neg` library (only needed for the error_correction=wildtype arm)
+#   replicate -> 1 and 2 (two replicate transfections per region)
+#   D13 IS A SEPARATE RUN, not a third output: pair D6 -> D13 as its own run and name it accordingly
+#   (runbook 3.7). The authors' primary published score is D20/D6, so that pairing is the one to correlate.
+#   The `{region}_HDRL` library (the cloned Twist donor plasmid pool) is NOT an input in the fitness sense —
+#   it is the pre-transfection library. Optionally run HDRL -> D6 to reproduce the authors' pre_lib ratio (a
+#   measure of HDR representation), but keep it out of the primary comparison.
+#   ONE `neg` PER REGION, harvested at day 6 only — there is no per-replicate negative control. If the
+#   samplesheet schema insists on a replicate number for `wildtype`, the same file has to serve both
+#   replicates; confirm the pipeline accepts that before building the sheet.
+#   WHICH SAMPLES ARE THE PUBLISHED ARM (from the notebook's own import lines — this is the authoritative
+#   mapping):
+#   VHLx1c2 : VHLx1c2rL41 / VHLx1c2rL42 (run folder 20220822)
+#   VHLx1b : VHLx1brL43 / VHLx1brL44 (20220822)
+#   VHLx1a2 : VHLx1a2rL41 / VHLx1a2rL42 (20220822)
+#   VHLx2 : VHLx2rL43 / VHLx2rL44 (20220511)
+#   VHLx3a : VHLx3arL43 / VHLx3arL44 (20220511)
+#   VHLx3b : VHLx3brL43 / VHLx3brL44 (20220511)
+#   VHLx1p : VHLx1prL41 / VHLx1prL42 (20221102) [non-coding; excluded]
+#   Secondary no-DAB arm (rL4): VHLx1arL41/42, VHLx1crL41/42, VHLx1brL41/42, VHLx2rL41/42, VHLx1prL41/42
+#   (20210729); VHLx3arL41/42, VHLx3brL41/42 (20210915). The notebook flags x1a and x1c there as "done with
+#   v1 libraries of lower quality".
+#   HIF1A-KO control arm (rLH): VHLx2rL4H1/H2 and VHLx3arL4H1/H2 (20220822) — selection should be absent; a
+#   good negative control for the pipeline, not for the correlation.
+#   TRAP: the sample NAME "VHLx1prL41" occurs in BOTH the 20210729 (no DAB) and 20221102 (DAB) run folders,
+#   and the "rL4n" prefix does not by itself tell you which arm a sample belongs to — the notebook renames
+#   rL4 to rLD on import per region. So the run -> (sample, type, replicate, arm) mapping MUST be resolved
+#   from the ENA sample_title/submission date cross-referenced against the table above, not from the sample
+#   name alone. This is a runbook rule-4 "stop and ask" point if the ENA titles are ambiguous.
+#
+# REFERENCE (--fasta):
+#   THE SEQUENCED CONSTRUCT IS PUBLISHED, and this is the single most important finding for D20. The run can
+#   start without asking anyone for a plasmid map.
+#   Source: github.com/FrancisCrickInstitute/VHL-SGE, SGE_main_analysis/sh_input_files/fasta/{region}.fa —
+#   one single-record FASTA per region, 206-258 bp, the genomic amplicon (exon plus flanking intron), i.e.
+#   exactly the molecule that was sequenced. Genomic anchors in sh_input_files/amplicon_coords_hg19.txt
+#   (amplicon base 1 = the listed hg19 chr3 coordinate; I verified this against the CADD position ranges).
+#   CRITICAL: DO NOT USE THOSE FASTAs AS --fasta UNMODIFIED. They are the wild-type genomic sequence, but
+#   every edited read carries the fixed synonymous PAM/protospacer edits. Aligned against the raw genomic
+#   reference, every single read would look like a 2-6 variant molecule and the run would be worthless. The
+#   reference must be the PAM-EDITED amplicon.
+#   Construction (deterministic, two published files, no guesswork): take {region}.fa, apply the HDR_5_SNV
+#   and HDR_3_SNV substitutions from sh_input_files/VHL_editing_data.txt (format "ampliconPosition-X-
+#   newBase", 1-based). I did this and verified: every in-frame edit is synonymous, the edited reference
+#   translates identically to the wild-type reference, and the translation matches the oAA column of the
+#   authors' CADD files at every codon. Independently cross-checked against the Benchling-derived donor
+#   sequences in Mutagenize/*_sge_order.txt, which reproduce exactly.
+#   Generated references and codon libraries (this session, scratchpad — regenerate on the cluster into ref/
+#   since the scratchpad is volatile):
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/D20_VHL_refs/
+#   {VHLx1a,VHLx1a2,VHLx1b,VHLx1c,VHLx1c2,VHLx2,VHLx3a,VHLx3b}_PAMedited.fa
+#   {same}_codon_library.csv
+#   Builder script: /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/scripts/build_refs.py (args: <repo clone>
+#   <outdir>)
+#   Repo clone used: /home/claude/franciscrickinstitute/vhl-sge (commit
+#   d6fbc7f9a43a5c2669230a5b3db194f8045fc137)
+#   FLANKS: the pipeline wants roughly one read length of flanking sequence either side. Here the amplicon
+#   IS the sequenced molecule, so there is nothing to pad and nothing to invent — the mutagenised window
+#   sits 38-97 bp from the amplicon ends, which is ample for --min_flank and for uniform alignment. No
+#   vector sequence is involved on the gDNA side at all.
+#   ONE RUN PER REGION: eight separate references, so eight (at most) deepmutscan runs per experimental arm,
+#   not one.
+#
+# READING FRAME:
+#   Derived from the authors' CADD annotation files (CDSpos/protPos on ENST00000256474) and verified by
+#   translating the FASTA and comparing to the annotated reference amino acids — all eight pass. 1-based
+#   inclusive, inside the PAM-edited FASTA, every length divisible by 3:
+#   region --reading_frame nt codons paper residues offset (paper = pipeline codon + offset)
+#   VHLx1a 39-152 114 38 76-113 +75
+#   VHLx1a2 39-152 114 38 76-113 +75
+#   VHLx1b 49-177 129 43 38-80 +37
+#   VHLx1c 98-220 123 41 1-41 0
+#   VHLx1c2 98-220 123 41 1-41 0
+#   VHLx2 72-191 120 40 115-154 +114
+#   VHLx3a 76-174 99 33 156-188 +155
+#   VHLx3b 45-140 96 32 183-214 +182
+#   VHLx1p NONE — non-coding (intron 1). Exclude from deepmutscan.
+#   NUMBERING OFFSET: paper residue number = pipeline codon number + offset above. VHLx1c/x1c2 need no
+#   offset (codon 1 is the ATG). Every codon of every frame lies fully inside the mutagenised window, so no
+#   partial-coverage codons.
+#   TWO CODONS CANNOT BE SCORED AT ALL: codon 114 is split across the exon1/exon2 junction (VHLx1a ends at
+#   its base 1; VHLx2 starts at its base 2) and codon 155 is split across exon2/exon3 (VHLx2 ends at base 1,
+#   VHLx3a starts at base 2). Neither amplicon contains a whole codon, so neither can be translated in a
+#   contiguous frame. Expect 212 of 214 codons, and expect those two positions to be empty in the heatmaps —
+#   that is correct behaviour, not a bug.
+#   Because the mutagenised window is genomic, it also contains intronic, splice-site and UTR SNVs that fall
+#   outside the frame. Those are real library members the authors score and deepmutscan structurally cannot:
+#   522 intronic + 105 splice-site + 30 canonical-splice + 96 5'UTR + 111 3'UTR SNVs across the libraries,
+#   plus all 402 of VHLx1p.
+#
+# MUTAGENESIS TYPE:
+#   custom (with --custom_codon_library)
+#   NOT nnk/nns/nnh/nnn. The library is SNV-level: at each codon only the 9 codons reachable by a single
+#   nucleotide substitution are present, never the full 63. Choosing any degenerate keyword would make the
+#   pipeline expect ~20x more codons than exist, inflating the "missing variant" fraction and distorting
+#   coverage QC.
+#
+# CUSTOM CODON LIBRARY:
+#   NEEDED, one CSV per region, and it is fully derivable — no supplementary file required.
+#   Recipe: for each codon position of the --reading_frame, allowed codons = the PAM-edited reference codon
+#   plus the 9 codons differing from it at exactly one of its three bases. That is 10 codons per position
+#   for every position in every region (I confirmed every codon lies wholly inside the mutagenised window,
+#   so no position needs trimming). Building it from the EDITED reference is what makes the PAM-edit codons
+#   come out right: there the reference codon is the edited one and one of its 9 neighbours is the genomic
+#   wild-type base, which is exactly what the library contains.
+#   Generated for all eight coding regions at /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/D20_VHL_refs/{region}_codon_library.csv, header
+#   "Position,Codons", one row per codon position, e.g. VHLx3a row 1:
+#   `1,TAT;AAT;CAT;GAT;TCT;TGT;TTT;TAA;TAC;TAG`.
+#   OPEN ITEM: the exact delimiter/column convention the pipeline's parser expects for the per-position form
+#   is not pinned down in the parameter surface I was given ("a header containing 'Position' plus one row
+#   per codon position listing allowed codons"). Check the schema or an example in the deepmutscan repo and
+#   adjust the separator before the first run — the content is right, only the formatting is uncertain.
+#
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/D20_VHL_refs
+#   saturation genome editing - 3,789 designed codons: 100.0% sit 1 nt from wild type, 0.0% at 2 nt, 0.0% at 3 nt.
+#   VERDICT: INERT. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so the candidate pool is EMPTY, no correction is applied, and corrected output will
+#   equal raw output. The failure is silent. Use `wildtype` where a wild-type-only sample
+#   exists, otherwise `none`, and say so in the paper rather than reporting a null effect.
+# ERROR CORRECTION:
+#   PRIMARY: false_doubles, with --false_doubles_codon_window 45 (default 40 is just short of the longest
+#   frame, VHLx1b at 43 codons; 45 keeps every codon of every region eligible). --false_doubles_method mle
+#   (default).
+#   Justification: the precondition holds. The library is single-codon (exactly one intended SNV per
+#   molecule), so a merged read carrying two codon changes is one real variant plus one sequencing error —
+#   precisely the false-double signal the method consumes. Frames are 32-43 codons, well inside one window.
+#   SECONDARY ARM: error_correction = wildtype, using the per-region `{region}_neg` library as the
+#   `wildtype` sample. This study is unusual in having a genuine unmutated-template library: the negative
+#   control is cells "co-transfected with the HDR library and a pX459 plasmid containing a gRNA targeting
+#   HPRT1", so VHL is never cut and the amplicon is pure wild-type sequence read on the same flowcell
+#   chemistry. That makes D20 one of the few non-TileSeq studies where false_doubles and wildtype correction
+#   can be compared head-to-head on the same reads — directly useful for the manuscript's error-correction
+#   figure (runbook 6.5).
+#   KNOWN BIAS to record, not to fix: pHDR molecules (partial HDR carrying only the cut-site PAM edit) are
+#   real molecules that look like doubles against a fully PAM-edited reference. They will contaminate the
+#   false-doubles estimate and inflate the apparent error rate. The wildtype arm is immune to this, which is
+#   a second reason to run both. Caveat on the wildtype arm: `neg` cells still contain the donor plasmid, so
+#   if the amplicon primers sit inside the homology arms some donor-derived reads may be present; check the
+#   neg library's variant spectrum before trusting it.
+#   Do NOT use `none` here — there is no reason to, and it would waste the study's best feature.
+#
+# FITNESS AND SCALING:
+#   --fitness true, --min_counts 10 (default, primary result), --output_pseudocount 1 (default; the authors
+#   also use a pseudocount, so this aligns). --dimsum and --mutscan on for the estimator comparison.
+#   --run_seqdepth true.
+#   SYNONYMOUS PROXY: present and strong — 60-92 synonymous SNVs per region (454 unique). The synonymous-
+#   median centring will be well determined everywhere.
+#   STOP ANCHOR: present in counts but BIOLOGICALLY INVALID IN PLACES, and this will silently distort
+#   deepmutscan's "stop median = -1" rescaling if ignored. VHL has an internal initiation site at p.M54
+#   producing a functional isoform, and nonsense variants past the last alpha-helix are tolerated — the
+#   authors therefore anchor only on nonsense between p.54 and p.194. Stops in/outside that window, per
+#   region (my count):
+#   VHLx1c2 syn 71, stops inside 0, outside 18 <-- NO valid stop anchor at all
+#   VHLx1b syn 92, stops inside 5, outside 7
+#   VHLx1a2 syn 84, stops inside 10, outside 0
+#   VHLx2 syn 84, stops inside 9, outside 0
+#   VHLx3a syn 60, stops inside 12, outside 0
+#   VHLx3b syn 63, stops inside 5, outside 7
+#   deepmutscan will happily anchor -1 on VHLx1c2's 18 near-neutral stops and compress that whole region's
+#   fitness scale. The authors hit the same wall and handled it explicitly: in VHL_global_20240419.Rmd,
+#   VHLx1c and VHLx1p alone are assigned `function_score_sns <- function_score`, i.e. left synonymous-
+#   centred with no nonsense rescaling.
+#   RECOMMENDATION: run with --fitness as normal (do not hand-tune), but in the downstream join treat
+#   VHLx1c2 (and the p.38-53 part of VHLx1b, p.195-214 part of VHLx3b) as centred-only, compare on Spearman,
+#   and re-derive any cross-region common scale yourself using only stops at p.54-194. Record this in
+#   provenance.yaml before looking at any correlation.
+#   Expected yield: 1,908 unique coding SNVs scoreable across the six primary regions (1,367 missense, 454
+#   synonymous, 73 stop-gained, 8 stop-lost, 6 splice-site), against the authors' 2,268 published SNVs. The
+#   ~360 difference is the intronic/UTR/splice and VHLx1p variants deepmutscan cannot represent. Report
+#   matched/unmatched both ways when joining.
+#
+# OTHER PARAMETERS:
+#   --base_qual 40 (default; SeqPrep-style perfect-overlap merging is not used here, vsearch is, so leave
+#   the quality gate at default and let QC report the cost).
+#   --min_flank 2 (default; safe — the mutagenised window is 38-97 bp from the amplicon ends in every
+#   region).
+#   --sliding_window_size 10 (default), --aimed_cov 100 (default), --run_seqdepth true (default).
+#   --false_doubles_codon_window 45 (raised from 40; reason in param_error_correction).
+#   --dimsum true, --mutscan true (both x86-64, fine on the cluster) for the estimator-comparison figure.
+#   --pdb: use PDB 1LM8 (VHL-ElonginC-ElonginB). The authors use it themselves and the repo ships
+#   3D_vhl_pymol_figure/1lm8.pdb plus a VHL-only chain extract (1LM8_vhl_isolated.pdb). Note 1LM8 covers
+#   roughly the VHL beta-domain/alpha-domain core, not residues 1-53, so structural panels will be blank for
+#   the VHLx1c region.
+#   Original tooling for reference (do not try to match it in-pipeline): SeqPrep -> remove_n_bases -> EMBOSS
+#   needleall global alignment (NOT bwa-mem) -> custom Python variant counter with a 2-in-1,000,000 read
+#   threshold and an alignment-score threshold of 300 -> R. The aligner difference (needleall global vs BWA-
+#   MEM + indel-alignment discard) is itself a legitimate benchmark observation.
+#
+# LIBRARY DESIGN:
+#   SNV-LEVEL, NOT A DEGENERATE CODON LIBRARY. Verbatim: "Sequences were generated for every possible single
+#   nucleotide substitution within each SGE region." Oligos from Twist Bioscience ("All oligonucleotide
+#   libraries were synthesized (Twist Bioscience) as a single oligonucleotide pool"), cloned "into the
+#   linearized pUC19-homology arm vectors".
+#   MUTATIONS PER CLONE: one intended SNV per molecule, on top of the fixed edits. The library-design script
+#   in the repo (Mutagenize/20220308_mutagenize.py) contains both a `mutagenize()` (all single-nt
+#   substitutions) and a `codon_mutagenize()` (all 64 codons) function; the VHL order worksheets invoke the
+#   SNV one — every VHL target is listed under the header "$ [sequence to mutate all SNVs]". Explicit
+#   variants-per-oligo count is not stated in the paper, but the generator is unambiguous.
+#   SYNONYMOUS VARIANTS: YES, abundant — I counted from the authors' own CADD annotation files
+#   (ENST00000256474 rows) 60-92 synonymous SNVs per region (454 unique across the six primary regions). The
+#   synonymous wildtype proxy deepmutscan needs therefore exists in every coding region.
+#   STOP VARIANTS: YES but thin and partly uninformative — 9-19 STOP_GAINED per region, 73 unique. See
+#   param_fitness for the anchor problem.
+#   FIXED EDITS: "synonymous substitutions were designed at each of two CRISPR protospacer adjacent motif
+#   (PAM) sequences". Two exon-1 libraries carry extra fixed substitutions "to improve uniformity". The
+#   exact edits are published per region in SGE_main_analysis/sh_input_files/VHL_editing_data.txt as
+#   HDR_5_SNV / HDR_3_SNV in amplicon coordinates ("position-X-newbase"). I applied them and verified every
+#   in-frame one is synonymous and that the edited reference translates identically to the genomic
+#   reference:
+#   VHLx1a 2 edits (50C>T, 140C>A, both syn) | VHLx1a2 4 (the same 2 + intronic 159G>A, 163C>T)
+#   VHLx1b 2 (72G>C, 87C>A) | VHLx1c 2 (142G>C, 217G>C)
+#   VHLx1c2 6 (91G>T in 5'UTR + 103C>T, 142G>C, 169C>A, 187G>T, 217G>T, all syn)
+#   VHLx2 2 (116G>C, 170T>C) | VHLx3a 2 (111G>A, 156G>A) | VHLx3b 2 (89C>T, 128G>A)
+#   Cross-validated independently against the donor sequences in Mutagenize/20210308_sge_order.txt and
+#   220308_sge_order.txt ("lifted 'sequence to mutate' from Benchling 'SGE oligo', contains PAM edits") —
+#   the derived edited references reproduce those donors exactly.
+#   TEN LIBRARIES / SEVEN REGIONS: VHLx1c, VHLx1c2, VHLx1b, VHLx1a, VHLx1a2, VHLx1p, VHLx2, VHLx3a, VHLx3b
+#   (x1a2/x1c2 are v2 redesigns of x1a/x1c; a VHLx1c3 CADD file exists with no FASTA). "Seven SGE libraries
+#   were made to cover the full coding sequence of VHL." Mutagenised window lengths 128-146 bp, matching the
+#   paper's stated "128-146 bp" region lengths exactly.
+#   VHLx1p IS NON-CODING: its 402 library SNVs are all annotated INTRONIC (an intron-1 region). It has no
+#   reading frame and must be excluded from deepmutscan.
+#
+# PUBLISHED SCORES:
+#   Supplementary Table 1 of the Nature Genetics paper. The repo's README states it verbatim: the global
+#   notebook's "Output includes Supplementary Table 1 which contains all SGE 'function scores' and all 'RNA
+#   scores' derived."
+#   WHAT THE SCORE MEANS: function_score = log2 of the replicate-averaged day-20 / day-6 variant frequency
+#   ratio, normalised so the synonymous median is 0, then rescaled per region onto a common synonymous-to-
+#   nonsense span. Code, verbatim: `VHLxrLD_all_master_df$function_score <-
+#   log2(VHLxrLD_all_master_df$tHDR_post_pre_ratio_rLD1rLD2_mean_synnorm)`.
+#   SCALE: negative = loss of function (VHL loss causes a HIF-dependent growth defect, so LoF alleles
+#   deplete); ~0 = functional. Stop-gained variants in the p.54-194 interval define the LoF end. n = 2,268
+#   SNVs with final function scores, from DAB-treated cells. A second, independent "RNA score" (mRNA dosage,
+#   from the cDNA libraries) is in the same table — do not confuse the two columns when joining.
+#   MaveDB: promised, NOT confirmed. The preprint says only "Function scores will be made publicly available
+#   and deposited to MAVE-DB" (future tense). I could not verify a MaveDB URN exists (no workable search
+#   route from here). Check mavedb.org for a VHL/Findlay score set before falling back to the supplementary
+#   file.
+#   Also in the repo and immediately usable: 3D_vhl_pymol_figure/Average_FS_at_AA_missense_only*.txt — per-
+#   residue mean missense function scores (three variants of the aggregation). Useful as a sanity check on
+#   the join, but NOT a substitute for the per-variant table.
+#
+# NORMALISATION / COMPARABILITY:
+#   AUTHORS' METHOD, in two stages, both read from their code:
+#   1. Synonymous centring. Verbatim comment: "#### This if statement determines whether or not to normalise
+#   to median of synonymous variants (if more than 10 in library), or to median of all points e.g. for non-
+#   coding sequences". Every ratio (post/pre, post2/pre, post/lib, rna/...) is divided by the synonymous
+#   median; the all-points fallback is used only for the non-coding VHLx1p.
+#   2. Per-region rescaling onto a common scale: `function_score_sns <- (function_score/(region_median_syn -
+#   region_median_ns)) * (global_median_syn - global_median_ns)`, where region_median_ns is the median of
+#   STOP_GAINED with `protPos >= 54 & protPos < 195`. VHLx1c and VHLx1p skip stage 2 entirely
+#   (`function_score_sns <- function_score`).
+#   NOTE A DISCREPANCY worth recording: the preprint text says "Only nonsense variants between p.54 and
+#   p.198 were used to perform this scaling", while the released code uses >=54 and <195. The code is what
+#   produced Supplementary Table 1, so use 54-194 when reconstructing their scaling; mention the text's
+#   54-198 in provenance.yaml.
+#   VARIANT FILTER: frequency-based, not count-based — "#threshold at 1 in 100,000 pre reads called
+#   'thresh5'", i.e. pre_freq >= 1e-5. deepmutscan's --min_counts is an absolute count, so the two variant
+#   sets will not coincide; report matched/unmatched counts and let the runbook's robustness curve (6.4)
+#   carry the threshold question.
+#   REPLICATE COMBINATION: "ratio means are calculated by averaging log2 values, and then exponentiating"; a
+#   pre-count-weighted variant also exists.
+#   MAKING THEM COMPARABLE TO PIPELINE FITNESS: the two definitions agree on substance — both are
+#   log(output/input) centred on a synonymous proxy. deepmutscan additionally fixes the stop median at -1;
+#   the authors fix it at the global syn-minus-nonsense span. Within a region that is an AFFINE transform of
+#   the same quantity, so ranks are preserved. Use Spearman as the primary statistic (runbook 5.3); Pearson
+#   only after an explicit affine rescale, and never across regions without first redoing the region
+#   rescaling on both sides with the same p.54-194 stop set. Do not draw an identity line.
+#   This study has plenty of synonymous variants, so unlike the RBM20 case there is no need for a benign-
+#   variant proxy — the standard synonymous normalisation applies directly.
+#
+# CLINICAL LABELS:
+#   Rich, and already assembled by the authors. The repo ships their annotation inputs:
+#   rmd_input_files/clinvar_VHL_SNVs_1star_04052023.txt (ClinVar 1-star+ VHL SNVs),
+#   2022102_VHL_cBioPortal_SNVs_dedup.txt and 20220728_cBioPortal_curated.csv (somatic ccRCC),
+#   20220805_vhldb_processed.txt (VHLdb, with transmission/phenotype), gnomAD v2.1.1 and v3.1.2 non-TOPMed
+#   ENSG00000134086, TOPMed v8, genebass, plus predictor baselines for the same variants: VHL_HUMAN_EVE.csv,
+#   VHL_P40337_1-213_VARITY_R, revel_grch38 chr3 slice, VHL.RCCC.prediction_boostDM.txt. That is a ready-
+#   made comparator set for the runbook's figure 7 (ROC/PR, uncorrected vs corrected, with predictor
+#   references on the same variant set).
+#   COUNTS AND PUBLISHED AUCs: NOT STATED in anything I read. I never reached the final paper's Results
+#   (nature.com and europepmc.org HTML are blocked to my fetcher and the Europe PMC API was rate-limited),
+#   and the preprint sections I retrieved did not give P/B counts or an AUC. The ClinVar file in the repo is
+#   a 2023 snapshot and will undercount today's labels. Do not quote an AUC for D20 until someone reads the
+#   paper; count the P/LP and B/LB labels yourself from a fresh ClinVar pull and report n per class (an AUC
+#   on a handful of negatives is not a claim).
+#   Biologically this is a strong clinical test case: VHL is a well-labelled hereditary cancer gene and the
+#   paper's own framing is that the scores "identify the pathogenic variants that drive clear cell renal
+#   cell carcinoma" and help explain differing risk across tumour types.
+#
+# BLOCKERS:
+#   1. ACCESSION VERIFICATION — the only true blocker. PRJEB62650 comes from one source (the preprint) and
+#   every registry route was blocked this session (EBI rate-limited all turn and curl-blocked by the egress
+#   proxy; eutils/omicsdi robots-disallowed; nature.com and europepmc.org HTML blocked). Run the ENA
+#   filereport call in accession_check before downloading anything. If it does not resolve, stop and report
+#   rather than substituting another accession.
+#   2. EXACT READ LENGTH — "mid-or high-output 300 cycle kits" is all the paper says. Compute
+#   base_count/read_count/2 from the same ENA call. Everything about the merge step depends on it, and
+#   VHLx1c2 (258 bp) has the least overlap headroom.
+#   3. RUN -> SAMPLE -> ARM MAPPING — must come from ENA sample_title, because the same sample name is
+#   reused across the DAB and no-DAB arms (see role_mapping). If the ENA titles are opaque, this is a stop-
+#   and-ask.
+#   4. SUPPLEMENTARY TABLE 1 — the published per-variant scores. I could not download it: nature.com is
+#   blocked to my fetcher. THIS IS WHAT I WOULD LIKE FROM BENNI: the Nature Genetics PDF for doi
+#   10.1038/s41588-024-01800-z AND Supplementary Table 1 (the .xlsx with function scores and RNA scores).
+#   With those I can finish the clinical-label counts, the published AUCs, and pin the exact score column
+#   names for the join. Checking mavedb.org for a VHL score set would also settle it.
+#   5. --custom_codon_library CSV FORMAT — content is derived and verified; only the delimiter/column
+#   convention the parser expects needs confirming against the deepmutscan schema.
+#   6. Minor: confirm whether the `neg` library contains donor-plasmid-derived reads before relying on the
+#   wildtype-correction arm; and regenerate the reference/codon files into the study's ref/ directory, since
+#   the scratchpad copies are volatile.
+#   NOT a blocker: the reference sequence. Unlike most studies on this list, D20's construct is fully
+#   published.
+#
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   confirmed (study is IN SCOPE and runnable) - but the record required TWO material corrections: the raw-
+#   read accession was wrong (pointed at an empty, defunct placeholder) and the read-length formula in the
+#   runbook step was wrong by a factor of 2. Both are now fixed and verified; no question remains that needs
+#   the user.
+#
+# READY FOR A FIRST RUN:
+#   yes. Accession, reads, layout, read length, reference, reading frames, codon libraries and role mapping
+#   are all verified, and the reference is reconstructible deterministically from two published files. The
+#   single thing standing in the way is cosmetic rather than scientific: the --custom_codon_library CSV
+#   delimiter/column convention still needs checking against the deepmutscan schema (content is derived and
+#   verified; only the 'Position,Codons' + semicolon-separated formatting is unconfirmed). Operationally,
+#   also re-point the download at PRJEB75229 and regenerate the PAM-edited references into the study's ref/
+#   directory, since my copies are in a volatile scratchpad.
+#
+# ACCESSION:
+#   CONFIRMED AFTER CORRECTION. Record's PRJEB62650 is NOT the read accession: DDBJ's INSDC mirror
+#   (https://ddbj.nig.ac.jp/search/entry/bioproject/PRJEB62650.json) shows name 'Flagged for removal',
+#   title/description 'Defunct', owner 'The Francis Crick Institute', linked study ERP147762; the study
+#   record ERP147762 and its submission ERA23523070 (alias SUBMISSION-26-05-2023-14:34:25:904) report 0
+#   experiments / 0 runs / 0 samples. It is an accession reserved 26 May 2023 to cite in the preprint and
+#   never populated. THE REAL ACCESSION IS PRJEB75229, from the published paper's Data Availability: 'Fastq
+#   files are publicly available (European Nucleotide Archive accession: PRJEB75229).' Verified populated
+#   and correct for THIS experiment: BioProject PRJEB75229, title 'Sequencing data for "Saturation Genome
+#   Editing Maps the Functional Spectrum of Pathogenic VHL Alleles"', owner The Francis Crick Institute, ENA
+#   study ERP159817, 176 BioSamples / 176 experiments / 176 runs (SAMEA115507404-579, ERX12323311-486,
+#   ERR12951078-1253). ENA portal filereport for PRJEB75229 returned 176 data rows, library_layout=PAIRED on
+#   all 176. Read length: base_count/read_count = 151 on every row -> 2 x 151 bp. Cross-checked on the SRA
+#   run-info endpoint for ERR12951078: LibraryLayout=PAIRED, avgLength=302, spots=522288, bases=157730976,
+#   Platform=ILLUMINA, Model=NextSeq 500, LibraryStrategy=AMPLICON, LibrarySelection=PCR, CenterName=THE
+#   FRANCIS CRICK INSTITUTE. Arithmetic is self-consistent: ENA read_count 1044576 = 2 x SRA spots 522288,
+#   and 157730976/1044576 = 151. Views opened: ENA portal filereport (176 rows), SRA run-info (ERR12951078),
+#   DDBJ bioproject/sra-study/sra-submission/sra-run/biosample entries.
+#
+# READ-OUT:
+#   direct - judged independently from the methods, not from the record's reasoning. Settling quote
+#   (published Data Availability paper / Methods, preprint full text): variants were called 'from reads in
+#   which both the variant and at least one PAM edit indicative of HDR was present', and the amplicon was
+#   raised 'using at least one primer to target gDNA outside of the homology arms included in HDR
+#   libraries'. Independent registry corroboration: every run is LibraryStrategy=AMPLICON,
+#   LibrarySelection=PCR. The authors' own variant counter (20220826_sam_to_edits_v9s_pipeline.py) reads the
+#   mutated base directly out of the aligned amplicon. No barcode is sequenced anywhere. Variant identity is
+#   inside the read; the study is in scope.
+#
+# SINGLE-CODON:
+#   single-codon. Library is SNV-level: 'Sequences were generated for every possible single nucleotide
+#   substitution within each SGE region' and 'The final designed oligonucleotide libraries contained
+#   molecules representing all possible SNVs within each SGE region.' Decisive code-level confirmation in
+#   the authors' counter, line 589: 'if cHDR and (del_count == 0) and (ins_count == 0) and
+#   (mismatch_count<len(edits5+edits3)+2): #only cHDR w/ 1 max mismatch' - i.e. exactly ONE substitution is
+#   permitted on top of the fixed PAM edits. IMPORTANT: single-codon holds only against the PAM-EDITED
+#   reference. Against the raw genomic FASTA every read is a 2-6 variant molecule. So --error_correction
+#   false_doubles is valid, but ONLY with the PAM-edited --fasta. CAVEAT CONFIRMED (record was right): the
+#   primary published score is tHDR = cHDR + pHDR, and the counter builds the pHDR partner by reverting the
+#   distal PAM edit to reference (line 11: 'if the variant is a cHDR variant (all PAM edits present), then
+#   script searches for pHDR variant (only PAM edit at cut site) by using the reference base to fill in the
+#   other HDR site'). Against a fully PAM-edited reference a pHDR read is a genuine 2-codon-change molecule,
+#   so it will contaminate the false-doubles estimate and inflate the apparent error rate. The wildtype-
+#   correction arm is immune to this; running both, as the record proposes, is the right call.
+#
+# OVERLAP:
+#   mates overlap - comfortably, now with a measured read length rather than an assumed one. Read length 2 x
+#   151 bp (ENA base_count/read_count = 151 on all 176 runs; SRA avgLength 302). Amplicon lengths measured
+#   from the published FASTAs: VHLx1a 206, VHLx1a2 206, VHLx1b 214, VHLx1c 253, VHLx1c2 258, VHLx1p 211,
+#   VHLx2 254, VHLx3a 237, VHLx3b 225 bp. Overlap = 302 - amplicon: 44 bp on the tightest (VHLx1c2, 258 bp),
+#   48 bp VHLx2, 49 bp VHLx1c, up to 96 bp on VHLx1a/x1a2. Minimum 44 bp, maximum 96 bp - all far above
+#   vsearch --fastq_minovlen 10. Also 151 < 206 (shortest amplicon), so no read runs past the amplicon end
+#   and --fastq_allowmergestagger is not even exercised. No non-overlapping-mate risk anywhere in this
+#   study.
+#
+# REFERENCE:
+#   published - confirmed by direct download, and this is the record's strongest claim.
+#   github.com/FrancisCrickInstitute/VHL-SGE, SGE_main_analysis/sh_input_files/fasta/{region}.fa via
+#   raw.githubusercontent.com, HTTP 200 for all nine. Measured sequence lengths match the record EXACTLY:
+#   206/206/214/253/258/211/254/237/225. SGE_main_analysis/sh_input_files/VHL_editing_data.txt downloaded
+#   and parsed; the HDR_5_SNV/HDR_3_SNV edits match every edit the record lists, per region, exactly (VHLx1a
+#   50-X-T,140-X-A; VHLx1a2 +159-X-A,163-X-T; VHLx1b 72-X-C,87-X-A; VHLx1c 142-X-C,217-X-C; VHLx1c2 142-X-C
+#   + 91-X-T,103-X-T,169-X-A,187-X-T,217-X-T; VHLx2 116-X-C,170-X-C; VHLx3a 111-X-A,156-X-A; VHLx3b
+#   89-X-T,128-X-A). EXACT ROUTE (deterministic, no guesswork): take {region}.fa, apply HDR_5_SNV +
+#   HDR_3_SNV from VHL_editing_data.txt as 1-based amplicon-coordinate substitutions, use the result as
+#   --fasta. The record's warning NOT to use the raw genomic FASTA is correct and load-bearing. Flanks: the
+#   mutagenised window (mut_start/mut_end in the same file) leaves 38-90 bp of 5' flank and 33-63 bp of 3'
+#   flank - ample for --min_flank 2. No vector sequence is involved; the amplicon IS the sequenced molecule,
+#   so there is nothing to pad. Genomic anchors confirmed present in sh_input_files/amplicon_coords_hg19.txt
+#   (VHLx1c 10183435 ... VHLx3b 10191510, correct hg19 chr3 VHL coordinates; the file also carries
+#   BRCA1/MLH1 rows, it is a shared lab file). I regenerated and re-verified the references and per-position
+#   codon libraries at /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/D20_VHL_refs_verified/ (builder:
+#   /tmp/claude-0/-home-claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/d20_scripts/build_refs.py);
+#   these are scratch and must be regenerated into the study's ref/ on the cluster.
+#
+# ROLE MAPPING:
+#   Right in substance, and now confirmed from the authors' own authoritative source rather than inferred -
+#   with three fixes. CONFIRMED: 20230408_VHL_final_pipeline.sh documents the grouping order verbatim: 'exp
+#   name + 8 sample entries per grouping ... order must be: ( experiment + pre + post + HDRLlib + neg + rna
+#   + post2 + post3 + rna2 )', instantiated as e.g.
+#   'VHLx1arL41+VHLx1ar1_D6+VHLx1ar1_D20+VHLx1a_HDRL+VHLx1a_neg+...'. So pre/input = D6, post/output = D20,
+#   wildtype = {region}_neg, and HDRL is a separate pre-transfection library and NOT the fitness input -
+#   exactly as the record says. D13 is NOT a third output: in the authors' primary groupings the
+#   rna/post2/post3/rna2 slots are padded with the D13 file, so D13 is unused in the published score.
+#   Pairing D6->D13 as its own run, as the record proposes, is sound. CONFIRMED: one neg serves both
+#   replicates (VHLx1a_neg appears in both VHLx1arL41 and VHLx1arL42 groupings). CONFIRMED: the published-
+#   arm sample table is right - VHLx1c2rL41/42, VHLx1brL43/44, VHLx1a2rL41/42 (dir 20220822); VHLx2rL43/44,
+#   VHLx3arL43/44, VHLx3brL43/44 (20220511); VHLx1prL41/42 (20221102). All twelve published-arm coding
+#   libraries have D6, D13 and D20 runs present in PRJEB75229. FIX 1 - the ENA naming the record tells you
+#   to look for is not what is there. sample_name is an opaque serial (VHL_SGE_0001 ... VHL_SGE_0176). The
+#   code's library name is in sample_TITLE, with a HYPHEN not an underscore: 'VHLx3ar1-D6',
+#   'VHLx1c2rL41-D20', 'VHLx1a-neg', 'VHLx3a-HDRL'. FIX 2 - the record's 'TRAP' is real in kind but
+#   MISLOCATED, and it is not a stop-and-ask. VHLx1prL41-D6/D13/D20 appear exactly ONCE each in PRJEB75229
+#   (ERR12951238/236/237), so there is no x1p collision at the ENA level. The real duplicate titles are the
+#   no-DAB x3a/x3b series (VHLx3ar1/r2 and VHLx3br1/r2 at D6/D13/D20, each title on TWO runs) and the per-
+#   region neg/HDRL libraries (VHLx3a-neg and VHLx3b-neg on three runs each; VHLx2-neg, VHLx1b-neg,
+#   VHLx1p-neg, VHLx2-HDRL, VHLx1b-HDRL, VHLx1p-HDRL, VHLx3a-HDRL, VHLx3b-HDRL on two each). This is
+#   resolvable, not blocking: the BioSample carries 'collection date' and a plain-text arm description.
+#   SAMEA115507404 (VHLx3a-HDRL) gives collection date 2021-07-22 and description
+#   'VHL_SGE_amplicon_seq_library_from_initial_experiments_without_DAB_and_with_initial_x1a_x1c_libraries',
+#   and cell line HAP1-LIG4-KO. So disambiguate duplicates by BioSample collection date against the
+#   pipeline's six fastq run folders (20210722, 20210729, 20210915, 20220511, 20220822, 20221102) and read
+#   the arm straight out of the BioSample description. For the published arm this matters only for choosing
+#   the right neg/HDRL for x1b, x2, x3a and x3b; x1c2 and x1a2 have exactly one neg each (VHLx1c2-neg
+#   ERR12951211, VHLx1a2-neg ERR12951187), unambiguous. FIX 3 - the record's run-folder list is incomplete
+#   and its arm table misses samples. fastq/20210722 is a sixth run folder the record omits, and it carries
+#   the same x3a/x3b no-DAB sample names as 20210915 (that is the source of the duplicate titles). Also, the
+#   HIF1A-KO arm has its OWN controls, so 'one neg per region' is not strictly true: VHLx2rL4H-neg,
+#   VHLx2rL4H-HDRL, VHLx3arL4H-neg, VHLx3arL4H-HDRL all exist as separate runs. Also unaccounted for in the
+#   record: twelve runs titled VHLx2rLD1/rLD2, VHLx2rLDB1/rLDB2, VHLx2rLDH1/rLDH2 at D6 and D13 ONLY (no
+#   D20, read_count 247k-425k, ERR12951242-253). They have no D20 partner, so they cannot produce a D6->D20
+#   fitness comparison - exclude them from the primary samplesheet rather than pairing them blind.
+#
+# CORRECTIONS:
+#   - raw_read_accession: PRJEB62650 is WRONG - correct to PRJEB75229 (ENA study ERP159817).
+#   PRJEB62650/ERP147762 is an empty placeholder reserved 26 May 2023, titled 'Defunct' and named 'Flagged
+#   for removal', with 0 experiments / 0 runs / 0 samples (DDBJ INSDC mirror of all three records). The
+#   published Data Availability says: 'Fastq files are publicly available (European Nucleotide Archive
+#   accession: PRJEB75229).' PRJEB75229 has 176 runs, all PAIRED, titled 'Sequencing data for "Saturation
+#   Genome Editing Maps the Functional Spectrum of Pathogenic VHL Alleles"'. A download from PRJEB62650
+#   would have returned nothing.
+#   - accession_check (runbook step 3.1): the formula 'compute read length as base_count/read_count/2' is
+#   WRONG for ENA and dangerous here. ENA's read_count already counts both mates, so base_count/read_count =
+#   151 IS the per-mate read length. Dividing again gives 75.5 bp, from which an agent would compute 2x75.5
+#   = 151 < 206 bp and wrongly conclude the mates DO NOT overlap, inverting the overlap verdict for the
+#   whole study. Verified: ERR12951078 ENA read_count 1044576 = 2 x SRA spots 522288; 157730976/1044576 =
+#   151; SRA avgLength = 302.
+#   - read_layout: 'EXACT READ LENGTH IS NOT STATED ... derive it from ENA' is now resolved - read length is
+#   2 x 151 bp, measured on all 176 runs and cross-checked against SRA avgLength 302. Instrument is
+#   specifically NextSeq 500 (record said 'Illumina NextSeq'). Library strategy AMPLICON, selection PCR.
+#   - published_scores / MaveDB: upgrade from 'promised, NOT confirmed' to CONFIRMED - the published Data
+#   Availability gives 'deposited to MAVE-DB62 (urn:mavedb:00000675-a) with RNA scores', and also a browser
+#   at https://vhl-board.onrender.com/ and 'NGS read counts' in Supplementary Table 1. So the per-variant
+#   scores are obtainable without the Nature xlsx, which removes the record's blocker 4. (I could not read
+#   the MaveDB record itself - mavedb.org is JavaScript-only to this fetcher and api.mavedb.org returned
+#   client_error - so the URN is a published fact but its target sequence and rawReadIdentifiers are
+#   unverified by me.)
+#   - role_mapping: ENA sample_name is an opaque serial (VHL_SGE_0001..0176); the code's library name lives
+#   in sample_TITLE and uses a hyphen - 'VHLx3ar1-D6', not 'VHLx3ar1_D6'. Build the samplesheet off
+#   sample_title.
+#   - role_mapping TRAP: mislocated. VHLx1prL41 does NOT collide in ENA (one run per timepoint). The actual
+#   duplicate titles are the no-DAB x3a/x3b series (sequenced in BOTH fastq/20210722 and fastq/20210915) and
+#   the neg/HDRL libraries (2-3 runs per title). Resolve with the BioSample 'collection date' plus its free-
+#   text arm description - this is NOT a stop-and-ask, so blocker 3 should be downgraded.
+#   - role_mapping: fastq/20210722 is a sixth run folder the record's arm table omits; it is the twin of
+#   20210915 for x3a/x3b no-DAB.
+#   - role_mapping: 'ONE neg PER REGION' is not strictly true - the HIF1A-KO arm has its own
+#   VHLx2rL4H-neg/-HDRL and VHLx3arL4H-neg/-HDRL runs.
+#   - role_mapping: twelve runs unaccounted for in the record - VHLx2rLD1/rLD2, VHLx2rLDB1/rLDB2,
+#   VHLx2rLDH1/rLDH2, at D6 and D13 only with no D20 (ERR12951242-253). No D20 partner means no D6->D20
+#   comparison; exclude from the primary samplesheet.
+#   - --fasta flanks: record says the mutagenised window sits '38-97 bp from the amplicon ends in every
+#   region'. Measured from mut_start/mut_end: 5' flank 38-90 bp, 3' flank 33-63 bp. The true minimum is 33
+#   bp (VHLx1c, 3' side), not 38. Immaterial against --min_flank 2, but the stated range is slightly
+#   optimistic.
+#   - library composition: my independent enumeration from the verified PAM-edited references gives 1,910
+#   unique coding SNVs across the six published regions (1,364 missense, 460 synonymous, 77 stop-gained, 8
+#   stop-lost) against the record's 1,908 (1,367 / 454 / 73 / 8). Agreement to 0.1%; the small gaps are
+#   consistent with CADD's consequence hierarchy reclassifying some synonymous/stop SNVs near splice
+#   boundaries as splice-region. The record's figures are the annotation-based ones and are fine to quote;
+#   expect ~1,910 from a pure codon enumeration. Stop-lost = 8 matches exactly.
+#   - per-region synonymous counts: record says 60-92 per region; raw codon enumeration gives 63-99 (VHLx1c2
+#   81 vs 71, VHLx1b 99 vs 92, VHLx3a 73 vs 60). Same explanation. Either way the synonymous proxy is strong
+#   in every region, so the conclusion is unchanged.
+#   - CONFIRMED (not a correction) - SHEET CORRECTION is right: this is the Francis Crick Institute, not
+#   Wellcome Sanger. Independently verified three ways: BioProject PRJEB75229 organization 'The Francis
+#   Crick Institute', SRA CenterName 'THE FRANCIS CRICK INSTITUTE', and cluster paths /camp/lab/findlayg/...
+#   in the authors' pipeline. D20 must not inherit D18's Sanger platform profile.
+#   - CONFIRMED - reference construct is published and the construction recipe is exactly right. All nine
+#   FASTAs fetched (HTTP 200); lengths match the record exactly; every PAM edit in VHL_editing_data.txt
+#   matches the record's per-region list exactly.
+#   - CONFIRMED - all eight reading frames are correct. I applied the PAM edits and translated: every frame
+#   is divisible by 3, every frame lies wholly inside its mutagenised window, codon counts match the claimed
+#   paper residue ranges (38/38/43/41/41/40/33/32), and the eight translations tile VHL residues 1-214 with
+#   ZERO conflicts in the three overlap zones (38-41, 76-80, 183-188). The tiled protein begins
+#   MPRRAENWDEAEVGAEEAG..., has M at position 54 (the internal initiation site the record invokes for the
+#   stop-anchor window), ends ...IAHQRMGD with the terminator at codon 214, and has no internal stops.
+#   Missing positions are exactly 114 and 155 - the record's claim that these two codons are unscoreable is
+#   correct and is a structural consequence of the exon tiling, not a bug.
+#   - CONFIRMED - v1/v2 redesigns are translation-identical (VHLx1a vs VHLx1a2, VHLx1c vs VHLx1c2), so the
+#   frame table is safe to reuse across both.
+#   - CONFIRMED - --mutagenesis_type custom is right, and the codon-library recipe reproduces the record's
+#   own worked example byte for byte: my generated VHLx3a row 1 is
+#   '1,TAT;AAT;CAT;GAT;TCT;TGT;TTT;TAA;TAC;TAG', identical to the record's. 10 codons per position
+#   (reference + 9 single-nt neighbours) for every position in every region.
+#   - CONFIRMED - --false_doubles_codon_window 45 is justified: the longest frame is VHLx1b at 43 codons, so
+#   the default 40 would clip it.
+#   - CONFIRMED - the stop-anchor problem is real and VHLx1c2 is the worst case. My independent count of
+#   stop-gained SNVs inside the authors' p.54-194 anchor window: VHLx1c2 0 (of 20 stops), VHLx1b 6, VHLx1a2
+#   10, VHLx2 9, VHLx3a 18, VHLx3b 5. VHLx1c2 having ZERO valid anchors is structurally necessary - it
+#   covers residues 1-41 only - so deepmutscan's automatic 'stop median = -1' rescaling WILL compress that
+#   region's scale. The authors hit the same wall: VHL_global_20240419.Rmd lines 401 and 404 assign
+#   'VHLx1crLD_final_df$function_score_sns <- VHLx1crLD_final_df$function_score' and the same for VHLx1p -
+#   the only two regions that skip the nonsense rescaling. Treat VHLx1c2 as centred-only, exactly as the
+#   record recommends.
+#   - CONFIRMED - the scoring and normalisation description is verbatim-accurate. Arm legend at lines 14-16
+#   of 230415_VHL_all_no_plots.Rmd ('rLD indicates HAP1 Ligase 4 KO (L), 1N cells enriched with DAB (D)' /
+#   'rL4 ... without DAB.' / 'rLH ... + HIF1A KO (H)'). function_score at line 286:
+#   'VHLxrLD_all_master_df$function_score <-
+#   log2(VHLxrLD_all_master_df$tHDR_post_pre_ratio_rLD1rLD2_mean_synnorm)'. The nonsense window in code is
+#   'protPos >= 54 & protPos < 195', confirming the record's note that the released code uses 54-194 while
+#   the preprint text says 54-198 - use 54-194.
+#   - CONFIRMED - cHDR/pHDR/tHDR bookkeeping is as described, from 20220826_sam_to_edits_v9s_pipeline.py
+#   line 11, and the primary score uses tHDR. The record's warning that a PAM-edited reference effectively
+#   scores the cHDR subset, and that pHDR molecules bias the false-doubles estimate, is correct.
+#   - CONFIRMED - --pdb 1LM8 is the authors' own structure: the published Data Availability says 'Structural
+#   data (PDB: 1LM8) was accessed from the PDB'.
+#   - CONFIRMED - n = 2,268 published SNV function scores, independently restated in the BioProject
+#   description for PRJEB75229.
+#   - CONFIRMED - indel handling aligns: the authors' counter also requires del_count == 0 and ins_count ==
+#   0, so discarding indel-containing alignments does not diverge from the published analysis.
+#   - NOTE - VHL is 213 aa with the terminator at codon 214; the record's '213 aa' and '214 codon positions'
+#   are both right and mutually consistent (my translation ends with '*' at position 214 and 'stop-lost'
+#   SNVs exist at that codon). Not an error.
+#

@@ -1,0 +1,13 @@
+# The ONE place the pipeline version is pinned. cluster/env.sh, scripts/validate_repo.py and
+# scripts/make_provenance.py all read this file. Changing it makes every earlier run provisional
+# for the paper unless its pipeline commit equals the new one.
+pipeline:
+  repo: nf-core/deepmutscan
+  tag: null                     # set to "1.1.0" when it is released; paper runs must use the tag
+  commit: 9046868a50a8d3c4889bc6c1e641867d736eba68   # dev on 2026-12-03, version 1.1.0dev
+  status: provisional           # provisional while pinned to a dev commit; final once tag is set
+nextflow:
+  version: 26.10.7              # pipeline requires >= 26.10.0 (nextflow.config manifest)
+plugins:
+  nf-prov: 1.8.0                # 1.8.x needs Nextflow >= 26.10
+containers: null                # SHA-256 digests, filled in from the first captured run

@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+D19_E26NEW_sg13_runB_D5_to_D14,input,1,${READS}/SRR29486425_1.fastq.gz,${READS}/SRR29486425_2.fastq.gz
+D19_E26NEW_sg13_runB_D5_to_D14,output,1,${READS}/SRR29486426_1.fastq.gz,${READS}/SRR29486426_2.fastq.gz

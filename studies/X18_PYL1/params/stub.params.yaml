@@ -1,0 +1,422 @@
+# nf-core/deepmutscan params for X18 — PYL1 (Arabidopsis thaliana ABA receptor PYRABACTIN RESISTANCE 1-LIKE 1, At5g0544
+# Stammnitz MR, Lehner B. 'The genetic architecture of an allosteric hormone receptor.' Nature Communications 2026;17:4735. doi:10.1038/s41467-026-70341-2. Preprint: bioRxiv 2025.05.30.656975 (doi:10.11
+#
+# COMPATIBILITY / TRIAGE VERDICT: High. Single-codon NNK saturation library, variant identity read directly out of a 162-194 bp amplicon with no barcodes, 122 paired-end raw-read runs deposited in ENA PRJEB89674, the complete sequenced construct published as annotated GenBank and FASTA (so --fasta and --reading_frame are exactly determinable rather than reconstructed), both the synonymous and the stop anchor present in the library
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X18_PYL1_refs/X18_PYL1_<ARM>_block<N>.fa   # BUILT 23 Nov 2026 from the authors'
+#                                 deposited plasmids; one run per (arm, block). All nine verified
+#                                 against the stub's own expected peptides. See that dir's README.
+#                                 The old value ./ref/X18_PYL1.fa never existed on disk.      # FILL_ME unless the reference note says it is published
+reading_frame: "FILL_ME"          # 1-based inclusive, length divisible by 3
+mutagenesis_type: nnk
+error_correction: false_doubles
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   ENA BioProject PRJEB89674 - 122 paired-end runs, all of them raw reads. Run accessions:
+#   ERR15107427-ERR15107524 (98 runs, NovaSeq 6000) and ERR15903102-ERR15903125 (24 runs, NextSeq 2000).
+#   Data availability sentence, verbatim: raw DNA sequencing data 'have been deposited in the European
+#   Nucleotide Archive (ENA) under project accession no. PRJEB89674'. Processed data: Supplementary Data 2-5
+#   (= Table-S2..S5.xlsx in the repo) and Zenodo 10.5281/zenodo.18473907. The seed's cross-check 'PRJEB89674
+#   is in MaveDB' is NOT supported: the published Data availability statement names only ENA, Zenodo and the
+#   Supplementary Data, a web search for a MaveDB PYL1/GluePCA experiment returned nothing, and
+#   api.mavedb.org is not reachable from this session (egress 403), so I could not confirm or refute it
+#   directly - treat it as unverified and do not rely on a MaveDB URN.
+#
+# ACCESSION CHECK:
+#   Opened the ENA portal API run view (https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJEB89674
+#   &result=read_run&fields=...&format=tsv&limit=0) - the ENA browser HTML view and curl to www.ebi.ac.uk
+#   are blocked by this session's egress policy, so the portal API via WebFetch is the repository view I
+#   actually saw.
+#   What it showed: 122 data rows. library_layout = PAIRED for 122/122. instrument_model = Illumina NovaSeq
+#   6000 x98, NextSeq 2000 x24. read_count 622,006 (ERR15903125) to 41,200,176 (ERR15107440).
+#   base_count/read_count = 151.0 exactly for all NextSeq rows, 100.4-123.8 for the NovaSeq rows.
+#   Sample titles are fully self-describing, which is what makes the role mapping possible. The three
+#   families are 'Homodimer abundancePCA PYL1-PYL1 block{1-4} input{1,2,3}' / '... output{1,2,3} 0 uM
+#   (+)-ABA' / '... output{1,2,3} 250 uM (+)-ABA' (ERR15107427-462, exactly 36 runs = 4 blocks x 9);
+#   'GluePCA PYL1-ABI1 block{1-4} input{1,2,3}' and 'GluePCA PYL1-ABI1 block{n} output <conc> uM (+)-ABA'
+#   (ERR15107463-524, 62 runs); and 'GluePCA PYL1-ABI1 block5 input{1,2,3}' plus 21 'block5 output <conc>'
+#   runs (ERR15903102-125, 24 runs). 36+62+24 = 122, so the accounting closes with nothing unexplained.
+#   One irregularity worth knowing before building a samplesheet: block 4 of the 12-concentration GluePCA
+#   was sequenced in TWO batches. ERR15107513/514/515 = block4 input1/input2/input3 and ERR15107516-524 =
+#   block4 outputs 2500, 714.286, 204.082, 58.309, 1.360, 0.389, 0.032, 0.009, 0.000 uM (9 outputs, ~118.6
+#   bases/read); ERR15107463/464 = a SECOND block4 input2/input3 and ERR15107465/466/467 = the missing
+#   block4 outputs 16.660, 4.760, 0.111 uM (~100.5 bases/read). All 12 block-4 concentrations are present
+#   exactly once; only the inputs are duplicated. The duplicated inputs are input2 and input3, and the three
+#   re-sequenced outputs belong to replicate #2 (16.660) and replicate #3 (4.760, 0.111) under the paper's
+#   own split - so the second batch is internally consistent and its inputs should be used with its outputs.
+#   Blocks 1, 2 and 3 are clean 15-run sets (468-482, 483-497, 498-512). No 'wildtype'/unmutated-template
+#   library is deposited anywhere in the project.
+#
+# READ LAYOUT:
+#   Paper, verbatim: amplicons were 'deep-sequenced on an SP flow cell of a NovaSeq 6000 instrument, using
+#   paired-end sequencing at read length 150 bp', with 10% PhiX spiked in; reads were demultiplexed with
+#   cutadapt and processed with DiMSum v1.3.2.
+#   ENA metadata (filereport, result=read_run): library_layout = PAIRED for all 122 runs. instrument_model =
+#   'Illumina NovaSeq 6000' for 98 runs (ERR15107427-ERR15107524 = the homodimer aPCA plus the
+#   12-concentration GluePCA) and 'NextSeq 2000' for 24 runs (ERR15903102-ERR15903125 = the block5
+#   21-concentration GluePCA). The NextSeq 2000 runs are therefore an addition the Methods sentence above
+#   does not mention.
+#   Read length as deposited (derived, not stated): base_count/read_count is EXACTLY 151.0 for all 24
+#   NextSeq 2000 runs (e.g. ERR15903102 1432228 reads / 216266428 bases), so those are untrimmed 151 bp
+#   mates and read_count counts mates, not pairs. Under the same convention the 98 NovaSeq runs give
+#   100.4-123.8 bases per read (mean 119.4), non-integral, so those FASTQs are variable-length, i.e. trimmed
+#   before submission (cutadapt). ENA exposes no read_length field and I could not reach the FASTQ files
+#   from this session, so the exact per-run length distribution is 'not stated' - check it in the first
+#   FASTQ records at download time.
+#   Amplicon sizes, computed from the primer features in the deposited GenBank (v2 primers, pMS167): block1
+#   3620..3803 = 184 bp; block2 3489..3668 = 180 bp; block3 3341..3534 = 194 bp; block4 3234..3395 = 162 bp.
+#   The pMS252 amplicons are the same lengths (184/180/194/162 bp). No primers are annotated around block5,
+#   so its amplicon length is not stated.
+#   Mate overlap: with 150-151 bp mates and 162-194 bp amplicons the mates overlap by ~106-140 bp, far above
+#   the vsearch 10 bp floor, so merging is fine for the NextSeq runs. For the trimmed NovaSeq runs the mean
+#   overlap is still healthy (2*119-194 = 44 bp for the longest amplicon, 2*100.5-162 = 39 bp for the
+#   shortest-read batch), but individual pairs trimmed below ~97 bp on a 194 bp amplicon will fall under 10
+#   bp and be discarded. Expect a non-zero, probably small, merge-loss rate; quantify it from the pipeline's
+#   own vsearch report rather than pre-judging it.
+#
+# ROLE MAPPING:
+#   One pipeline run per (plasmid x block x selection condition). The samplesheet columns map as follows.
+#   A) GluePCA PYL1-ABI1, 12 concentrations, blocks 1-4 => 48 runs, each with a SINGLE replicate pair. For
+#   block b and concentration c, type=output is the run titled 'GluePCA PYL1-ABI1 block<b> output <c> uM
+#   (+)-ABA' and type=input is the block's input run for the replicate that fed that concentration, per the
+#   paper: replicate #1 -> 2500, 58.309, 1.360, 0.032 uM; replicate #2 -> 714.286, 16.660, 0.389, 0.009 uM;
+#   replicate #3 -> 204.082, 4.760, 0.111, 0.000 uM. So e.g. block1 @ 58.309 uM belongs to replicate #1:
+#   input = ERR15107468 (block1 input1), output = ERR15107474. Concretely, inputs are ERR15107468/469/470
+#   (block1 input1/2/3), ERR15107483/484/485 (block2), ERR15107498/499/500 (block3), ERR15107513/514/515
+#   (block4 batch B) and ERR15107463/464 (block4 batch A, input2/input3). Set replicate=1 in every such run
+#   (input and output must share the number); the replicate IDENTITY is recorded in provenance, not in the
+#   samplesheet, because within one run there is only one pair.
+#   Block-4 special case: use ERR15107463 (input2) with ERR15107465 (16.660 uM) and ERR15107464 (input3)
+#   with ERR15107466 (4.760 uM) and ERR15107467 (0.111 uM) - same sequencing batch, same read-length
+#   profile, and the replicate assignment matches the paper's split. Use ERR15107513/514/515 for the other
+#   nine block-4 concentrations.
+#   B) Homodimer abundancePCA PYL1-PYL1, blocks 1-4, 0 uM and 250 uM => 8 runs, each with THREE matched
+#   replicates. For block b: replicate r has input = '... block<b> input<r>' and output = '... block<b>
+#   output<r> <0|250> uM'. e.g. block1 @ 0 uM: (input ERR15107427, output ERR15107430, rep 1), (ERR15107428,
+#   ERR15107431, rep 2), (ERR15107429, ERR15107432, rep 3); block1 @ 250 uM re-uses the same three inputs
+#   with ERR15107433/434/435. The ENA titles number inputs and outputs 1-3 but the paper does not state that
+#   input<r> fed output<r>; the numbering is the only mapping offered and is the obvious reading - flag it
+#   in provenance. THIS IS THE SUBSET TO RUN FIRST: it is the only part of the study with real within-
+#   condition replication, and its published scale maps onto pipeline fitness by an exact affine transform
+#   (see 'normalisation').
+#   C) GluePCA PYL1-ABI1 block5, 21 concentrations => 21 runs, single replicate each. Inputs
+#   ERR15903102/103/104 (input1/2/3), outputs ERR15903105-125 in descending concentration (2500, 1000, 400,
+#   160, 64, 25.6, 10.2, 4.1, 1.6 uM; 655.4, 262.1, 104.9, 41.9, 16.8, 6.7, 2.7, 1.1 nM; 429.5, 171.8, 68.7,
+#   0 pM - matching 2500*(1/2.5)^(i-1)). Which input fed which of the 21 outputs is NOT STATED anywhere; the
+#   12-conc split pattern does not extend to 21. Either ask the authors, or run each concentration against
+#   input1 (or against all three and record the choice) and treat the resulting absolute scale as
+#   uncalibrated.
+#   Never mix blocks in one run (different reading frames and different amplicons) and never mix ABA
+#   concentrations in one run (different conditions, not replicates). type=wildtype is never used: no
+#   unmutated-template library exists. FASTQs: two files per run from ENA (ERRxxxxxxx_1.fastq.gz /
+#   _2.fastq.gz) -> file1/file2.
+#
+# REFERENCE (--fasta):
+#   PUBLISHED AND COMPLETE - this is the rare study where the whole sequenced construct is in hand. The full
+#   plasmid sequences are given twice over: as FASTA and annotated GenBank in the analysis repo
+#   (https://raw.githubusercontent.com/lehner-lab/ABA_receptor/main/data/GluePCA_plasmids/pMS-GluePCA1.fasta
+#   and .gb, pMS-PYL1-PYL1.fasta and .gb) and as whole sequences in Supplementary Table S1B ('Key plasmids
+#   used in this study'). I checked they agree: the S1B cell for pMS-GluePCA1 is 7827 characters, which is
+#   the 7730-base sequence plus its line breaks, and the repo FASTA is 7730 bases, matching the GenBank
+#   'LOCUS pMS167 7730 bp ds-DNA circular'. pMS252 = 7367 bp, pMS190 = 7609 bp, pMS153 = 6895 bp (the last
+#   two are the GID1A-GAI and FKBP12-FRB benchmark systems, not PYL1 DMS - do not use them).
+#   Build --fasta per block as the ORF-strand (reverse-complement) slice of the deposited plasmid, block +/-
+#   150 nt (~1 read length) of flanking construct. Exact recipe, with the reading frame that goes with it:
+#   GluePCA (pMS167): block1 revcomp(3496..3933) 438 nt, rf 151-288; block2 revcomp(3358..3795) 438 nt, rf
+#   151-288; block3 revcomp(3220..3657) 438 nt, rf 151-288; block4 revcomp(3103..3519) 417 nt, rf 151-267;
+#   block5 revcomp(3283..3678) 396 nt, rf 151-246.
+#   Homodimer aPCA (pMS252): block1 revcomp(3133..3570) 438 nt, rf 151-288; block2 revcomp(2995..3432) 438
+#   nt, rf 151-288; block3 revcomp(2857..3294) 438 nt, rf 151-288; block4 revcomp(2740..3156) 417 nt, rf
+#   151-267.
+#   Checks done on the built references: each reading frame is divisible by 3; each translates to the
+#   expected block peptide (block1 TQDEFTQLSQSIAEFHTYQLGNGRCSSLLAQRIHAPPETVWSVVRR, block2
+#   FDRPQIYKHFIKSCNVSEDFEMRVGCTRDVNVISGLPANTSRERLD, block3 LLDDDRRVTGFSITGGEHRLRNYKSVTTVHRFEKEEEEERIWTVVL,
+#   block4 ESYVVDVPEGNSEEDTRLFADTVIRLNLQKLASITEAMN, block5 TSRERLDLLDDDRRVTGFSITGGEHRLRNYKS); every mutated
+#   core from Table S1D was found verbatim on the minus strand at the expected plasmid coordinates in BOTH
+#   plasmids; and the annotated silent edit E36 GAG->GAA is already present, so no hand-editing is needed.
+#   One honest caveat about the flanks: only ~19-29 nt either side of a block is actually sequenced (the
+#   amplicon primers sit that close), so the outer parts of a 150-nt flank are never covered. That is
+#   harmless for BWA-MEM and satisfies --min_flank 2 with room to spare, but if the pipeline's
+#   coverage/--aimed_cov reporting looks odd, the alternative is an amplicon-exact reference: pMS167 block1
+#   revcomp(3620..3803) 184 nt rf 21-158; block2 revcomp(3489..3668) 180 nt rf 24-161; block3
+#   revcomp(3341..3534) 194 nt rf 28-165; block4 revcomp(3234..3395) 162 nt rf 27-143. Pick one convention,
+#   write it into provenance.yaml, and do not switch after seeing a correlation.
+#   A second caveat: Table S1D's OUTERMOST Gibson/PCR arms (the 30 nt 5' of block1 and the 30 nt 3' of
+#   block4) do NOT occur in either deposited plasmid - they are 'ACATTTCCCCGAAAAGTGCCTAGGGGATCC' and
+#   'ACTAGTAAGCTTCGCAGGAAAGAACATGTG', sharing only the BamHI (GGATCC) and SpeI (ACTAGT) sites with the final
+#   construct. So those arms belong to the cloning intermediate, not to the sequenced construct. All six
+#   INTERNAL arms match the plasmids exactly, and the amplicon primers are annotated on pMS167/pMS252, so
+#   the deposited plasmids are the right reference; just do not try to reconstruct flanks from the oligo
+#   table.
+#
+# READING FRAME:
+#   One contiguous span per run, equal to that run's block, at offset 151 in the +/-150 nt reference above:
+#   --reading_frame 151-288 for blocks 1, 2 and 3 (138 nt, 46 codons), 151-267 for block 4 (117 nt, 39
+#   codons), 151-246 for block 5 (96 nt, 32 codons). All divisible by 3. Do not try to run all four blocks
+#   as one 531-nt frame: each library is block-specific and each merged read covers only its own block, so a
+#   531-nt frame would leave three quarters of the span uncovered in every run.
+#   Numbering offset between pipeline codon index and the paper's PYL1 residue numbers - add the offset to
+#   the pipeline's 1-based codon number:
+#   block1 +32 (pipeline codon 1 = PYL1 T33, codon 46 = R78)
+#   block2 +78 (codon 1 = F79, codon 46 = D124)
+#   block3 +124 (codon 1 = L125, codon 46 = L170)
+#   block4 +170 (codon 1 = E171, codon 39 = N209)
+#   block5 +117 (codon 1 = T118, codon 32 = S149)
+#   Cross-checked against the authors' own code: Pre-process_PYL1-ABI1_DiMSum_12conc.R concatenates the four
+#   blocks into a 177-residue string ('str_split_fixed(WT.seq, "", 177)') and then applies 'x$Pos <- x$Pos +
+#   32', which is the same thing stated once for the concatenation; the 21-conc script uses 32 and '+ 117'.
+#   Also cross-checked against the mutant labels annotated in pMS167: H87 lands on block2 codon 9,
+#   A116/T118/S119 on block2 codons 38/40/41, H142/L144 on block3 codons 18/20, E171 on block4 codon 1 - all
+#   as the offsets predict.
+#   Primer-version caveat that affects the usable frame edges: the v1 sequencing primers overlap their own
+#   block (pMS167 annotates 'oseq99R_issue!' at 3646..3648 = block1 codon 46 = R78, and 'oseq101R_issue!' at
+#   3370..3383 = block3 codons 134-138 = PYL1 166-170). If any deposited block1/block3 library was amplified
+#   with the v1 primers, those edge codons are primer-derived and cannot be scored. The paper does not say
+#   which primer version was used for which run - not stated. Check the merged reads for invariant primer
+#   sequence at those codons and, if present, exclude R78 (block1) / 166-170 (block3) from the comparison
+#   rather than shortening the reading frame.
+#
+# MUTAGENESIS TYPE:
+#   --mutagenesis_type nnk. Settled by three independent sources: the Methods ('tiled sets of degenerate NNK
+#   codons', 'NNK represents 32 nucleotide combinations which encode for all 20 amino acids'), the 183
+#   published oligo sequences in Supplementary Table S1D (every mutant oligo contains exactly one literal
+#   'NNK' and no other degenerate base), and the variant census 3363 = 177 x 19 substitutions with 177
+#   single (amber) stops, which is the NNK signature. Not nns, not nnh, not nnn: NNS/NNH would not give
+#   exactly one stop per position. Applies identically to all five blocks and to both plasmids.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed - leave --custom_codon_library unset. Every position inside a block is mutagenised with the
+#   same NNK scheme (one oligo per codon, one NNK per oligo, all 46/46/46/39/32 positions of a block
+#   covered), so the built-in nnk codon set describes the library exactly. A per-position CSV would only be
+#   needed if some positions had a different codon set or were left WT, and none are.
+#
+# ERROR CORRECTION:
+#   --error_correction false_doubles (the default) - and it is genuinely the right choice here, not just the
+#   default.
+#   Why it is available: the library is strictly single-codon (one NNK per oligo, proven from Table S1D),
+#   which is the precondition; and the whole block sits inside one merged read (amplicon 162-194 bp, mates
+#   150-151 bp), so any false second mutation in the same molecule is read-linked and can be used.
+#   --false_doubles_codon_window: the default 40 is SHORTER than blocks 1-3 (46 codons each), so with the
+#   default the pipeline would only consider false-double pairs up to 40 codons apart and would ignore the
+#   widest-separated pairs inside a block. Set it to 46 (or anything >=46) for blocks 1-3; the default
+#   already spans block 4 (39 codons) and block 5 (32 codons). Keep one value across runs for comparability
+#   - 46 is the clean choice.
+#   --false_doubles_method: not constrained by anything in the paper; keep the pipeline default (mle) and
+#   record it.
+#   Why NOT --error_correction wildtype: that mode needs a deep-sequenced unmutated template library, and
+#   none is deposited. All 122 ENA runs are input or output selection cultures (titles checked one by one);
+#   the only unmutated-template sequencing the authors did was whole-plasmid Oxford Nanopore QC of the
+#   cloned libraries, which is not deposited and is the wrong data type anyway. So type=wildtype rows cannot
+#   be built and the wildtype mode is unavailable. --error_correction none is the fallback if the false-
+#   doubles step misbehaves; record the switch.
+#
+# FITNESS AND SCALING:
+#   --fitness true. Both anchors the pipeline wants are physically in the library and in the reads, so full
+#   rescaling (not mere centring) is available: 214 synonymous wild-type variants give the synonymous proxy
+#   and 177 amber stops give the stop anchor. The authors use exactly these two classes themselves, which is
+#   a good sign the anchors are well populated per block (roughly 44-54 synonymous and 32-46 stops per
+#   block).
+#   --min_counts: keep the default 10. The authors' own DiMSum count/filtering thresholds are NOT published
+#   - there is no DiMSum config, experimental-design file or fitness report in the repo or the supplement,
+#   only the resulting *_fitness_replicates.RData tables - so there is nothing to match and the pipeline
+#   default is the honest choice. Record it and do not tune it. (One sign the authors did hit count
+#   artefacts: the 12-conc script hard-removes one variant, block2 Y8* = PYL1 Y86*, at two concentrations as
+#   'likely this is a DiMSum count/filtering artefact unique to only two concentrations'. Expect the same
+#   variant to misbehave and exclude it symmetrically if it does.)
+#   --output_pseudocount: default 1.
+#   Replicates: 3 matched input/output pairs per run for the homodimer abundancePCA; exactly 1 per run for
+#   every GluePCA concentration (by design - the three input cultures were split ACROSS concentrations, not
+#   replicated within one). So per-replicate error estimates will exist only for the abundance runs; for the
+#   dose-response runs the pipeline's single-replicate fitness is all the data supports, and cross-replicate
+#   agreement has to be judged across concentrations (as the authors do by fitting Hill curves), not within
+#   one.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   --base_qual: FLAG BEFORE RUNNING. The default is 40, but both instruments here emit binned quality
+#   scores whose maximum is Q37-Q41 (NovaSeq 6000 and NextSeq 2000 both use 4-level RTA binning), so outside
+#   the vsearch-merged overlap - where posterior qualities are recomputed and can exceed Q40 - essentially
+#   no base can reach Q40. With 162-194 bp amplicons and 150-151 bp mates the overlap covers the middle
+#   ~106-140 bp but leaves ~20-45 bp at each end single-covered, and those positions include the block
+#   edges. Settle what --base_qual actually gates in the pipeline code and, if it is a hard per-base filter,
+#   lower it (30 is the conventional choice) BEFORE looking at any correlation, and record the deviation and
+#   the reason in provenance.yaml.
+#   --min_flank: default 2 is satisfiable - the amplicons give 19-29 nt of invariant construct on each side
+#   of every block. But see the read_layout caveat: the NovaSeq FASTQs are pre-trimmed to a variable,
+#   shorter length and I could not inspect them, so confirm that the flanking primer sequence is still
+#   present in the deposited reads. If cutadapt stripped the block primer from the 5' end of each mate,
+#   --min_flank must come down (or the reference be trimmed to match) - this is the single most likely thing
+#   to break the first run.
+#   --sliding_window_size 10, --aimed_cov 100, --run_seqdepth true: defaults, nothing in the study argues
+#   against them. Programmed library coverage was 1500-fold in E. coli and >100-fold on yeast
+#   transformation, so 100 is a reasonable target; the sequencing depth is generous (2.4-41 million reads
+#   per run for a 32-46 codon block).
+#   --dimsum true is worth enabling: the authors used DiMSum v1.3.2 themselves, so the DiMSum arm of the
+#   pipeline gives an apples-to-apples intermediate as well as the nf-core fitness. --mutscan: optional, no
+#   study-specific reason.
+#   --pdb: structures are in the repo. For the binding runs use 3KDJ (Yin et al. 2009 ABA-PYL1-ABI1 ternary
+#   complex, data/PDB/original/Yin_2009_ABA-PYL1-ABI1/pdb3kdj.ent); for the homodimer/abundance runs 3KAY
+#   (Melcher et al. 2009 apo PYL1 homodimer, pdb3kay.ent) - that is the one the authors used for SASA and
+#   for all three ddG predictors. Chain identifiers are not stated in the files I read; confirm which chain
+#   is PYL1 before passing --pdb.
+#   Not applicable: --custom_codon_library (nnk is exact); any barcode/UMI handling (none); demultiplexing
+#   (ENA runs are already per-sample).
+#
+# LIBRARY DESIGN:
+#   Single-codon NNK site-saturation, built from synthetic degenerate single-stranded oligo pools - and the
+#   oligos themselves are published, which settles every open question about the design.
+#   Quotes: 'Four groups of mutant PYL1 sequences were synthesised as single-stranded oligonucleotide
+#   pools', 'each spanning blocks of 39-46 amino acid positions by tiled sets of degenerate NNK codons',
+#   'NNK represents 32 nucleotide combinations which encode for all 20 amino acids'. The pools were double-
+#   stranded by PCR and cloned by two-fragment Gibson assembly; E. coli transformation gave 1.5-4.4 million
+#   cfu (mean programmed coverage >1500-fold); whole-plasmid Oxford Nanopore sequencing was used as library
+#   QC.
+#   Supplementary Table S1D ('PYL1 degenerate ssDNA oligonucleotides for site-saturation mutagenesis', in
+#   the repo at data/Supplementary Table/Table-S1.xlsx) lists 183 oligos in 4 pools. I counted them: PYL1_1
+#   47 oligos, PYL1_2 47, PYL1_3 47, PYL1_4 40 = 46+46+46+39 mutant oligos plus one WT oligo per pool. EVERY
+#   mutant oligo contains EXACTLY ONE 'NNK' triplet (counted programmatically: 0 occurrences in the 4 WT
+#   oligos, exactly 1 in each of the other 179) and no other degenerate base. Target codons run T33..R78
+#   (pool 1), F79..D124 (pool 2), L125..L170 (pool 3), E171..N209 (pool 4). Oligo length 198 nt for pools
+#   1-3 (30 nt arm + 138 nt mutated core + 30 nt arm) and 177 nt for pool 4 (30 + 117 + 30). => THE LIBRARY
+#   IS STRICTLY SINGLE-CODON BY CONSTRUCTION; one clone carries one NNK codon.
+#   Library content (Results, verbatim): 'all 3363 single amino acid substitutions, 177 stop codons and 214
+#   synonymous wild type variants'. 3363 = 177 positions x 19 non-WT amino acids, i.e. complete saturation;
+#   the 177 stops are the single amber (TAG) that NNK encodes, one per position; the 214 synonymous variants
+#   arise where NNK hits a codon synonymous with WT. So BOTH pipeline anchors (synonymous proxy, stop) exist
+#   in the reads. The authors use them: 'x$Nham_aa == 0 & (x$Nham_nt != 1)' is their synonymous set
+#   (synonymous with >=2 nt changes, to avoid confusing a 1-nt synonymous call with sequencing error) and
+#   'x[,"STOP"] == T' their stop set.
+#   Fixed edits in the WT template: pMS167 annotates one silent change in PYL1, 'silent mut GAG - GAA' at
+#   complement(3772), i.e. the third base of codon E36; the deposited plasmid indeed reads GAA there, so a
+#   reference taken from the deposited plasmid already carries it. The DHFR F[1,2] fragment carries L23Y and
+#   F32S (MTX resistance), outside PYL1. For the abundance plasmid the second PYL1 copy is wholly
+#   nucleotide-recoded (43.5% different) - that is a deliberate design feature, not a mutation of the scored
+#   copy. No PAM-protection edit (not a CRISPR library). No multi-mutant / combinatorial sub-library
+#   anywhere in this study.
+#
+# PUBLISHED SCORES:
+#   Three layers, all public, and the deepest layer matches the pipeline's own granularity.
+#   1) Amino-acid-level, in the supplement and the repo (data/Supplementary Table/Table-S*.xlsx):
+#   Table S2A 'PYL1-ABI1 signal in GluePCA' - 3541 rows x 12 ABA concentrations. I counted the rows: 1 WT +
+#   3363 single missense + 177 stops, i.e. exactly the library census; synonymous variants are NOT listed
+#   separately here. Scale: a 0-100 'Binding_i' score, stop = 0 and WT maximal binding (the fitted B_inf) =
+#   100. Observed value range -66.6 to 124.0; WT runs 38.2 at 0 uM ABA to ~100 at saturating ABA; 'NA' where
+#   a variant was not measured at that concentration (e.g. N209* is NA throughout).
+#   Table S2B 'PYL1-PYL1 signal in homodimer [abundance]PCA' - same 3541 variants, 2 columns (0 and 250 uM
+#   ABA), same 0-100 scale (range -17.2 to 129.0; WT 94.2 / 97.2; N209* -9.1).
+#   Table S3 - Hill-model summary per variant: B_0, B_inf, EC_50 and n, each with SE and P-value, plus the
+#   number of curve data points (WT: B_0 38.16, B_inf 100.00, EC_50 2.28 uM, n 0.658, 12 points).
+#   Table S4 - ddG_f predictions (ThermoMPNN, FoldX, DDMut) for 3306 variants. Table S5A - Hill-parameter
+#   residuals after regressing out abundance; Table S5B - position-wise summary with (+)-ABA and ABI1
+#   distances for 177 positions.
+#   2) Nucleotide-level DiMSum output, in the repo under data/DiMSum/ - this is the right comparison target.
+#   PYL1-ABI1_12conc/block{1-4}_{01..12}_fitness_replicates.RData = 48 tables, one per block x
+#   concentration; PYL1-ABI1_21conc/conc_{01..21}_fitness_replicates.RData = 21 tables;
+#   PYL1-PYL1/{0uM,250uM}_ABA/block{1-4}_*_fitness_replicates.RData = 8 tables. Each holds DiMSum
+#   'all_variants' plus a separate 'synonymous' table with nt_seq, aa_seq, Nham_nt, Nham_aa, WT, STOP,
+#   growthrate and growthrate_sigma. Matching the pipeline's per-block, per-condition, nucleotide-level
+#   output against these avoids having to undo any of the authors' cross-block calibration.
+#   3) Pre-processed R objects: PYL1-ABI1_preprocessed_12conc.RData / _21conc.RData,
+#   PYL1-PYL1_*_preprocessed.RData, and the fitted Hill parameters in data/DRCs/.
+#   Everything is also inside the Zenodo archive (https://zenodo.org/records/18473908,
+#   MaximilianStammnitz/ABA_receptor-v0.9.0.zip, 69.7 MB, md5 a391415261de6a09cfbe43caeb308ad8). No MaveDB
+#   URN found.
+#
+# NORMALISATION / COMPARABILITY:
+#   The authors' own recipe, read off their code rather than paraphrased from the paper, and it lines up
+#   with the pipeline's anchors almost exactly.
+#   Step 1 (DiMSum): 'The DiMSum fitness Fi of a mutant i is calculated as the natural logarithm of its
+#   sequencing counts' ratio, then 'we normalised all variants' relative sequencing counts to absolute per-
+#   hour growth rate estimates' - the tables carry growthrate and growthrate_sigma.
+#   Step 2 (anchoring): per block and per concentration they take the inverse-variance-weighted mean growth
+#   rate of the stop variants (STOP == TRUE) and of the synonymous variants (Nham_aa == 0 AND Nham_nt != 1 -
+#   note the exclusion of 1-nt synonymous changes), then fit an affine map. For the abundance assay the map
+#   sends stops -> 0 and synonymous -> 100 ('lm(formula = c(0, 100) ~ scaling.0uM.ABA[,i])'). For the
+#   binding assay the map sends each block's stops -> 0 and each block's synonymous -> BLOCK 1's synonymous
+#   value at that same concentration, which is their cross-block calibration ('A linear affine
+#   transformation was then used so that' growth rates 'coincide between all four deep mutational scanning
+#   blocks'); all values are then divided by the WT dose-response fit's B_inf and multiplied by 100
+#   ('100*x$gr_normalised/WT.PYL1.drc.par["B[inf]"]').
+#   Consequence for comparability - and it is good news:
+#   * ABUNDANCE (homodimer aPCA): the authors' scale is stop = 0, synonymous = 100. The pipeline's scale is
+#   synonymous median = 0, stop median = -1. These are the same two anchors, so Abundance_i = 100 *
+#   (pipeline_fitness_i + 1) EXACTLY, up to anchor-estimator noise (they use an inverse-variance weighted
+#   mean, the pipeline a median). Compare directly; no fitting of a scale factor is needed.
+#   * BINDING (GluePCA): within ONE ABA concentration, Binding_i = S_c * (pipeline_fitness_i + 1), where S_c
+#   = 100 * (weighted-mean synonymous growth rate at concentration c) / B_inf - one unknown positive
+#   constant per concentration. Pearson and Spearman are both invariant to that, so compare PER
+#   CONCENTRATION.
+#   * Do NOT compare across concentrations. The pipeline re-anchors synonymous to 0 inside every run, which
+#   deletes the very thing the dose-response is made of: the authors keep WT at 38 at 0 uM ABA and at 100 at
+#   2500 uM, whereas the pipeline would put WT at 0 in both. Any attempt to rebuild Hill curves from
+#   pipeline output needs the per-concentration S_c restored first, and S_c is only recoverable from the
+#   authors' tables - so treat the Hill parameters (Table S3) as out of scope for a pipeline-vs-paper
+#   comparison and benchmark the per-concentration fitness instead.
+#   Synonymous variants are present, so the pipeline will RESCALE rather than merely CENTRE - the 'anchor
+#   missing' branch is not triggered for any block. One asymmetry to keep in mind: the authors deliberately
+#   exclude 1-nt synonymous variants from their proxy and the pipeline (as described) does not, so a small
+#   systematic offset between the two synonymous anchors is expected; it is absorbed into S_c for binding
+#   and shows up as a few percent of scale for abundance.
+#
+# CLINICAL LABELS:
+#   None, and none possible. PYL1 is an Arabidopsis thaliana plant protein, so there are no ClinVar, gnomAD
+#   or other human clinical labels, no pathogenic/benign classes, and the paper reports no ROC curve, no AUC
+#   and no classification performance of any kind. Do not expect this study to contribute to the clinical-
+#   classification part of the benchmark; its value is as a dense, internally controlled fitness landscape
+#   with a published abundance control and a 12-point dose-response.
+#   The external validations the authors do report, if a ground-truth comparison is wanted: Figure 1E, a
+#   correlation between DMS scores and individually reconstructed mutants measured in microtiter plates
+#   (TECAN growth curves, data/TECAN/PYL1_validations/*.xlsx); Figure 1F, a correlation against the
+#   published individual PYL1 mutants of Miyazono et al. 2009; Extended Data Figure 2C, DMS curves versus
+#   microtiter curves; and Table S4, three ddG_f predictors (ThermoMPNN, FoldX, DDMut) against the abundance
+#   scores. Figure 2A also carries a ConsurF conservation layer (data/PYL1_consurf_grades.txt). No numeric
+#   AUC or ROC value appears anywhere I read.
+#
+# BLOCKERS:
+#   Nothing blocks a start. The construct is published, so the usual showstopper is absent. What is missing
+#   or needs a decision, in order of how likely it is to bite:
+#   1) Deposited read length and whether the block primer survived trimming. ENA gives PAIRED for all 122
+#   runs and exactly 151.0 bases per read for the 24 NextSeq 2000 runs, but 100.4-123.8 (non-integral, mean
+#   119.4) for the 98 NovaSeq runs, so those FASTQs were trimmed before submission. If cutadapt removed the
+#   19-29 nt block primer from the 5' end of each mate, the invariant flank --min_flank needs is gone and
+#   the first run will fail or silently drop the block edges. Resolvable by the user in one command after
+#   download (head the FASTQ, check lengths and whether the primer sequence is present); no author contact
+#   needed. I could not do it from here: curl to www.ebi.ac.uk and to the ENA FTP is refused by this
+#   session's egress proxy (HTTP 403), and ENA exposes no read_length field.
+#   2) --base_qual 40 versus binned Illumina qualities (max Q37-Q41 on both instruments). Needs a decision
+#   before the run, and the decision must be recorded, not discovered after seeing a correlation. User
+#   input: confirm from the pipeline code whether --base_qual is a hard per-base filter, and agree a value
+#   (30 if it is).
+#   3) block5 (the 21-concentration experiment): the region is NOT stated in the paper. I derived PYL1
+#   118-149 (32 codons, pMS167 complement(3433..3528), the GenBank 'NNK test tile') from the authors' own
+#   21-conc script ('str_split_fixed(WT.seq, "", 32)' and 'x$Pos <- x$Pos + 117') and from the plasmid
+#   annotation. It is a tight inference but it is an inference, and under the runbook's rule 4 the reading
+#   frame for a run is a stop-and-ask - so either accept it explicitly in provenance or confirm with the
+#   authors. The block5 amplicon primers are also not published, so its amplicon length is unknown.
+#   4) The 21-concentration input-to-output replicate assignment is not stated (3 inputs, 21 outputs; the
+#   12-conc 4-per-replicate split does not extend). Needs the authors, or an explicit documented convention.
+#   5) Which sequencing-primer version (v1 or v2) was used per deposited run is not stated. With v1, block1
+#   codon 46 (R78) and block3 codons 134-138 (PYL1 166-170) are primer-derived and unscorable. Detectable
+#   from the reads; exclude those codons from the comparison rather than altering the frame.
+#   6) The authors' DiMSum settings (count thresholds, filtering) are not published - no config or fitness
+#   report anywhere - so --min_counts cannot be matched to theirs. Use the default 10 and say so.
+#   7) Scope decision for the user: 48 + 8 + 21 = 77 pipeline runs if the whole project is reproduced.
+#   Recommended first slice is the 8 homodimer abundancePCA runs (4 blocks x 2 ABA conditions, 3 matched
+#   replicates each, published scale = 100*(fitness+1) exactly), then the 48 GluePCA runs if the budget
+#   allows.
+#   8) Not a blocker but worth stating: the seed's 'PRJEB89674 is in MaveDB' cross-check is unverified. The
+#   Data availability statement names only ENA, Zenodo and the Supplementary Data; api.mavedb.org is
+#   unreachable from here (egress 403) and a web search found no MaveDB entry. Do not cite a MaveDB URN for
+#   this study.
+#

@@ -1,0 +1,103 @@
+[
+ {
+  "amplicon": "VHLx1a",
+  "len": 206,
+  "coding": true,
+  "reading_frame": "3-155",
+  "nt": 153,
+  "codons": 51,
+  "res_start": 64,
+  "res_end": 114,
+  "offset_codon_to_residue": 63,
+  "aa": "RSVNSREPSQVIFCNRSPRVVLPVWLNFDGEPQPYPTLPPGTGRRIHSYRG"
+ },
+ {
+  "amplicon": "VHLx1a2",
+  "len": 206,
+  "coding": true,
+  "reading_frame": "3-155",
+  "nt": 153,
+  "codons": 51,
+  "res_start": 64,
+  "res_end": 114,
+  "offset_codon_to_residue": 63,
+  "aa": "RSVNSREPSQVIFCNRSPRVVLPVWLNFDGEPQPYPTLPPGTGRRIHSYRG"
+ },
+ {
+  "amplicon": "VHLx1b",
+  "len": 214,
+  "coding": true,
+  "reading_frame": "1-213",
+  "nt": 213,
+  "codons": 71,
+  "res_start": 22,
+  "res_end": 92,
+  "offset_codon_to_residue": 21,
+  "aa": "EYGPEEDGGEESGAEESGPEESGPEELGAEEEMEAGRPRPVLRSVNSREPSQVIFCNRSPRVVLPVWLNFD"
+ },
+ {
+  "amplicon": "VHLx1c",
+  "len": 253,
+  "coding": true,
+  "reading_frame": "98-253",
+  "nt": 156,
+  "codons": 52,
+  "res_start": 1,
+  "res_end": 52,
+  "offset_codon_to_residue": 0,
+  "aa": "MPRRAENWDEAEVGAEEAGVEEYGPEEDGGEESGAEESGPEESGPEELGAEE"
+ },
+ {
+  "amplicon": "VHLx1c2",
+  "len": 258,
+  "coding": true,
+  "reading_frame": "98-256",
+  "nt": 159,
+  "codons": 53,
+  "res_start": 1,
+  "res_end": 53,
+  "offset_codon_to_residue": 0,
+  "aa": "MPRRAENWDEAEVGAEEAGVEEYGPEEDGGEESGAEESGPEESGPEELGAEEE"
+ },
+ {
+  "amplicon": "VHLx1p",
+  "len": 211,
+  "coding": false
+ },
+ {
+  "amplicon": "VHLx2",
+  "len": 254,
+  "coding": true,
+  "reading_frame": "69-191",
+  "nt": 123,
+  "codons": 41,
+  "res_start": 114,
+  "res_end": 154,
+  "offset_codon_to_residue": 113,
+  "aa": "GHLWLFRDAGTHDGLLVNQTELFVPSLNVDGQPIFANITLP"
+ },
+ {
+  "amplicon": "VHLx3a",
+  "len": 237,
+  "coding": true,
+  "reading_frame": "70-237",
+  "nt": 168,
+  "codons": 56,
+  "res_start": 154,
+  "res_end": 209,
+  "offset_codon_to_residue": 153,
+  "aa": "PVYTLKERCLQVVRSLVKPENYRRLDIVRSLYEDLEDHPNVQKDLERLTQERIAHQ"
+ },
+ {
+  "amplicon": "VHLx3b",
+  "len": 225,
+  "coding": true,
+  "reading_frame": "3-140",
+  "nt": 138,
+  "codons": 46,
+  "res_start": 169,
+  "res_end": 214,
+  "offset_codon_to_residue": 168,
+  "aa": "LVKPENYRRLDIVRSLYEDLEDHPNVQKDLERLTQERIAHQRMGD*"
+ }
+]

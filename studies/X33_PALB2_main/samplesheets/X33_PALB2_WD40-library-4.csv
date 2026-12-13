@@ -1,0 +1,9 @@
+sample,type,replicate,file1,file2
+X33_PALB2_WD40-library-4,input,1,${READS}/SRR27913718_1.fastq.gz,${READS}/SRR27913718_2.fastq.gz
+X33_PALB2_WD40-library-4,output,1,${READS}/SRR27913717_1.fastq.gz,${READS}/SRR27913717_2.fastq.gz
+X33_PALB2_WD40-library-4,input,2,${READS}/SRR27913715_1.fastq.gz,${READS}/SRR27913715_2.fastq.gz
+X33_PALB2_WD40-library-4,output,2,${READS}/SRR27913714_1.fastq.gz,${READS}/SRR27913714_2.fastq.gz
+X33_PALB2_WD40-library-4,input,3,${READS}/SRR27913713_1.fastq.gz,${READS}/SRR27913713_2.fastq.gz
+X33_PALB2_WD40-library-4,output,3,${READS}/SRR27913712_1.fastq.gz,${READS}/SRR27913712_2.fastq.gz
+X33_PALB2_WD40-library-4,input,4,${READS}/SRR27913711_1.fastq.gz,${READS}/SRR27913711_2.fastq.gz
+X33_PALB2_WD40-library-4,output,4,${READS}/SRR27913686_1.fastq.gz,${READS}/SRR27913686_2.fastq.gz

@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	Homodimer abundancePCA PYL1-PYL1 block1 input1	ERR15107427_1.fastq.gz
+input	2	Homodimer abundancePCA PYL1-PYL1 block1 input2	ERR15107428_1.fastq.gz
+input	3	Homodimer abundancePCA PYL1-PYL1 block1 input3	ERR15107429_1.fastq.gz
+output	1	Homodimer abundancePCA PYL1-PYL1 block1 output1 0 uM (+)-ABA	ERR15107430_1.fastq.gz
+output	2	Homodimer abundancePCA PYL1-PYL1 block1 output2 0 uM (+)-ABA	ERR15107431_1.fastq.gz
+output	3	Homodimer abundancePCA PYL1-PYL1 block1 output3 0 uM (+)-ABA	ERR15107432_1.fastq.gz

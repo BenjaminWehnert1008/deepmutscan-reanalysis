@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X35_R1158_FKS2_HS1_caspofungin,input,1,${READS}/SRR29468675_1.fastq.gz,${READS}/SRR29468675_2.fastq.gz
+X35_R1158_FKS2_HS1_caspofungin,output,1,${READS}/SRR29468835_1.fastq.gz,${READS}/SRR29468835_2.fastq.gz
+X35_R1158_FKS2_HS1_caspofungin,input,2,${READS}/SRR29468674_1.fastq.gz,${READS}/SRR29468674_2.fastq.gz
+X35_R1158_FKS2_HS1_caspofungin,output,2,${READS}/SRR29468834_1.fastq.gz,${READS}/SRR29468834_2.fastq.gz
+X35_R1158_FKS2_HS1_caspofungin,input,3,${READS}/SRR29468673_1.fastq.gz,${READS}/SRR29468673_2.fastq.gz
+X35_R1158_FKS2_HS1_caspofungin,output,3,${READS}/SRR29468833_1.fastq.gz,${READS}/SRR29468833_2.fastq.gz

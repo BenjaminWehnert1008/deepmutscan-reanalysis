@@ -1,0 +1,362 @@
+# nf-core/deepmutscan params for X39 — RAD51D (RAD51L3 / RAD51 paralog D), human, HGNC RAD51D, Entrez 5892
+# MINED 23 Nov 2026: requirement 5 (public scores) is MET and the reference is built. See the end of this file and mined/X39_RAD51D.md.
+# PUBLISHED VERSION (found during triage; the seed pointed only at the preprint): Darrah KE, Hemker SL, Rawal Y, Goff NJ, Parker PS, Ganesan GS, Stratton CM, Oppenheimer KG, Roberts E, Glick E, Banks N,
+#
+# COMPATIBILITY / TRIAGE VERDICT: NEEDS-USER-INPUT. Every gating requirement is met except requirement 5: public raw paired-end reads exist (36 PAIRED runs under PRJNA1375770 / SRP651813), the read-out is direct (variant identity is read out of the amplicon and aligned with bwa mem to the RAD51D cDNA), the pre/post pairing is explicit and perfectly regular (6 tiles x 3 replicates x passage 0 / passage 2), and the library is a decl
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X39_RAD51D_refs/X39_RAD51D_CDS.fa   # RESOLVED 23 Nov 2026 - 987 nt CDS, see the MINED block
+reading_frame: "1-984"            # RESOLVED - whole CDS without the stop. PER-TILE values below
+mutagenesis_type: nnn   # ok (read out of the triage prose, re-check the note)
+error_correction: false_doubles   # ok (read out of the triage prose, re-check the note)
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PRJNA1375770 (NCBI BioProject; ENA secondary study accession SRP651813) - 36 runs SRR36329806 through
+#   SRR36329841, all library_layout PAIRED, all instrument_model "Element AVITI", organism "synthetic
+#   construct" (TaxID 32630), status Public, first published 2026-07-29, last updated 2026-11-17. Cross-
+#   referenced in the same BioProject record: GEO series GSE312720 and PubMed 42967931. FASTQ files are
+#   served as two files per run (_1.fastq.gz and _2.fastq.gz) under ftp.sra.ebi.ac.uk/vol1/fastq/SRR363/...,
+#   e.g. SRR36329806 at 1,559,708,820 and 1,546,101,281 bytes with md5 5ee65a0fef74bf1b9e4f905e15b3d34d and
+#   c2b18625139d33d9b42b61e54ec47ccb; bam, submitted-file and sra-format fields are all empty, so FASTQ is
+#   the only deposited form. Read counts per run range from 5,271,877 (SRR36329824, tile 3 rep 3 P2) to
+#   102,400,574 (SRR36329836, tile 1 rep 3 P2). NOTE: the preprint carries NO data-availability statement at
+#   all (its "Supporting information" heading has no text and no accession appears anywhere on the page), so
+#   this accession was found by searching the repository independently, not by reading the paper. MaveDB:
+#   none found. GEO GSE312720 exists as a cross-reference but I could not open it.
+#
+# ACCESSION CHECK:
+#   WHAT I OPENED, AND WHAT EACH SHOWED. (1) PAPER'S OWN DATA STATEMENT -
+#   https://www.biorxiv.org/content/10.64898/2026.01.11.698865v1.full : I enumerated every heading after the
+#   Discussion. The order is Materials and Methods (with subsections RAD51D Directed Mutagenesis Screen,
+#   Tissue Culture/Cell lines/Reagents, Library synthesis and transduction, Olaparib functional selection
+#   assay, Mutant library sequencing, Function score calculation, Variant classification, RAD51D missense
+#   VUS selection, Molecular cloning, Yeast-2-hybrid and yeast-3-hybrid analysis, Homology-directed repair
+#   reporter assay, Western blot, Clonogenic survival assays, Protein expression and purification, DNA
+#   binding, ATPase assays, Pull-down assay) then "Supporting information" with NO text under it. There is
+#   no Data availability, Code availability, Acknowledgements or Author contributions section in the
+#   rendering. No sentence anywhere on the page contains "MaveDB", "SRA", "BioProject", "Sequence Read
+#   Archive", "accession" or "repository". The only repository URL in the paper is the analysis code:
+#   "Variant counts were tabulated by a pipeline implemented in Snakemake" +
+#   https://github.com/kitzmanlab/tileseq/ . Non-sequence identifiers that DO appear: "GenBank:
+#   NM_002878.4", PDB 8GBJ and 9SVX, and a ClinVar download date of 9/28/2025. (2) ENA BY STUDY TITLE - http
+#   s://www.ebi.ac.uk/ena/portal/api/search?result=study&query=study_title%3D%22*RAD51D*%22&fields=study_acc
+#   ession,study_title&format=tsv&limit=100 : three studies returned - PRJNA1170172 ("Improving precision
+#   base editing of the zebrafish genome by Rad51DBD-incorporated single-base editors", irrelevant),
+#   PRJNA1434532 (CRISPR knockouts of RAD51D/LIMCH1/BRD9 in MC38 cells, irrelevant), and PRJNA1375770, whose
+#   title the ENA/BioProject XML gives verbatim as "High-throughput mapping of 6,888 RAD51D variants
+#   identifies distinct biochemical functions" - a character-for-character prefix of the preprint title. (3)
+#   ENA RUN TABLE - https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1375770&result=read_run&f
+#   ields=run_accession,sample_title,library_layout,instrument_model,read_count&format=tsv : all 36 rows
+#   returned. Every row is PAIRED and Element AVITI, and every sample_title is of the exact form "RAD51D
+#   tile <1-6> replicate #<1-3> passage <0|2>", giving a complete 6 x 3 x 2 grid with no run left over. This
+#   sample naming, plus the title match, plus the BioProject's own PubMed cross-reference to PMID 42967931,
+#   is what settles that this deposit is this study's. (4) ENA FILE REPORT for one run -
+#   https://www.ebi.ac.uk/ena/portal/api/filereport?accession=SRR36329806&result=read_run&... : returned
+#   fastq_ftp with exactly two files (_1 and _2), fastq_bytes and fastq_md5 for each, and empty
+#   bam/submitted/sra fields - confirming both mates are present and FASTQ is the deposited form. (5)
+#   ENA/BIOPROJECT XML - https://www.ebi.ac.uk/ena/browser/api/xml/PRJNA1375770 : gave the verbatim title
+#   above, the description fragment "The resulting variant-to-function map perfectly separates known
+#   pathogenic and benign variants", center_name "Kitzman Lab, Department of Human Genetics, University of
+#   Michigan", secondary accession SRP651813, external IDs GEO GSE312720 and PubMed 42967931, organism
+#   synthetic construct, first public 2026-07-29, last update 2026-11-17. (6) PUBLICATION LOOKUP - https://w
+#   ww.ncbi.nlm.nih.gov/research/pubtator3-api/publications/export/biocjson?pmids=42967931&full=true :
+#   returned Nat Commun 2026;17(1), DOI 10.1038/s41467-026-77941-y, PMCID PMC13724708, title "Saturation
+#   mutagenesis enables RAD51D clinical variant interpretation and identifies distinct biochemical
+#   functions." - only title and abstract passages, no back matter. (7) EUROPE PMC CORE RECORD - https://www
+#   .ebi.ac.uk/europepmc/webservices/rest/search?query=PMCID%3APMC13724708&resultType=core&format=json :
+#   isOpenAccess Y, hasSuppl Y, hasData Y, dataLinksTagsList "supporting_data", accessionTypeList only
+#   "refseq" and "doi" - i.e. Europe PMC text-mined NO BioProject/GEO accession from the full text, and the
+#   record carries no dataLinkList, so the published data-availability statement could not be read from
+#   there either. (8) MaveDB - searched via web search for a RAD51D score set / urn:mavedb; no RAD51D score
+#   set found, consistent with a paper published 2026-10-03 whose scores ship as supplementary tables. (9)
+#   AUTHORS' PIPELINE REPO - https://api.github.com/repos/kitzmanlab/tileseq (public, default branch main,
+#   pushed 2026-11-17) and its recursive tree: generic code only
+#   (pipelines/tileseq_overlap_map_pearbwa.snakefile, pipelines/tileseq_call_count_haps.snakefile,
+#   src/tileseq/callvars/codonwise_tally_vars.py, src/tileseq/align/filt_indel_mask_aligns_PE.py, plus
+#   tn5seq_* variants). No RAD51D config, no tile coordinate table, no reference FASTA, no samplesheet. (10)
+#   VECTOR - https://www.addgene.org/80922/ : "pCW57-MCS1-P2A-MCS2 (Hygro)", backbone pCW57.1 (Broad
+#   Institute), 8158 bp, TRE dox-inducible, hygromycin; the page states the full sequence requires log-in to
+#   download, only a PNG map is public. ROUTES THAT FAILED OR WERE BLOCKED, so nobody should assume I
+#   skipped them: bioRxiv supplementary-material page (client_error, twice); static-content.springer.com
+#   Supplementary Data ESM (robots_disallowed); ftp.ncbi.nlm.nih.gov GEO GSE312720 suppl listing
+#   (robots_disallowed); www.omicsdi.org dataset search (robots_disallowed); eutils.ncbi.nlm.nih.gov
+#   esummary (robots_disallowed); www.nature.com/articles/s41467-026-77941-y (fetched, but the text is
+#   capped and ends mid-Discussion at "...provided their measurements are carefully evaluated and calibr",
+#   before Methods, Data availability and Code availability - an offset re-read returned the same tail);
+#   www.nature.com/.../s41467-026-77941-y.pdf (client_error); europepmc.org/articles/PMC13724708 and
+#   europepmc.org/article/MED/42967931 (client_error, JS-only pages);
+#   https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13724708/fullTextXML (server_error, then rate-
+#   limited on retry). Late in the run the ENA portal API began returning RATE_LIMIT_EXCEEDED on every call,
+#   which is why the per-run base_count confirmation of read length (below) is marked unverified. I did not
+#   use curl: shell network access was denied in this session.
+#
+# READ LAYOUT:
+#   Platform: Element Biosciences AVITI. Verbatim from the Methods: "sequenced with paired-end 150 bp reads
+#   on an Aviti24 sequencer (Element Biosciences)" and "Libraries were sequenced to a median depth of 12
+#   million read pairs per replicate." ENA independently reports instrument_model "Element AVITI" and
+#   library_layout PAIRED for all 36 runs, with two FASTQ files per run. Per-run read_count ranges from
+#   5,271,877 to 102,400,574 (the ENA run table is in accession_check; note the deposited per-run counts are
+#   mostly well above the stated median of 12 M read pairs per replicate, because the paper's figure is per
+#   replicate while ENA's is per tile-and-timepoint run). READ LENGTH: 2 x 150 bp as stated by the authors;
+#   I could NOT independently confirm it from base_count / read_count because the ENA portal API began rate-
+#   limiting every request before I got that field - treat the 150 bp as the authors' claim, unverified
+#   against the deposit. AMPLICON / INSERT SIZE: NOT STATED anywhere in the paper. DO MATES OVERLAP? Yes,
+#   and this is settled by the authors' own processing rather than by a stated insert size: "Paired-end
+#   reads were overlapped, and an error-corrected consensus was taken by PEAR" - PEAR only produces a merged
+#   consensus for pairs that genuinely overlap, and their public pipeline file is literally named
+#   tileseq_overlap_map_pearbwa.snakefile. With 2 x 150 bp over a tile averaging ~165 bp of coding sequence
+#   the overlap will be large, comfortably above vsearch's 10 bp minimum, so vsearch merging should behave.
+#   That inference about the SIZE of the overlap is mine; the FACT of overlap is the authors'.
+#
+# ROLE MAPPING:
+#   ONE PIPELINE RUN PER TILE - six runs, not one. nf-core/deepmutscan takes a single contiguous
+#   --reading_frame inside a single --fasta, so a 6-tile design cannot be expressed as one run; build six
+#   samplesheets (tile 1..6), each with its own fasta and reading_frame, and merge the six variant/score
+#   tables afterwards. Within each tile the roles are unambiguous because the ENA sample titles spell them
+#   out: role 'input' = the "passage 0" run, role 'output' = the "passage 2" run of the SAME replicate
+#   number, replicate = the #1/#2/#3 in the sample title. Role 'wildtype' = NONE: the deposit is exactly 6 x
+#   3 x 2 = 36 runs with nothing spare, so no sequenced unmutated-template library exists and the wildtype
+#   role must be left empty. The six pairings, input -> output, all verified against sample_title: TILE 1
+#   rep1 SRR36329841 -> SRR36329838; rep2 SRR36329840 -> SRR36329837; rep3 SRR36329839 -> SRR36329836. TILE
+#   2 rep1 SRR36329835 -> SRR36329832; rep2 SRR36329834 -> SRR36329831; rep3 SRR36329833 -> SRR36329830.
+#   TILE 3 rep1 SRR36329829 -> SRR36329826; rep2 SRR36329828 -> SRR36329825; rep3 SRR36329827 ->
+#   SRR36329824. TILE 4 rep1 SRR36329823 -> SRR36329822; rep2 SRR36329821 -> SRR36329820; rep3 SRR36329819
+#   -> SRR36329818. TILE 5 rep1 SRR36329817 -> SRR36329816; rep2 SRR36329815 -> SRR36329814; rep3
+#   SRR36329813 -> SRR36329812. TILE 6 rep1 SRR36329811 -> SRR36329810; rep2 SRR36329809 -> SRR36329808;
+#   rep3 SRR36329807 -> SRR36329806. MUST BE SPLIT ACROSS SEPARATE RUNS: the six tiles (different amplicons,
+#   different reading frames). MUST NOT be split: the three replicates within a tile - keep them in one
+#   samplesheet so --fitness can rescale per replicate.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   SIX params.yaml files, one per tile. Everything below is fixed except --fasta and --reading_frame, which
+#   cannot be written today.
+#   BLOCKED, per tile:
+#   fasta: CANNOT BE SET. The pipeline wants the sequenced construct = the tile amplicon plus about one read
+#   length (~150 bp) of flank each side. Two pieces are missing. (i) The tile boundaries: "The cDNA was
+#   divided into 6 tiles (Supplementary Table 3)" and that table is unreachable; nothing in the deposit, the
+#   BioProject record or github.com/kitzmanlab/tileseq carries the coordinates. (ii) For the two TERMINAL
+#   tiles only, the flanks are vector, not cDNA: the amplicon runs off the 5' end of the ATG (tile 1) and
+#   off the 3' end of the stop (tile 6) into pCW57.1 / pCW57-MCS1-P2A-MCS2 (Hygro), Addgene #80922, whose
+#   complete sequence Addgene releases only to logged-in users (the public page offers a PNG map), and the
+#   authors' exact cloning junctions into the MCS are not published either. IMPORTANT MITIGATION: for the
+#   four INTERNAL tiles the flanks are simply more RAD51D cDNA, so once the boundaries are known their
+#   fastas are fully derivable from GenBank NM_002878.4 alone - no vector sequence needed. So the single
+#   highest-value thing to ask the user for is the tile coordinate table; the vector sequence is only needed
+#   for tiles 1 and 6.
+#   reading_frame: CANNOT BE SET, for the same reason. Once the boundaries are known it is the 1-based span
+#   of that tile's mutagenised codons within its fasta, must be divisible by 3, and must be in frame with
+#   the NM_002878.4 CDS (CDS codon 1 = the ATG). Roughly 55 codons / ~165 bp per tile if the tiles are
+#   equal, which is NOT stated.
+#   FALLBACK IF THE TABLE NEVER ARRIVES: give all six runs the SAME fasta - the whole construct, i.e. the
+#   full 984 bp RAD51D CDS plus >=150 bp of real vector flank each side - and the same reading_frame (the
+#   full 1-984 CDS span within it), then merge the six per-run count tables, taking each tile's codons only
+#   from its own run. Each run will report coverage only where its reads land, so the tiles self-partition.
+#   This still needs the pCW57.1 flanks, so it does not remove the Addgene dependency, and it loses the per-
+#   tile QC that separate runs give you. State it as a deviation if used.
+#   SET THESE, identical for all six tiles:
+#   mutagenesis_type: nnn # "each codon was sequentially replaced by an 'NNN' randomer"
+#   custom_codon_library: null # not needed; nnn is a built-in scheme
+#   error_correction: false_doubles # the default, and correct here: the library is one codon per clone by
+#   design, and NO unmutated-template library was deposited (36 runs = 6 tiles x 3 reps x 2 timepoints
+#   exactly), so 'wildtype' is not available
+#   fitness: default rescaling (do NOT fall back to centre-only). Both anchors exist in the library:
+#   synonymous variants from NNN, and nonsense variants, and the authors themselves anchor on exactly these
+#   - "scaled and shifted to center synonymous scores at 0, and nonsense scores at -1". Re-analysed scores
+#   will therefore be on the same scale as the published ones.
+#   min_flank: 2 # default, fine
+#   min_counts: 10 # default. Keep it, but see published_scores: the authors used <=100 CPM at P0 as their
+#   own exclusion, so re-apply that filter (or intersect) before correlating against their scores
+#   pdb: optional, and worth using - the paper cites PDB 8GBJ and 9SVX for RAD51D in the BCDX2 complex, so
+#   structural annotation is available
+#   dimsum / mutscan: optional comparators; no reason to skip them
+#   CHECK BEFORE TRUSTING THE DEFAULT:
+#   base_qual: 40 is the default and I would NOT change it blind. These are Element AVITI reads, not
+#   Illumina, and AVITI quality encoding differs from Illumina's; verify empirically that a Q>=40 per-base
+#   filter does not throw away a large fraction of otherwise good bases on this data before committing. Flag
+#   it either way in the run notes - this is the one default most likely to misbehave on a non-Illumina
+#   platform, and it is also the reason this study is worth running as a platform stress test.
+#   vsearch merging: expected to work. Mates do overlap - the authors merged with PEAR ("Paired-end reads
+#   were overlapped, and an error-corrected consensus was taken by PEAR"), which only emits a consensus for
+#   genuinely overlapping pairs - but the amplicon size is NOT STATED, so confirm the merge rate on tile 1
+#   before launching all six.
+#   indels: the pipeline discards indel-containing alignments; the authors do the same (their repo has
+#   src/tileseq/align/filt_indel_mask_aligns_PE.py), so this is not a divergence.
+#   SAMPLESHEET: see role_mapping for all 36 accessions already paired input (passage 0) -> output (passage
+#   2) by replicate within each tile, with the wildtype role left empty.
+#
+# LIBRARY DESIGN:
+#   METHOD: comprehensive single-codon saturation mutagenesis of the whole ORF, built tile-wise as a
+#   synthetic oligo pool. Verbatim: "each codon was sequentially replaced by an 'NNN' randomer"; "The cDNA
+#   was divided into 6 tiles (Supplementary Table 3)"; the oligo pool was amplified with tile-specific
+#   primers and cloned into the "'Tet-On' inducible lentiviral expression construct (pCW57.1; Addgene
+#   #80922)". CODON SCHEME: NNN - all 64 codons at each position, which is the broadest of the programmed
+#   schemes and maps directly onto --mutagenesis_type nnn. MUTATIONS PER CLONE: one codon, by construction
+#   ("sequentially replaced" one codon at a time in the oligo design), which is what makes the default
+#   --error_correction false_doubles legitimate. COVERAGE: "obtained 97.6% coverage of 6,888 possible
+#   single-codon variants", i.e. 328 positions x 21 amino-acid outcomes. SYNONYMOUS VARIANTS: present and
+#   used as the neutral anchor - NNN necessarily produces synonymous codons, and the authors scale on them:
+#   "scaled and shifted to center synonymous scores at 0, and nonsense scores at -1". STOP VARIANTS: present
+#   and used as the damaging anchor, same quote; the synonymous-versus-nonsense separation is quantified as
+#   "area under the precision-recall curve, prAUC=1.00". So both anchors nf-core/deepmutscan's --fitness
+#   needs are physically in the library. WHAT IS NOT STATED: the number of codons per tile, the tile
+#   boundaries, the amplicon lengths, the oligo lengths, the primer sequences, the library complexity in CFU
+#   or clones, and the bottleneck at transduction. All of those sit in Supplementary Table 3 (preprint) /
+#   the Supplementary Data files (Nat Commun), none of which I could retrieve.
+#
+# PUBLISHED SCORES:
+#   WHERE THEY LIVE: supplementary tables, not a repository. In the preprint the function scores and the
+#   ClinVar comparison are cited as "(Supplementary Tables 4,5)"; in the Nature Communications version the
+#   equivalents are Supplementary Data 1-4, with the Fig. 2 legend stating "Source data are provided in
+#   Supplementary Data 3". No MaveDB score set exists for RAD51D as far as I could find, and the GEO cross-
+#   reference GSE312720 (which may carry processed count or score matrices) could not be opened. I could not
+#   download any of these files: the bioRxiv supplementary-material page returned client_error and the
+#   Springer static-content ESM host is robots_disallowed. WHAT THE SCORE MEANS: a per-variant olaparib-
+#   selection fitness score, negative = depleted = loss of function - "with negative scores indicating
+#   variants that became depleted during olaparib treatment". NORMALISATION: computed by Rosace, then
+#   anchored on the library's own internal controls - "processed by Rosace" and "scaled and shifted to
+#   center synonymous scores at 0, and nonsense scores at -1". This is the same two-anchor convention nf-
+#   core/deepmutscan's --fitness uses (synonymous proxy + stop anchor), so re-analysed scores should be
+#   directly comparable in sign and scale to the published ones without extra rescaling. CLASSIFICATION ON
+#   TOP OF THE SCORE: "Variants were classified as neutral (NEU), intermediate (INT), or loss-of-function
+#   (LOF)", with LOF defined as a "function score below -0.446". FILTER APPLIED BY THE AUTHORS, AND A
+#   COMPARABILITY CAVEAT: "Variants with low initial abundance (<=100 counts per million at timepoint P0"
+#   were excluded. That is a frequency-based threshold, whereas nf-core/deepmutscan's default --min_counts
+#   10 is an absolute count threshold; a re-analysis at the default will retain many variants the authors
+#   dropped, so any score-vs-score correlation must be computed on the intersection or the authors' CPM
+#   filter re-applied, or the comparison will look worse than it is.
+#
+# CLINICAL LABELS:
+#   ClinVar, downloaded by the authors on "9/28/2025". Counts and performance, verbatim: "We identified 211
+#   unique variants at the protein level"; "all 37 pathogenic or likely pathogenic (P/LP) variants scored as
+#   LOF"; "all 174 benign or likely benign (B/LB) variants scored as NEU" (37 + 174 = 211, so the benchmark
+#   set is fully labelled with no intermediate clinical class). The BioProject description adds "validated
+#   across 70 clinical variants" and "The resulting variant-to-function map perfectly separates known
+#   pathogenic and benign variants". CAREFUL WITH THE ONE AUC IN THE PAPER: "area under the precision-recall
+#   curve, prAUC=1.00" is reported for SYNONYMOUS VERSUS NONSENSE variants - it is an internal assay-quality
+#   metric, NOT a clinical-label ROC. No ROC curve, no clinical AUC, no sensitivity and no specificity
+#   values are reported; the clinical claim is the categorical 37/37 and 174/174 separation above. The paper
+#   also notes an independent RAD51D saturation genome editing map as "Casedei et al., in preparation"
+#   (spelled thus), with no accession or link.
+#
+# WHAT IT ADDS TO THE SET:
+#   Four things it adds that nothing else in that set does, and two reasons to be sceptical. ADDS: (1) A
+#   SMALL-MOLECULE RESPONSE SELECTION IN HUMAN CELLS. The set already has human readouts, but they measure
+#   different things: HAP1 saturation genome editing measures endogenous essentiality, mammalian FACS sort-
+#   seq measures abundance or a reporter, Roth TileSeq measures complementation of a yeast or cellular
+#   growth defect. This is a chemogenomic selection - 250 nM olaparib for two passages - so the phenotype is
+#   drug sensitivity in a BRCA-pathway gene, which is the clinically actionable axis for PARP inhibitors and
+#   is not represented. (2) A NON-ILLUMINA PLATFORM. All 36 runs are Element AVITI, 2 x 150 bp. Every other
+#   study in the set is Illumina. That makes this the only dataset that tests whether the pipeline's
+#   platform-sensitive defaults - above all --base_qual 40 - and vsearch merging survive a different base-
+#   caller and quality model. For a pipeline-benchmarking set that is worth as much as the biology. (3) A
+#   SECOND, INDEPENDENT MAP OF THE SAME GENE TO CALIBRATE AGAINST. The paper itself cites a RAD51D
+#   saturation genome editing map as "Casedei et al., in preparation", and there is now a separate preprint,
+#   "Saturation Genome Editing reveals the functional impact of RAD51D and XRCC2 variants" (bioRxiv doi
+#   10.64898/2026.06.12.731983). Since the set already contains HAP1 SGE, RAD51D becomes the one gene where
+#   you can put an exogenous cDNA-complementation DMS and an endogenous-locus SGE map side by side on the
+#   same positions - the single most informative comparison in variant-effect benchmarking, and the one that
+#   tells you whether assay architecture or biology drives disagreement. (4) A 6-TILE DESIGN WITH A FULLY
+#   REGULAR, SELF-DOCUMENTING DEPOSIT. 36 runs named "RAD51D tile N replicate #M passage 0|2" with no
+#   stragglers is the cleanest tiled-design test case you will get for the multi-run-then-merge workflow,
+#   and it also covers a protein class the set is thin on: a RAD51 paralogue acting inside an obligate
+#   heterotetramer (BCDX2), where loss of function can mean loss of a protein-protein interface rather than
+#   loss of catalysis - the paper separates DNA-binding/ATPase-core defects from RAD51D-RAD51C interface
+#   defects. BE HONEST ABOUT WHAT IT DOES NOT ADD: structurally this is a tiled direct-amplicon DMS with
+#   matched input/output and synonymous/nonsense anchors - the same shape as the Roth-lab TileSeq entry, and
+#   from the pipeline's point of view it exercises the same code path. It is not a new assay architecture;
+#   it is a new organism/assay/platform/gene combination on a familiar architecture. And it is NOT cheap:
+#   the single missing item, the tile coordinate table, blocks all six runs, and getting it means a
+#   supplementary-file download I could not perform or an email to the authors. If the set needs one more
+#   mammalian growth-competition entry and nothing else, a study whose construct is published would be a
+#   better use of the slot.
+#
+# BLOCKERS:
+#   ONE HARD BLOCKER, plus two things to verify. (1) THE TILE COORDINATES - this is the whole blocker. The
+#   paper says only "The cDNA was divided into 6 tiles (Supplementary Table 3)". Without that table there is
+#   no --fasta and no --reading_frame for any tile, so nothing can be launched. The user must supply either:
+#   the tile boundary table itself (Supplementary Table 3 of the bioRxiv preprint, or the corresponding
+#   Supplementary Data file of Nat Commun 17:11324), or the tile-specific PCR primer sequences, or simply
+#   six FASTA files. I could not get it: bioRxiv's supplementary-material page returns client_error,
+#   Springer's static-content ESM host is robots_disallowed, GEO GSE312720 and its FTP listing are
+#   robots_disallowed, and the authors' GitHub repo (kitzmanlab/tileseq) holds only generic pipeline code
+#   with no RAD51D config. A download of one supplementary file by the user fixes this completely. (2) THE
+#   VECTOR FLANKS, needed for tiles 1 and 6 only. Their amplicons extend past the ATG and past the stop into
+#   pCW57.1 / pCW57-MCS1-P2A-MCS2 (Hygro), Addgene #80922. Addgene's page states the full sequence requires
+#   a log-in, and the authors' exact cloning junctions into the MCS are not published. The user needs the
+#   Addgene GenBank file (free, but behind registration) plus the junction, or a plasmid map from the
+#   authors. Tiles 2-5 need nothing beyond GenBank NM_002878.4, so four of six runs unblock on item (1)
+#   alone. (3) VERIFY, DO NOT ASSUME: the 2 x 150 bp read length is the authors' statement and I could not
+#   cross-check it against ENA base_count (the ENA portal API rate-limited me out); the amplicon/insert size
+#   is NOT STATED at all, so confirm the vsearch merge rate on one tile before launching six; and
+#   --base_qual 40 is an Illumina-shaped default being applied to Element AVITI reads, so check the fraction
+#   of bases it discards before trusting it. (4) NOT A BLOCKER, BUT RECORD IT: no unmutated-template
+#   (wildtype-role) library was deposited, so --error_correction wildtype is unavailable and false_doubles
+#   is the only defensible choice; and the authors' own <=100 CPM-at-P0 exclusion differs from --min_counts
+#   10, so re-apply it before any score-vs-score comparison. (5) MINOR: the preprint has no data-
+#   availability statement whatsoever, so the accession here was recovered by independent repository search
+#   - if the published Nat Commun data-availability statement names a different or additional accession,
+#   that should be reconciled, but I could not read it (nature.com truncates before Methods, the PDF and
+#   both europepmc.org article pages error, and the Europe PMC fullTextXML endpoint returned a server error
+#   then rate-limited).
+#
+
+# ==========================================================================
+#              MINED FROM THE SUPPLEMENT BUNDLE, 23 Nov 2026
+# Full record, analyst + adversarial verifier: ../mined/X39_RAD51D.md
+#
+# REQUIREMENT 5 IS MET - this study moves from NEEDS-USER-INPUT to RUNNABLE.
+#   The published per-variant function scores are in the one supplement file:
+#     41467_2026_77941_MOESM3_ESM.xlsx :: sheet "Sup. Data 3 MAVE Scores - All " (TRAILING SPACE in the
+#     sheet name - it will bite any script that strips it), header row 14, data rows 15-6902.
+#   Verified row structure (the verifier's count, not the analyst's): 6,888 data rows = 328 positions x
+#   21 amino-acid outcomes, every position with exactly 21 rows, aa_mut alphabet *ACDEFGHIKLMNPQRSTVWY.
+#   Identifier columns: HGVSp (p.Met1Ala), variants (M1A), or aa_num + aa_ref + aa_mut.
+#   Score column: aascore, non-empty in 6,723 rows; that row set is exactly pass_cpm_filter == True.
+#   varclass: MIS 6,232 / NON 328 / SYN 328. funclass: NEU 3,527 / LOF 1,335 / INTns 1,277 / INT 546 /
+#   LOFns 38 / empty 165.
+#   NOTE for the ROC work: 127 of the 317 observed synonymous variants that have a prefilter value were
+#   dropped by the authors' own CPM filter, so only 190 synonymous variants carry a final score.
+#
+# REFERENCE, reconstructed from the same file, route 1 of AGENT_RUNBOOK 3.4.
+#   Sheet "Sup. Data 2 MAVE SNVs " gives every SNV with genomic position, ref and alt plus HGVSc/HGVSp,
+#   so the ref base at each position IS the sequence. Result: 987 nt, ATG...TGA, 329 codons = 328 sense
+#   + stop, no internal stop. At ref/X39_RAD51D_refs/X39_RAD51D_CDS.fa.
+#   The header says transcript=NM_002878.4_CDS_per_authors; the verifier is right that the accession
+#   appears nowhere in the workbook, so treat the transcript LABEL as unconfirmed. The 987 nt itself is
+#   established, which is all --fasta needs.
+#
+# PER-TILE READING FRAMES (from the `tile` column of Sup. Data 3; all divisible by 3).
+#   Run one pipeline job per tile against the same CDS FASTA:
+#     tile01 1-138    (codons 1-46)     tile04 418-606  (codons 140-202)
+#     tile02 139-279  (codons 47-93)    tile05 607-795  (codons 203-265)
+#     tile03 280-417  (codons 94-139)   tile06 796-984  (codons 266-328)
+#   Also at ref/X39_RAD51D_refs/X39_RAD51D_tile_frames.tsv.
+#   FLANK WARNING: tile01 starts at base 1 and tile06 ends at the last coding base, so those two have
+#   0 and 3 nt of flank. Since the pipeline moved to bwa-mem3 with `--fast -L 100 -O 12,12 -B 3` it no
+#   longer soft-clips, so tiles 1 and 6 need the vector flank added before they will run cleanly. The
+#   flank is NOT in this supplement. Tiles 2-5 have 138 / 279 / 381 / 192 nt on the tighter side - ample.
+#
+# LIBRARY: declared NNN, so mutagenesis_type stays `nnn` and custom_codon_library stays null. CSVs were
+#   built anyway for the feasibility measurement and are at ref/X39_RAD51D_refs/codon_libraries/.
+#   HONESTY NOTE the verifier is right about: for an NNN library the 14.3 / 42.9 / 42.9 split is
+#   ARITHMETIC (9, 27 and 27 of the 63 non-WT codons), not a measurement of this study's design. The
+#   bundle contains no oligo table, so NNN itself rests on the stub and dossier, not on a design file.
+#   error_correction `false_doubles` therefore stands on the declared scheme: 85.7% at 2-3 nt, INFORMATIVE.
+#
+# STILL OPEN
+#   1. Vector flank for tiles 1 and 6 (see above) - the only thing stopping all six tiles running.
+#   2. Amplicon / insert size is stated nowhere, so measure the vsearch merge rate on one tile first.
+#   3. --base_qual 40 on Element AVITI reads is still an unverified Illumina-shaped default.
+#   4. The replicate structure (3 x 2 timepoints x 6 tiles = 36 runs) is inherited from the stub; this
+#      bundle has no run metadata at all and cannot confirm it.

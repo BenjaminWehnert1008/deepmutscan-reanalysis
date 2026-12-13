@@ -1,0 +1,568 @@
+# nf-core/deepmutscan params for X22 — Human SLC22A1 / OCT1 (organic cation transporter 1), UniProt O15245 (S22A1_HUMAN
+# Yee SW, Macdonald CB, Mitrovic D, Zhou X, Koleske ML, Yang J, Buitrago Silva D, Rockefeller Grimes P, Trinidad DD, More SS, Kachuri L, Witte JS, Delemotte L, Giacomini KM, Coyote-Maestas W. "The full 
+#
+# COMPATIBILITY / TRIAGE VERDICT: MEDIUM - include it, with two declared gaps and one derived role mapping.
+
+All three inclusion gates pass cleanly, and they pass on repository evidence rather than prose. (1) Raw paired-end reads ARE deposited: 23 runs under PRJNA980726, all PAIRED, 2x151, NovaSeq 6000, confirmed in both the SRA run table and the ENA portal. (2) Variant identity IS inside the read: a whole-ORF amplicon is tagmente
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+# !! THE THREE HARD PARAMETERS ARE ALL RECOVERABLE FROM THE AUTHORS' REPO — NOT FILL_ME. !!
+#   github.com/odcambc/OCT1_DMS (archived at Zenodo 10.5281/zenodo.10909291) contains:
+#     refs.fasta                        -> the OCT1_ref record = --fasta  (route 1, the highest-yield
+#                                          route in this set; the same route settled X10 and X9)
+#     config_files/oct1.yaml            -> the offset and the 11 sub-library boundaries
+#                                          = --reading_frame, and the file-to-experiment map
+#     oligos/OCT1_oligos.csv (11,572)   -> = --custom_codon_library, one designed codon per variant
+#     designed_variants/oct1_variants.csv -> the derived per-variant table to check the CSV against
+#   Verify refs.fasta's OCT1_ref against the oct1.yaml offset before use, and record both in
+#   provenance.yaml. Do not treat the repo as authoritative without that check.
+#
+fasta: ./ref/X22_OCT1_refs/X22_OCT1_ref.fa   # RESOLVED 23 Nov 2026 - the OCT1_ref record of refs.fasta
+                                  # in github.com/odcambc/OCT1_DMS, used unchanged. See ref/X22_OCT1_refs/README.md.
+reading_frame: "42-191"           # RESOLVED - tile 1. ONE RUN PER TILE:
+                                  #   tile  1  "42-191"  res 2-51  codon +1
+                                  #   tile  2  "192-344"  res 52-102  codon +51
+                                  #   tile  3  "345-497"  res 103-153  codon +102
+                                  #   tile  4  "498-650"  res 154-204  codon +153
+                                  #   tile  5  "651-797"  res 205-253  codon +204
+                                  #   tile  6  "798-950"  res 254-304  codon +253
+                                  #   tile  7  "951-1100"  res 305-354  codon +304
+                                  #   tile  8  "1101-1250"  res 355-404  codon +354
+                                  #   tile  9  "1251-1400"  res 405-454  codon +404
+                                  #   tile 10  "1401-1550"  res 455-504  codon +454
+                                  #   tile 11  "1551-1700"  res 505-554  codon +504
+                                  # The CONSTRUCT ORF is nt 39-1781: 580 codons + stop, LONGER than OCT1
+                                  # because residues 1-554 are OCT1 and the rest is a linker plus the shared
+                                  # C-terminal tag that ends ...SLRWWMHVSWS* (the same tag appears on
+                                  # TRPV1_ref, Kir21_ref, MOR_ref and Met_ref in that file). Using the whole
+                                  # construct ORF keeps pipeline codon number = construct residue number.
+                                  # VERIFIED 23 Nov 2026: 0 internal stops; the repo's own 551 aa protein file
+                                  # data/sequences/OCT1_ref.fasta matches the ORF translation over ALL 551
+                                  # residues with 0 mismatches; and the wild-type residue implied by every one
+                                  # of the 11,029 designed variant names matches it too - 0 mismatches. The 11
+                                  # chunk boundaries reproduce oct1.yaml's chunk_starts/chunk_ends exactly.
+mutagenesis_type: custom
+custom_codon_library: ./ref/X22_OCT1_refs/codon_libraries/X22_OCT1_tile1_codons.csv   # RESOLVED 23 Nov 2026
+                                  # ONE PER TILE, from designed_variants/oct1_variants.csv - the authors' own
+                                  # designed codon at each position (19-20 per position). 543 further designs
+                                  # are indels and are out of scope, since deepmutscan drops indels.
+error_correction: false_doubles   # RE-CORRECTED 23 Nov 2026 back to false_doubles. The previous note,
+                                  # kept below struck through, reasoned from "designed, not degenerate" to
+                                  # "false_doubles cannot engage". That inference is wrong: what the estimator
+                                  # needs is not degeneracy but MULTI-NUCLEOTIDE codon changes, because it fits
+                                  # on reads carrying one 2-3 nt codon change plus one 1 nt change (verified in
+                                  # error_correction_false_doubles.R, dev @ 382a91a; runbook 3.8).
+                                  # MEASURED from this library's own designed codons: 84.2% of the 10,992
+                                  # designed codons differ from wild type at 2 or 3 nucleotides (1 nt 15.8%,
+                                  # 2 nt 42.1%, 3 nt 42.1%). DIMPLE is therefore an unusually GOOD substrate -
+                                  # better than a degenerate NNK library. Set --false_doubles_codon_window to
+                                  # the tile's codon count (49-51) rather than leaving it at the default 40.
+                                  # ~~This is a DESIGNED oligo library, not a degenerate-codon one, so
+                                  # false_doubles cannot engage~~ - superseded, see above.
+#
+# !! ROLE MAPPING WARNING: THE PRE-SELECTION SAMPLES WERE NEVER DEPOSITED. !!
+#   All four pre-selection samples (S416-S419) are absent from SRA, as is the whole drug-free control
+#   arm (cy2, cy4, cy6) and cy7c. They exist only as processed GATK count tables in the repo.
+#   Consequence per arm:
+#     FUNCTION / cytotoxicity arm: RUNNABLE. Use the earliest timepoint cy1 (a,b,c) as `input` and
+#       cy3 / cy5 / cy7 as `output`. That is a derivation, not the authors' design — record it in
+#       provenance.yaml and say so in the manuscript.
+#     ABUNDANCE / FACS arm: the four gfp bins can each be an `output`, but there is NO deposited
+#       presort to serve as `input`. Do not invent one. Either report this arm as deposit-incomplete
+#       or ask the authors for the presort FASTQs.
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   RAW READS: SRA BioProject PRJNA980726 = SRA study SRP441368. 23 runs, SRR24837744-SRR24837766, all
+#   PAIRED, all Illumina NovaSeq 6000, all avgLength 302, SampleName 'OCT1_library' on every run, released
+#   2023-06-21.
+#   Run-to-sample mapping (library_name, identical in ENA and the SRA run table):
+#   ABUNDANCE / sort bins (12): SRR24837763 gfp1a, SRR24837762 gfp1b, SRR24837761 gfp1c, SRR24837760 gfp2a,
+#   SRR24837759 gfp2b, SRR24837758 gfp2c, SRR24837757 gfp3a, SRR24837752 gfp3b, SRR24837753 gfp3c,
+#   SRR24837756 gfp4a, SRR24837744 gfp4b, SRR24837745 gfp4c.
+#   FUNCTION / cytotoxicity (11): SRR24837766 cy1a, SRR24837765 cy1b, SRR24837754 cy1c, SRR24837746 cy3a,
+#   SRR24837747 cy3b, SRR24837748 cy3c, SRR24837749 cy5a, SRR24837750 cy5b, SRR24837755 cy5c, SRR24837751
+#   cy7a, SRR24837764 cy7b.
+#   NOT DEPOSITED: cy7c (the third replicate of the final timepoint), the whole even-numbered cy series
+#   (cy2, cy4, cy6 - the drug-free control arm), and all four pre-selection samples (S416-S419). Those eight
+#   samples exist only as processed GATK count tables in the authors' repository.
+#   CODE AND PROCESSED DATA: https://github.com/odcambc/OCT1_DMS , archived at Zenodo DOI
+#   10.5281/zenodo.10909291 (badge in the README). Contents: refs.fasta (the reference records, including
+#   OCT1_ref), config_files/oct1.yaml (offset, 11 sublibrary boundaries, the file-to-experiment map),
+#   oligos/OCT1_oligos.csv (the complete 11,572-oligo order), designed_variants/oct1_variants.csv (derived
+#   per-variant table with the designed codon), gatk_output/OCT1/*.variantCounts (per-sample GATK tables for
+#   all 31 processed samples), data/, Figures/, Plotting/, and the three analysis scripts dms_analysis.py,
+#   process_oligo_list.py, process_variants.py.
+#   MaveDB: NONE FOUND. See accession_check. Addgene: no plasmids are publicly available for this article.
+#   The reference FASTA is at https://raw.githubusercontent.com/odcambc/OCT1_DMS/main/refs.fasta , record
+#   'OCT1_ref'.
+#
+# ACCESSION CHECK:
+#   WHAT I OPENED, AND WHAT EACH SHOWED.
+#   1. trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA980726 -> full run table, 23 rows,
+#   SRR24837744-SRR24837766, with LibraryName populated on every row (gfp1a..gfp4c, cy1a..cy7b), avgLength
+#   302, LibraryLayout PAIRED, Platform ILLUMINA, Model Illumina NovaSeq 6000, SampleName OCT1_library,
+#   SRAStudy SRP441368, BioProject PRJNA980726, ReleaseDate 2023-06-21.
+#   2. ENA portal API filereport (result=read_run, fields including library_name, library_layout,
+#   read_count, base_count, instrument_model). This endpoint returned RATE_LIMIT_EXCEEDED on five separate
+#   attempts before succeeding on the sixth; I retried rather than concluding anything from the failures, as
+#   instructed. It then returned all 23 rows, with library names and layouts identical to the SRA table,
+#   confirming the deposit independently and giving me read_count/base_count from which 2x151 follows
+#   arithmetically.
+#   3. github.com/odcambc/OCT1_DMS - root listing read with the web-fetch tool (Figures, Plotting,
+#   config_files, data, designed_variants, gatk_output/OCT1, oligos, dms_analysis.py, process_oligo_list.py,
+#   process_variants.py, refs.fasta, README.md, LICENSE). The GitHub MCP tool and api.github.com both
+#   REFUSED this repository ('not configured for this session'), and github.com/.../tree/... pages are
+#   robots-disallowed to the web-fetch tool. raw.githubusercontent.com is reachable by curl, so I pulled
+#   individual files by path: refs.fasta, README.md, the three scripts, config_files/oct1.yaml,
+#   designed_variants/oct1_variants.csv, oligos/OCT1_oligos.csv, and 21 of the per-sample
+#   gatk_output/OCT1/*.variantCounts tables (including all four pre-selection tables and the even-numbered
+#   cy control-arm tables whose reads are not deposited).
+#   4. rest.uniprot.org/uniprotkb/O15245.fasta -> canonical 554-aa SLC22A1 sequence, which I diffed against
+#   the translation of refs.fasta OCT1_ref nt 39-1700. Identical.
+#   5. MaveDB: api.mavedb.org/api/v1/publication-identifiers/PubMed/38703769 -> client_error, i.e. no
+#   publication record. This is the same endpoint shape that resolves for other studies in this set, so the
+#   negative is meaningful rather than a URL mistake. api.mavedb.org/api/v1/statistics/record/target-
+#   gene/names also returned client_error, and POST searches to api.mavedb.org are refused by the egress
+#   proxy for curl, so I could not do a gene-name sweep. Corroborating evidence that no score set was ever
+#   deposited: the preprint's own text leaves the MaveDB link as a literal placeholder, '<mave db link>',
+#   alongside '<repo link here>'. CONCLUSION: no MaveDB URN found; I am not inventing one.
+#   6. www.addgene.org/browse/pubmed/38703769 -> 'No plasmids are currently publicly available from Addgene
+#   for this article.' It did give the full published citation (Mol Cell. 2024 May 16;84(10):1932-1947.e10).
+#   So the landing-pad construct cannot be recovered from Addgene, not even behind a login.
+#   7. Europe PMC REST search on the DOI -> complete bibliographic record, PMCID PMC11382353, isOpenAccess
+#   N, inEPMC Y.
+#   8. COULD NOT READ, and this is the one real documentation gap: the published Molecular Cell STAR
+#   Methods. www.cell.com/molecular-cell/fulltext/S1097-2765(24)00323-X -> client_error;
+#   www.sciencedirect.com/science/article/pii/S109727652400323X -> client_error; the Europe PMC REST
+#   fullTextXML for PMC11382353 -> server_error on the first attempt and then RATE_LIMIT_EXCEEDED on four
+#   further attempts; europepmc.org/article/MED/38703769 and europepmc.org/articles/PMC11382353?pdf=render
+#   -> client_error; a v2 of the preprint does not exist (biorxiv .../543963v2 -> client_error). Everything
+#   in this record therefore comes from the bioRxiv v1 Methods (read in full, both the .full page and the
+#   .full.pdf, the latter in two offsets), the authors' repository, and the SRA/ENA run tables. The only
+#   thing the published Methods would have added is the explicit cy1..cy7 timepoint labelling, which I
+#   instead derived from the data - see role_mapping.
+#
+# READ LAYOUT:
+#   2 x 151 bp PAIRED-END, Illumina NovaSeq 6000. Not stated in the paper text ('paired-end mode' is all it
+#   says), so I derived it from the repository metadata two independent ways:
+#   - SRA run table (trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA980726): avgLength = 302 on
+#   every one of the 23 runs, LibraryLayout = PAIRED, Model = Illumina NovaSeq 6000.
+#   - ENA portal filereport: base_count/read_count = exactly 302.0 for every run (e.g. SRR24837766 cy1a:
+#   2,833,427,420 / 9,382,210 = 302.0; SRR24837761 gfp1c: 2,784,913,838 / 9,221,569 = 302.0). 302 = 151 +
+#   151.
+#   FRAGMENT GEOMETRY - this is the part that decides whether vsearch merging works, and it is GOOD. GATK
+#   AnalyzeSaturationMutagenesis reports, per read class, the mean length of reference actually covered. I
+#   computed the count-weighted mean of that column across 21 samples: 158.6 to 163.3 bp, with remarkable
+#   consistency (cy1a 158.6, cy7b 161.5, gfp1a 162.4, gfp4a 163.3, preA 162.2). Per-row percentiles: p10
+#   ~140 bp, median ~161-165 bp, p90 ~190 bp, max ~296-299 bp.
+#   So the tagmented inserts are mostly ~160 bp. With 2x151 reads that is roughly 140 bp of mate overlap -
+#   an order of magnitude more than vsearch's '--fastq_minovlen 10', and '--fastq_allowmergestagger' handles
+#   the sub-151 bp tail of the distribution. Only the thin tail above ~292 bp fails the 10 bp minimum.
+#   Merging is not a risk here.
+#   The real geometric consequence is different and must be declared: a merged fragment is ~160 bp = ~53
+#   codons of a 554-codon ORF, so each read pair reports on about one-tenth of the gene. The pipeline must
+#   treat codons outside a merged read's span as UNOBSERVED, not as wild-type and not as deleted. This is
+#   the same geometry as the tagmented-ORF TP53 screen already in the set, so it is a known quantity rather
+#   than a new risk.
+#
+# ROLE MAPPING:
+#   TWO RUNS. Samplesheet is (sample, type, replicate, file1, file2); every run below is paired-end, so
+#   file1/file2 are the _1/_2 FASTQs of that SRR.
+#   === RUN 1 - FUNCTION (SM73 cytotoxicity). This is the one I would actually run. ===
+#   cy1a input rep1 SRR24837766
+#   cy7a output rep1 SRR24837751
+#   cy1b input rep2 SRR24837765
+#   cy7b output rep2 SRR24837764
+#   cy1c input rep3 SRR24837754
+#   cy5c output rep3 SRR24837755 <- cy7c was never deposited; rep3's latest available timepoint is cy5c (96
+#   h), so either pair it as shown and accept a shorter selection for rep3, or drop rep3 and run two
+#   replicates.
+#   Intermediate timepoints, if a time course is preferred over a single endpoint: cy3a SRR24837746, cy3b
+#   SRR24837747, cy3c SRR24837748 (48 h); cy5a SRR24837749, cy5b SRR24837750 (96 h).
+#   === RUN 2 - ABUNDANCE (mNeonGreen sort-seq). Compromised, see blocker 2. ===
+#   gfp1a input rep1 SRR24837763 gfp4a output rep1 SRR24837756
+#   gfp1b input rep2 SRR24837762 gfp4b output rep2 SRR24837744
+#   gfp1c input rep3 SRR24837761 gfp4c output rep3 SRR24837745
+#   Unused in a two-type samplesheet: gfp2a SRR24837760, gfp2b SRR24837759, gfp2c SRR24837758, gfp3a
+#   SRR24837757, gfp3b SRR24837752, gfp3c SRR24837753.
+#   === HOW I ASSIGNED THE ROLES, since no text states them ===
+#   The paper gives the design (one flask doxycycline only, one flask SM73 1 uM + doxycycline, 144 h total,
+#   split every 48 h with cells collected at each split) which implies one shared baseline plus three
+#   timepoints in each of two arms = seven samples per replicate. The authors' config indeed names exactly
+#   cy1..cy7 per replicate. Which number is which is not stated, so I measured it: I downloaded 15
+#   cytotoxicity GATK count tables plus the pre-selection and sort-bin tables and computed the fraction of
+#   in-ORF reads in each variant class. SM73 is a cytotoxic OCT1 substrate, so loss-of-function variants
+#   must be ENRICHED over time under drug and flat without it, and the 543 designed single-codon deletions
+#   are the cleanest LOF marker in the library.
+#   sample deletion% synonymous% sample deletion% synonymous%
+#   cy1a 4.38 8.32 cy1b 4.69 8.31
+#   cy2a 4.39 8.42 cy2b 4.76 8.32
+#   cy3a 5.61 7.45 cy3b 6.30 7.08
+#   cy5a 8.01 6.31 cy4b 4.58 8.25
+#   cy6a 4.41 8.21 cy5b 8.03 6.32
+#   cy7a 11.65 5.21 cy6b 3.81 9.13
+#   cy7b 10.60 5.32
+#   cy4c 4.41 8.12 cy5c 10.17 5.70
+#   preA 4.10 8.47
+#   The odd-numbered samples rise monotonically in LOF (4.4 -> 5.6/6.3 -> 8.0 -> 10.6/11.7%) while the
+#   synonymous wild-type proxy falls in step (8.3 -> 7.1/7.5 -> 6.3 -> 5.2/5.3%); the even-numbered samples
+#   sit flat at the baseline value (3.8-4.8% deletions, 8.1-9.1% synonymous), indistinguishable from cy1 and
+#   from the pre-selection sample. Read: cy1 = shared t0; cy3/cy5/cy7 = SM73-treated at 48/96/144 h;
+#   cy2/cy4/cy6 = the doxycycline-only control arm. That also explains the deposit exactly - SRA contains
+#   cy1, cy3, cy5, cy7 and nothing else, i.e. the baseline plus the complete treated time course, 23 runs =
+#   12 sort bins + 11 cytotoxicity (cy7c missing). CONFIDENCE: high on the ordering (cy1 is the baseline,
+#   cy7 the strongest selection), medium on the literal hour labels.
+#   SORT-BIN ORDERING, derived the same way and also not stated: gfp1a has 12.24% synonymous and 1.42%
+#   deletion reads; gfp4a has 5.55% synonymous and 12.53% deletion reads. The wild-type-like synonymous
+#   population concentrates in gfp1 and destabilising single-codon deletions concentrate in gfp4, so gfp1 is
+#   the BRIGHTEST / highest-abundance bin and gfp4 the dimmest. Declaring them the other way round would
+#   invert every abundance score, so check this before trusting a run.
+#
+# REFERENCE (--fasta):
+#   --fasta: THE ORF IS PUBLISHED AND CERTAIN. THE VECTOR FLANKS ARE NOT. That split is the honest answer
+#   and it is the main thing standing between this study and a clean run.
+#   WHAT EXISTS. https://raw.githubusercontent.com/odcambc/OCT1_DMS/main/refs.fasta , record 'OCT1_ref',
+#   1789 bp. Within it the OCT1 ORF is nt 39-1700 (1662 bp, 554 codons), translating byte-identically to
+#   UniProt O15245. The ORF boundary is nailed down three independent ways: (i) the config's 'offset: 35'
+#   combined with the authors' indexing (codon p begins at 0-based index 35+3p, so codon 1 begins at index
+#   38 = 1-based nt 39); (ii) the wild-type codons printed in their GATK tables (1:ATG, 2:CCC, 3:ACC = Met-
+#   Pro-Thr); (iii) the UniProt diff. There is no ambiguity about the coding sequence at all.
+#   WHAT IS WRONG WITH IT. The 38 bp of 5' flank (TCCGCCTGACCTGTGACGTCAGATCCGGCCGTCTCACC) and the 89 bp of
+#   3' flank (GGGTCGAGACGTGCAACTAGGCTAGG...) are the PRE-GOLDEN-GATE DIMPLE TEMPLATE CASSETTE, not the
+#   integrated landing-pad construct. Both contain BsmBI sites - 'GGCCGTCTCACC' at the 5' end and
+#   'GGGTCGAGACG' at the 3' end - and Golden Gate removes exactly those on cloning. I did not infer this
+#   from the vector design; I proved it from the authors' own output. In EVERY sample, the single most
+#   abundant read class carries a fixed set of differences confined to the 5' flank: substitutions at
+#   reported positions 1, 2, 7, 8 and deletions of reported positions 10-23 and 37-41. Reported coordinates
+#   run +7 relative to refs.fasta (I verified the offset twice by matching reported reference bases to the
+#   record), so those deletions map to refs.fasta nt 3-16 and 30-34 - i.e. precisely the BsmBI recognition
+#   sites and their spacers. In-ORF positions (nt 39 onward) are clean. Reconstructing the junction from
+#   those differences gives a real 5' sequence of ...CGTCAGATCCGGC + CACC + ATG, i.e. a canonical GCCACCATG
+#   Kozak - but that is MY reconstruction from a count table, not a published sequence, and I am recording
+#   it as such.
+#   Two corollaries: (a) the GATK reference the authors actually ran was 7 bp longer at the 5' end than the
+#   record they published, so refs.fasta is not byte-identical to what produced their scores; (b) the 3'
+#   flank cannot be right either, since the real construct continues in frame into a linker and mNeonGreen
+#   (the ORF in refs.fasta has no stop codon after codon 554).
+#   WHY IT MATTERS CONCRETELY. The pipeline wants ORF plus ~1 read length (~151 bp) of real vector flank,
+#   and discards indel-containing alignments. Reads whose tagmentation breakpoint lands in the flank would
+#   carry apparent deletions against this reference and be thrown away, thinning coverage at codons 1-2 and
+#   553-554. We have 38 bp and 89 bp of flank, both wrong, where ~151 bp of correct flank is wanted.
+#   THREE WAYS FORWARD, best first. (1) Assemble the true flanks from the deposited reads themselves -
+#   entirely feasible, because the reads contain them and the GATK differences already tell you what they
+#   look like. (2) Ask the authors for the landing-pad construct map; it is not on Addgene for this paper.
+#   (3) Run with the ORF plus the reconstructed Kozak junction and accept thin terminal coverage, which is
+#   adequate for a first pass but should not be reported as a faithful reproduction.
+#
+# READING FRAME:
+#   39-1700, as a single contiguous 1-based span inside refs.fasta record 'OCT1_ref' exactly as published.
+#   Length 1662 bp = 554 codons, divisible by 3, no internal stop codon.
+#   Derivation, so it can be recomputed if the FASTA is rebuilt with corrected flanks: the ORF begins at the
+#   first ATG of OCT1_ref, 1-based nt 39 (38 bp of flank precede it), and the frame is [ORF_start,
+#   ORF_start+1661]. Independently confirmed by config_files/oct1.yaml's 'offset: 35' (the authors' codon p
+#   starts at 0-based index 35+3p, so codon 1 starts at index 38) and by the wild-type codons in their GATK
+#   tables.
+#   DO NOT extend the frame past 1700. nt 1701-1703 is GGG (Gly), not a stop, and the frame reads on for 26
+#   more codons before a stop at codon 581 - that readthrough is template-cassette sequence in the published
+#   record and linker+mNeonGreen in the real construct. Declaring 39-1743 or 39-1789 would both be wrong
+#   (and 1789-38 is not even divisible by 3).
+#   Position 1 (Met1) is inside the declared frame but carries no designed variant; the mutagenised span is
+#   codons 2-554.
+#
+# MUTAGENESIS TYPE:
+#   custom - with a per-position codon CSV. This is not a judgement call; it is forced by the library.
+#   WHY NOT a degenerate scheme. The library is 11,572 individually designed 230-nt oligos, each carrying
+#   ONE specific codon at ONE position. Declaring nnk, nns, nnh or nnn would open codons the library never
+#   made, which is precisely the failure the pipeline warns about, and it would do measurable damage here: I
+#   measured that 12-14% of single-codon read calls in every sample sit at codons that are NOT in the design
+#   (designed:non-designed ratio 6.0-7.0x). Those are oligo-synthesis and sequencing errors. A degenerate
+#   declaration keeps them as if they were library members; the custom declaration discards them, which is
+#   exactly what the authors themselves do ('Check if the nonsynonymous mutation is a designed one before
+#   adding ... If this codon wasn't one we designed, don't add it'). A degenerate declaration would also
+#   admit stop codons, and this library contains none at all.
+#   WHY NOT a single global codon table either: the designed codon for a given target amino acid ROTATES
+#   between synonymous alternatives from position to position (Ala is GCT at ~146 positions, GCA at ~139,
+#   GCG at ~137, GCC at ~129; Leu spans TTA/TTG/CTT/CTC/CTA/CTG). The table has to be per position.
+#
+# CUSTOM CODON LIBRARY:
+#   FULLY RECONSTRUCTIBLE, and I built it to prove it. 553 positions (2-554); 20 designed codons at the 522
+#   positions whose wild-type residue is not Met or Trp (19 missense + 1 synonymous), 19 at the 31 Met/Trp
+#   positions; 11,029 (position, codon) pairs in total - which is exactly the 11,029 'DMS' oligos in the
+#   order.
+#   RECIPE. Authoritative source: oligos/OCT1_oligos.csv. Each row is (name, 230-nt oligo); the name gives
+#   the position and the three-letter target residue (Oct1_DMS-<sublib>_<WT3><pos><MUT3>); the codon is read
+#   out of the oligo by locating the 15 nt of reference immediately 5' of that codon (from refs.fasta
+#   OCT1_ref at 0-based index 35+3*pos-15) inside the oligo and taking the next 3 nt. Faster but imperfect
+#   source: designed_variants/oct1_variants.csv already has a 'codon' column.
+#   ONE TRAP IN THE AUTHORS' DERIVED FILE, which you must fix rather than inherit: 39 rows of
+#   designed_variants/oct1_variants.csv have the integer '517' or '525' in the codon column instead of a
+#   codon. Their process_oligo_list.py splits each oligo on a 9-nt pre-codon context, and at positions K517
+#   and M525 that split failed, so the position number leaked into the codon field. Those variants were
+#   genuinely ordered. I recovered both from the oligo file using a 15-nt context: position 517 -> 20 codons
+#   {A GCT, C TGT, D GAT, E GAA, F TTT, G GGT, H CAT, I ATT, K AAA, L CTG, M ATG, N AAT, P CCC, Q CAA, R
+#   AGG, S TCA, T ACC, V GTC, W TGG, Y TAT}; position 525 -> 19 codons {A GCC, C TGC, D GAT, E GAA, F TTC, G
+#   GGT, H CAC, I ATA, K AAG, L TTG, N AAC, P CCA, Q CAA, R CGA, S TCG, T ACG, V GTC, W TGG, Y TAC} (no
+#   synonymous, because wild-type 525 is Met).
+#   If you build the CSV from the derived file alone you will silently drop 39 real variants and leave two
+#   positions with no codon set at all.
+#   Sanity property worth asserting after you build it: no position's codon set may contain TAA, TAG or TGA.
+#   I checked; none does.
+#
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/X22_OCT1_refs
+#   DIMPLE designed oligo pool - 21,980 designed codons: 15.8% sit 1 nt from wild type, 42.1% at 2 nt, 42.1% at 3 nt.
+#   VERDICT: INFORMATIVE. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so `false_doubles` has a real pool to fit on and IS the right primary setting.
+#   Report the corrected-vs-raw difference as a measurement, not as a cleanup step.
+# ERROR CORRECTION:
+#   false_doubles. The library is single-codon by design AND by measurement, which is the precondition the
+#   pipeline states, so the assumption holds: one oligo = one variant, the authors reject multi-substitution
+#   reads outright, and 81-91% of in-ORF reads carry exactly one changed codon (83-86% carry exactly one
+#   discontiguous mutation in the pre-selection and baseline samples). Observed doubles (~4% of reads) and
+#   triples (~2%) are read-level artefacts, exactly the population false_doubles exists to remove.
+#   wildtype is NOT AVAILABLE and must not be declared. It requires a sequenced unmutated template library,
+#   and no such sample exists: the four pre-selection samples (S416-S419) are the MUTAGENISED plasmid pool,
+#   not wild-type template - I confirmed that empirically, since each recovers 98-99% of the designed
+#   variants. There is no wild-type-only library anywhere in the deposit or the repository.
+#   none would be the wrong answer: one of the three assumptions does hold, so discarding the correction is
+#   a free loss. Use false_doubles.
+#
+# FITNESS AND SCALING:
+#   Switch it ON, but understand that it will CENTRE and not RESCALE, because one of the two anchors does
+#   not exist in this library. This is a definite prediction, not a worry.
+#   SYNONYMOUS PROXY: PRESENT AND STRONG. 522 designed synonymous variants, covering all 553 mutagenised
+#   positions except the 31 single-codon (Met/Trp) ones. They are real nucleotide changes and therefore
+#   distinguishable from wild-type in reads (e.g. P2P is designed as CCT against a wild-type CCC). Measured
+#   abundance: synonymous-class reads are 5.2-9.1% of in-ORF reads in the cytotoxicity samples, 8.1-9.0% in
+#   the pre-selection samples, and 12.2% in the brightest sort bin. Plenty of signal for a per-replicate
+#   proxy.
+#   STOP ANCHOR: ABSENT BY DESIGN. Zero of the 11,572 oligos encodes a stop; no per-position designed codon
+#   set contains TAA, TAG or TGA. Nonsense-class reads do appear in the data but at 0.32-0.50% of in-ORF
+#   reads in every single sample, flat across the selection, and they are oligo-synthesis and sequencing
+#   artefacts - the authors discard them as 'not part of the designed variants'. Anchoring a scale on that
+#   population would be anchoring on noise. Per the pipeline's own rule, --fitness will find the synonymous
+#   proxy, fail to find a stop anchor, and centre only.
+#   IF YOU WANT A SCALE, the natural loss-of-function anchor in this library is the 543 designed single-
+#   codon deletions, which behave exactly as an LOF class should (deletion-class reads rise monotonically
+#   from 4.4% at the baseline timepoint to 10.6-11.7% at 144 h of SM73, and reach 12.5% in the dimmest
+#   abundance bin). But the pipeline discards indel-containing alignments, so they are unavailable to it.
+#   Either accept centring only, or supply an external scale from the deletion class computed outside the
+#   pipeline.
+#   Replicates available for the per-replicate step: 3 for the abundance bins; 3 for cy1/cy3/cy5 and only 2
+#   for cy7.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   1. INDELS - declare the loss up front. 543 designed single-codon deletions (4.7% of the designed
+#   library) will be discarded, because indel-containing alignments are dropped. The read-level cost is not
+#   trivial and is sample-dependent: deletion-class reads are 4.4-4.8% of in-ORF reads in the baseline and
+#   control samples, 5.6-6.3% at 48 h, 8.0-10.2% at 96 h, 10.6-11.7% at 144 h of SM73, 1.4% in the brightest
+#   sort bin and 12.5% in the dimmest. So the pipeline will throw away a tenth of the informative reads in
+#   exactly the samples where selection is strongest. The paper's deletion arm cannot be reproduced at all.
+#   A further 1.0-1.6% of in-ORF reads are frameshift-class synthesis errors, which are correctly discarded.
+#   2. --base_qual - do NOT leave this at 40. These are NovaSeq 6000 data with RTA3 four-bin quality binning
+#   (Q12/Q23/Q37), so the maximum base quality present is 37 and a threshold of 40 would reject every base.
+#   Set it to 37 or lower.
+#   3. TAGMENTED PARTIAL COVERAGE - the one architectural caveat. A merged fragment covers ~160 bp = ~53 of
+#   554 codons, so each read pair is informative about one-tenth of the ORF. The pipeline must score only
+#   the codons a merged read actually spans and treat the rest as unobserved. Same geometry as the
+#   tagmented-ORF TP53 screen already in the set.
+#   4. COVERAGE IS GENUINELY COMPLETE, which is the reassuring half of point 3: in every sample I measured,
+#   per-codon depth is non-zero at all of codons 2-554 (zero uncovered codons), median ~1,100-2,000 reads
+#   per codon in the pre-selection samples and ~1,100-1,800 in the cytotoxicity baseline, p10/median ~0.4.
+#   There is no tiling gap and no sublibrary dropout.
+#   5. DESIGNED-VARIANT RECOVERY, as a QC target to check against: in the four pre-selection samples,
+#   98.1-99.3% of the 10,990 parseable designed substitution/synonymous variants are seen at >=1 read and
+#   94.1-97.5% at >=10 reads. If a pipeline run returns much less than that from the deposited samples,
+#   something is wrong with the reference or the codon table, not with the data.
+#   6. ONE RUN PER ASSAY. Two assays, one --fasta and one --reading_frame each, but different samplesheets
+#   and different interpretations. Do not pool the GFP bins with the cytotoxicity timepoints.
+#
+# LIBRARY DESIGN:
+#   A DESIGNED-OLIGO (DIMPLE) library, NOT a degenerate-codon library. This single fact drives
+#   --mutagenesis_type, and I settled it from the authors' own design file rather than from prose.
+#   oligos/OCT1_oligos.csv in the authors' repository is the complete order: 11,572 oligos, every one
+#   exactly 230 nt, named Oct1_<class>-<sublibrary>_<WT3><position><MUT3>, e.g. 'Oct1_DMS-1_Pro2Cys' and
+#   'Oct1_DMS-11_Lys517Cys'. My audit of that file:
+#   - 11,029 'DMS' oligos = 10,507 missense (553 positions x 19 non-wild-type amino acids, exactly) + 522
+#   synonymous.
+#   - 543 'delete' oligos = single-codon deletions.
+#   - ZERO insertion oligos. (DIMPLE can make G/GS/GSG insertions and the authors' parser handles them, but
+#   the OCT1 order contains none: grep for '_insert-' returns 0.)
+#   - ZERO stop-codon oligos. No oligo name contains Ter/Stp/Stop/Amber/Ochre/Opal, and no per-position
+#   designed codon set contains TAA, TAG or TGA.
+#   - Total 11,572 designed variants. Arithmetic closes exactly: 553x19 = 10,507, +522 = 11,029, +543 =
+#   11,572. The paper reports scoring '11,213 variants of OCT1', i.e. slightly fewer than designed,
+#   consistent with incomplete recovery of some variants.
+#   WHY THERE ARE 522 AND NOT 553 SYNONYMOUS VARIANTS: exactly 31 positions have no synonymous variant, and
+#   I checked every one of them - they are the 18 Met and 13 Trp positions in codons 2-554. Met and Trp have
+#   a single codon each, so no synonymous substitution exists. The design is complete, not patchy.
+#   CODON SCHEME: one specific designed codon per (position, target amino acid) pair, and the codon ROTATES
+#   between synonymous alternatives from position to position. Example from
+#   designed_variants/oct1_variants.csv: P2C is TGT, P2D is GAT, P2S is TCG, P2Q is CAG, P2M is ATG; across
+#   the gene Ala is specified as GCT/GCA/GCG/GCC at roughly equal numbers of positions, Leu as
+#   TTA/CTT/CTC/CTA/CTG/TTG, and so on. Mean distinct designed codons per position is 18.93 of 19
+#   substitutions. This is a per-position codon table, not a degenerate scheme.
+#   MUTATIONS PER CLONE: one. The design is one oligo = one variant, and the authors' own filter rejects
+#   anything else ('Reject any variants with multiple substitutions', 'Reject any frameshifting mutations').
+#   Measured on their GATK tables: 81-91% of in-ORF reads carry exactly one changed codon, and the reads
+#   with exactly one discontiguous mutation are 83-86% of in-ORF reads in the pre-selection and baseline
+#   samples. Doubles and triples are at the 4% and 2% level and are read-level artefacts, not library
+#   members.
+#   ERROR FLOOR: I measured the designed:non-designed ratio among single-codon read calls as ~6.0-7.0x in
+#   every sample, i.e. 12-14% of single-codon calls sit at codons the library never ordered. That is the
+#   error population the authors remove with their designed-codon filter, and it is exactly what
+#   --mutagenesis_type custom must reproduce.
+#
+# PUBLISHED SCORES:
+#   Enrich2 enrichment scores, computed by weighted least squares. Verbatim: 'Enrichment scores were
+#   calculated from the collected processed files using weighted least squares', 'normalized using wild-type
+#   sequences'.
+#   WHERE THEY ACTUALLY ARE. Not in MaveDB - the preprint leaves that link as the literal placeholder '<mave
+#   db link>', and api.mavedb.org has no publication record for PMID 38703769 (checked; see
+#   accession_check). The real home is the authors' repository, https://github.com/odcambc/OCT1_DMS ,
+#   archived at Zenodo 10.5281/zenodo.10909291, which contains data/ (Enrich2-formatted per-sample count
+#   TSVs and processed per-variant CSVs), gatk_output/OCT1/*.variantCounts (the per-sample GATK variant
+#   tables for all 31 processed samples, including the eight whose raw reads were never deposited),
+#   designed_variants/oct1_variants.csv, oligos/OCT1_oligos.csv, Figures/ and Plotting/. The preprint also
+#   refers to the score table as 'Additional file 2'.
+#   I did not take this on trust: I downloaded 21 of the variantCounts tables and parsed them, which is
+#   where the read geometry, the single-codon fraction, the stop-codon absence, the designed:non-designed
+#   error ratio, the per-codon coverage and the selection trajectories in this record all come from. The
+#   scores are therefore reproducible from the repository even where the reads are missing - and the per-
+#   variant counts for the four pre-selection samples and the drug-free control arm are available ONLY this
+#   way.
+#   What to correlate a pipeline run against: the repository's processed per-variant counts and Enrich2
+#   inputs, not a MaveDB score set, because none exists.
+#
+# NORMALISATION / COMPARABILITY:
+#   THE AUTHORS' NORMALISATION, in their own code rather than their prose - and it matters, because it is
+#   not what the word 'wild-type' suggests.
+#   Their pipeline is BBDuk (adapter and contaminant removal) -> BBMerge (paired-read error correction) ->
+#   BBMap with 15-mers (mapping to the reference) -> GATK v4 AnalyzeSaturationMutagenesis (variant calling)
+#   -> a custom Python filter -> Enrich2 weighted least squares. Verbatim on the last two steps: 'Variants
+#   in the mapped SAM file were called using the AnalyzeSaturationMutagenesis tool in GATK v4', sequences
+#   'that were not part of the designed variants' were removed, and 'Enrichment scores were calculated from
+#   the collected processed files using weighted least squares', 'normalized using wild-type sequences'.
+#   What 'wild-type sequences' actually means here, from process_variants.py: the Enrich2 '_wt' row is the
+#   SUM OF ALL DESIGNED SYNONYMOUS VARIANT COUNTS - 'wt_summed = variant_df[variant_df["mutation_type"] ==
+#   "S"].sum()["count"]', written out as '_wt\t' + str(wt_summed). So wild-type is a POOLED SYNONYMOUS
+#   PROXY, not a separate wild-type sequence (and there is no wild-type-only library to use). That is the
+#   same quantity the pipeline's --fitness uses for its synonymous proxy, so the pipeline and the paper
+#   agree on the centring step.
+#   Three further filters you should mirror, or at least know about: (i) only DESIGNED codons are counted -
+#   a substitution observed at a codon the library never ordered is added as zero, which is the 12-14% error
+#   population quantified in library_design; (ii) multi-substitution and frameshifting reads are rejected
+#   outright; (iii) variants unobserved across ALL samples are dropped before Enrich2
+#   ('remove_zeros_enrich', which rewrites the count files in place). They also handle a specific
+#   misalignment case where a left-aligned deletion is called as deletion-plus-substitution ('insdel') and
+#   re-canonicalises it to the designed deletion.
+#   NO STOP-BASED NORMALISATION ANYWHERE, because the library has no designed stops. Synonymous
+#   distributions are used a second time, as the significance cutoff in the figures: 'Cutoffs are shown
+#   based on the synonymous mutation distributions as dotted lines'. So the pipeline's centre-only behaviour
+#   is not a departure from the paper - the paper does not rescale on stops either.
+#
+# CLINICAL LABELS:
+#   YES, and they are of a different KIND from the rest of the set - pharmacogenomic rather than disease-
+#   pathogenicity.
+#   This is a pharmacogene paper: the title itself is about 'the bridge between drug transporter biophysics
+#   and pharmacogenomics', and the author list carries two genetic epidemiologists (Linda Kachuri, John S.
+#   Witte) alongside the Giacomini transporter-pharmacogenomics lab. The preprint's human-genetics analysis
+#   is keyed to population allele frequencies and quotes the transcript identifiers it used for gnomAD,
+#   'ENST00000366963.4, NM_003057.3'. OCT1 is a well-established pharmacogene with known reduced-function
+#   alleles affecting metformin and other cationic drugs, and the study's purpose is to place the full
+#   variant spectrum against that.
+#   I am deliberately not claiming more than I read. I did NOT see a ClinVar benchmark, an AUC/ROC against
+#   pathogenic/benign labels, or a biobank effect-size table, because the published STAR Methods and
+#   supplementary tables were not fetchable from this container. So: expect allele-frequency and reduced-
+#   function-allele labels and a drug-response framing; do not promise a ClinVar-style classification
+#   benchmark without opening the supplement.
+#   For the set, the value is the axis rather than the volume: a saturation map whose external validation is
+#   drug response and population frequency complements the ClinVar-anchored maps (HAP1 saturation genome
+#   editing, Roth-lab TileSeq complementation) rather than duplicating them.
+#
+# WHAT IT ADDS TO THE SET:
+#   Against a set that already has Lehner-lab yeast PCA, Roth-lab TileSeq complementation, HAP1 saturation
+#   genome editing, bacterial growth selections, mammalian FACS sort-seq, a tagmented-ORF TP53 screen and an
+#   mRNA-display affinity screen, this study adds five things none of those provides. I am also naming the
+#   overlap honestly, because two of the listed families do overlap it.
+#   1. A POLYTOPIC MEMBRANE TRANSPORTER - the only one. Every family listed works on soluble, globular or
+#   nuclear proteins, or on short peptides. OCT1 is a 12-transmembrane SLC22 carrier, 554 residues of which
+#   the majority are membrane-embedded. Membrane insertion, trafficking and folding impose a mutational-
+#   tolerance signature that no soluble-protein assay in the set can produce, and the abundance arm measures
+#   exactly that.
+#   2. THE ONLY REAL TEST OF --mutagenesis_type custom WITH A PER-POSITION CODON CSV, and the CSV actually
+#   exists. Everything else in the set is either a degenerate scheme (NNK/NNS/NNN) or an SNV/HDR oligo
+#   design. Here the library is 11,572 designed 230-nt oligos with one specific codon per (position, amino
+#   acid) pair, rotating between synonymous codons along the gene, and the authors published the order - so
+#   the full 11,029-pair table can be built and checked. Without this study the custom path is untested on
+#   real data, and the 12-14% non-designed-codon error population measured here is precisely what that path
+#   exists to remove.
+#   3. TWO ORTHOGONAL ASSAYS ON ONE IDENTICAL LIBRARY: abundance (4-bin sort-seq) and function (drug
+#   cytotoxicity) from the same clones in the same cells. That lets abundance be regressed out of function
+#   to separate 'does not fold / is not there' from 'is there but does not transport'. The listed mammalian
+#   sort-seq entry gives abundance only; the TP53 screen gives function only. Nothing in the set currently
+#   supplies the pair.
+#   4. A MULTI-TIMEPOINT SELECTION SERIES WITH A TRUE t0 AND A DEPOSITED BASELINE: cy1 (0 h) -> cy3 (48 h)
+#   -> cy5 (96 h) -> cy7 (144 h) in three replicates, which exercises the input/output machinery on a time
+#   course rather than a single endpoint, in a mammalian line rather than in bacteria or yeast.
+#   5. A NO-STOP-ANCHOR STRESS TEST FOR --fitness. The library designs 522 synonymous variants and exactly
+#   zero stop codons, so it drives --fitness down its centre-only branch on real data with a strong
+#   synonymous proxy and a genuinely absent stop anchor. Every other entry in the set has stops. This is the
+#   only dataset that tells you whether that branch behaves.
+#   6. A PHARMACOGENOMIC rather than ClinVar validation axis - allele frequency, known reduced-function
+#   alleles and drug response - complementing the pathogenicity-benchmark entries.
+#   THE OVERLAP, stated plainly: it IS a tagmented-ORF screen, like the TP53 entry, and its abundance arm IS
+#   mammalian FACS sort-seq, like the sort-seq entry. The non-redundant content is the membrane transporter,
+#   the custom codon library, the paired orthogonal assays on one library, the pharmacogene labels and the
+#   missing stop anchor. It is also the best-documented member of the UCSF/DIMPLE family: unlike its sibling
+#   entries, the reference ORF, the complete oligo order, the sublibrary boundaries, the per-sample count
+#   tables and the analysis code are all public, so it can serve as the parameter reference for the others.
+#
+# BLOCKERS:
+#   In the order that decides the outcome.
+#   1. THE SEQUENCED CONSTRUCT'S VECTOR FLANKS ARE NOT PUBLISHED. The ORF is (refs.fasta OCT1_ref nt
+#   39-1700, exactly canonical OCT1), but the 38 bp of 5' and 89 bp of 3' flank in that record are the pre-
+#   Golden-Gate DIMPLE template cassette, not the integrated landing-pad construct - both carry BsmBI sites,
+#   and the authors' own GATK output shows the most abundant read class in every sample differing from that
+#   flank by fixed substitutions and by deletions that map exactly onto the BsmBI sites. The pipeline wants
+#   ~151 bp of correct flank each side. Addgene has no plasmids for this paper. FIX: assemble the flanks
+#   from the deposited reads (feasible - they contain them, and the GATK differences already sketch them),
+#   or ask the authors. A first-pass run on the ORF plus the reconstructed ...GGATCCGGCCACCATG Kozak
+#   junction will work, with thin coverage at codons 1-2 and 553-554, but should not be reported as
+#   faithful. NOTE also that the reference the authors actually ran was 7 bp longer at the 5' end than the
+#   one they published, so refs.fasta is not byte-identical to what produced their scores.
+#   2. NO PRE-SELECTION LIBRARY READS FOR THE ABUNDANCE ARM. Four pre-selection samples exist and recover
+#   98-99% of the designed variants, but they live only as processed GATK tables in the repository (named by
+#   index pair, S416-S419); their raw reads are not in PRJNA980726, nor is the drug-free control arm
+#   (cy2/cy4/cy6). The abundance samplesheet therefore has to declare gfp1 as input and gfp4 as output,
+#   which discards bins 2 and 3 and is not the authors' weighted-least-squares-over-four-bins scoring. The
+#   function arm is unaffected: its baseline (cy1) IS deposited.
+#   3. NO STOP ANCHOR. The library designs zero stop codons. --fitness will centre per replicate but cannot
+#   rescale. The obvious substitute LOF anchor, the 543 designed single-codon deletions, is unavailable
+#   because indels are discarded.
+#   4. THE CYTOTOXICITY TIMEPOINT IDENTITIES ARE UNSTATED. No source I could read labels cy1..cy7. My
+#   assignment (cy1 = shared t0; odd = SM73-treated at 48/96/144 h; even = doxycycline-only control) is
+#   derived from variant-class trajectories in the authors' count tables and is internally very consistent,
+#   but it IS an inference. If it is wrong, the function arm's input/output pairing is wrong. It would be
+#   settled by one paragraph of the published STAR Methods, which I could not fetch (cell.com, sciencedirect
+#   and five Europe PMC attempts all failed).
+#   5. 543 DESIGNED DELETIONS AND 4-12% OF IN-ORF READS ARE DISCARDED as indels, the loss being largest
+#   exactly where selection is strongest (144 h SM73, dimmest sort bin).
+#   6. cy7c WAS NOT DEPOSITED, so the final timepoint has only two replicates; pair replicate c against cy5c
+#   instead, or drop it.
+#   7. MINOR, BUT FIX IT: 39 rows of the authors' derived designed_variants CSV have a position number where
+#   a codon should be (positions 517 and 525). Build the codon table from oligos/OCT1_oligos.csv, or patch
+#   those two positions with the codon sets given in param_custom_codon_library.
+#

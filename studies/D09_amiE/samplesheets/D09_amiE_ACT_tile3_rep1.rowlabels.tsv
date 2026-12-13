@@ -1,0 +1,3 @@
+type	replicate	original_sample_label	file1
+input	1	amiE_acetamide_tile3_preselection	SRR5184202_1.fastq.gz
+output	1	amiE_acetamide_tile3_selected_rep1	SRR5184204_1.fastq.gz

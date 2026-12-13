@@ -1,0 +1,16 @@
+# X33 PALB2 MAIN SCREENS - one deepmutscan run per library. All coordinates are NM_024675.4 CDS
+# positions (c.1 = A of the ATG; CDS = 3558 nt = 1186 codons; stop codon = c.3559-3561).
+# amplicon_c_* : from the six Methods primer pairs, placed uniquely with zero mismatches (see
+#                X33_PALB2_main_amplicon_primers.tsv).
+# ref_c_*      : the reference FASTA slice to cut from NM_024675.4 once that sequence is in hand.
+# frame_full   : 1-based inclusive, frame-local, every complete codon inside the reference slice.
+# frame_window : 1-based inclusive, frame-local, the mutagenised window only. Both are /3.
+# Use frame_full to get the unmutagenised amplicon flanks as a free per-run error-rate control;
+# use frame_window to score only what was designed. Lengths of both are divisible by 3.
+library	amplicon_c_start	amplicon_c_end	amplicon_len	window_c_start	window_c_end	window_aa	ref_c_start	ref_c_end	ref_len	frame_full	frame_full_codons	frame_full_aa	frame_window	frame_window_codons
+CC	vector_MCS	211	~240 incl. vector	25	129	p.9-p.43	1	211	211	1-210	70	p.1-p.70	25-129	35
+WD40-1	2508	2808	301	2566	2763	p.856-p.921	2508	2808	301	2-301	100	p.837-p.936	59-256	66
+WD40-2	2725	3010	286	2764	2961	p.922-p.987	2725	3010	286	1-285	95	p.909-p.1003	40-237	66
+WD40-3	2912	3230	319	2962	3159	p.988-p.1053	2912	3230	319	3-317	105	p.972-p.1076	51-248	66
+WD40-4	3073	3414	342	3160	3357	p.1054-p.1119	3073	3414	342	1-342	114	p.1025-p.1138	88-285	66
+WD40-5	3310	past_3558	>249	3358	3558	p.1120-p.1186	3310	3561	252	1-252	84	p.1104-p.1187(stop)	49-249	67

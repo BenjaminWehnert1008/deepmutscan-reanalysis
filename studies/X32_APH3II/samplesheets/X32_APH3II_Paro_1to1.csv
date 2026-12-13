@@ -1,0 +1,5 @@
+sample,type,replicate,file1,file2
+X32_APH3II_Paro_1to1,input,1,${READS}/SRR1292901_1.fastq.gz,${READS}/SRR1292901_2.fastq.gz
+X32_APH3II_Paro_1to1,output,1,${READS}/SRR1292600_1.fastq.gz,${READS}/SRR1292600_2.fastq.gz
+X32_APH3II_Paro_1to1,input,2,${READS}/SRR1293147_1.fastq.gz,${READS}/SRR1293147_2.fastq.gz
+X32_APH3II_Paro_1to1,output,2,${READS}/SRR1292909_1.fastq.gz,${READS}/SRR1292909_2.fastq.gz

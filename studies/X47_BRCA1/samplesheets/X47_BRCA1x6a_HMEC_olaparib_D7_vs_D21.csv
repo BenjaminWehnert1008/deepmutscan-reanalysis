@@ -1,0 +1,5 @@
+sample,type,replicate,file1,file2
+X47_BRCA1x6a_HMEC_olaparib_D7_vs_D21,input,1,${READS}/ERR17622538_1.fastq.gz,${READS}/ERR17622538_2.fastq.gz
+X47_BRCA1x6a_HMEC_olaparib_D7_vs_D21,input,2,${READS}/ERR17622543_1.fastq.gz,${READS}/ERR17622543_2.fastq.gz
+X47_BRCA1x6a_HMEC_olaparib_D7_vs_D21,output,1,${READS}/ERR17622537_1.fastq.gz,${READS}/ERR17622537_2.fastq.gz
+X47_BRCA1x6a_HMEC_olaparib_D7_vs_D21,output,2,${READS}/ERR17622542_1.fastq.gz,${READS}/ERR17622542_2.fastq.gz

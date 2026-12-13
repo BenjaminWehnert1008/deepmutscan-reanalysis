@@ -1,0 +1,482 @@
+# nf-core/deepmutscan params for D07 — GCK — human glucokinase, pancreatic isoform, Ensembl ENST00000403799
+# Gersing S, Schulze TK, Cagiada M, Stein A, Roth FP, Lindorff-Larsen K, Hartmann-Petersen R. "Characterizing glucokinase variant mechanisms using a multiplexed abundance assay." Genome Biology 2024;25(
+#
+# COMPATIBILITY: Medium — every input the pipeline needs exists and I have verified it (deposited paired-end raw reads, no barcodes, single-codon NNK library, both synonymous and stop anchors present, a sequenced unmutagenised wild-type template for error correction, and a construct sequence recovered and arithmetic
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/D07_GCK_refs/D07_GCK_yeastopt_attB.fa   # BUILT AND VERIFIED 23 Nov 2026, 1,449 nt
+reading_frame: "16-1410"          # 1,395 nt / 465 codons
+mutagenesis_type: nnk
+error_correction: wildtype
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   GSE226732 (NCBI GEO) — the raw paired-end Illumina FASTQ files for the abundance assay. The companion
+#   activity study's reads are GSE198878. No SRA/SRP or PRJNA accession is stated in the paper.
+#
+# ACCESSION CHECK:
+#   Confirmed from two independent sources. (1) The published "Availability of data and materials" statement
+#   in the Genome Biology 2024 PDF (link.springer.com/content/pdf/10.1186/s13059-024-03238-2.pdf) gives
+#   GSE226732 with its GEO URL, plus MaveDB urn:mavedb:00000096-b, Zenodo 10.5281/zenodo.7636310 (prior
+#   activity scores), Zenodo 10.5281/zenodo.10837281 (plot code), GitHub KULL-
+#   Centre/_2024_Gersing_GCKabundance, and simulation data at
+#   doi.org/10.17894/ucph.4e38c597-fae2-4654-a48a-8e714263c5a1. (2) The MaveDB experiment record
+#   urn:mavedb:00000096-b lists rawReadIdentifiers = GSE226732 (NCBI GEO).
+#   What I could NOT check: www.ebi.ac.uk/ena/browser/view/GSE226732 returned "not found", which is expected
+#   rather than alarming — a GEO series id is not an ENA accession. I could not resolve the underlying SRA
+#   study (SRP/PRJNA), the per-run accessions, or the read length, because GEO itself serves bot challenges
+#   and ebi.ac.uk rate-limited every further call I made to it (the ENA portal API, the europePMC full-text
+#   XML). ftp.ncbi.nlm.nih.gov, zenodo.org and omicsdi.org were all refused for this session (robots or
+#   egress policy), so the GSE226732 SOFT/series-matrix file was out of reach. Nothing here is invented: the
+#   GSE is quoted from the paper's own availability statement.
+#   Separately: my web-search budget was already exhausted before my first call, so everything above comes
+#   from direct fetches of known URLs plus the files I downloaded, with no search step.
+#
+# READ LAYOUT:
+#   Illumina NextSeq 550, paired-end (verbatim: "before paired-end sequencing of the libraries using an
+#   Illumina NextSeq 550"). Depth ~1.6–4.8 M reads per sequenced tile.
+#   Amplicon size: all tiles are exactly 151 bp. This is not stated in the papers — I derived it by mapping
+#   the 28 published tile primers (Additional file 2, sheet PCR_primers, after stripping the
+#   TACACGACGCTCTTCCGATCT / AGACGTGTGCTCTTCCGATCT adapter stubs) onto the construct. Tiles 2–13 come out at
+#   exactly 151 bp each; tiles 1 and 14 have their outer primer in the Gateway flank and are 151 bp on the
+#   same spacing. Derived coordinates in the FASTA-independent ORF numbering (nt, codons): t1 ORF 1–136 /
+#   cod 1–46; t2 85–235 / 29–79; t3 185–335 / 62–112; t4 287–437 / 96–146; t5 384–534 / 128–178; t6 492–642
+#   / 164–214; t7 591–741 / 197–247; t8 693–843 / 231–281; t9 790–940 / 264–314; t10 887–1037 / 296–346; t11
+#   986–1136 / 329–379; t12 1085–1235 / 362–412; t13 1187–1337 / 396–446; t14 1284–1398+36 nt flank /
+#   428–466. Consecutive tiles overlap by ~17 codons.
+#   Read length: NOT STATED — not in the preprint, not in the published paper, not in MaveDB. The claim that
+#   both strands of each tile were sequenced only works if each mate spans the whole tile, which implies
+#   ~2×150 cycles; at 2×150 the mates overlap ~149 bp and vsearch merging is trivial. This is an inference,
+#   not something I read. It must be confirmed before launching, because at 2×75 the mates would not overlap
+#   at all and the <10 bp rule would discard every pair.
+#
+# ROLE MAPPING:
+#   One samplesheet per tile, 14 tiles, five rows each:
+#   sample,type,replicate,file1,file2
+#   r<N>_pre_rep1,input,1,...
+#   r<N>_pre_rep2,input,2,...
+#   r<N>_post_rep1,output,1,...
+#   r<N>_post_rep2,output,2,...
+#   wt_pre_rep1,wildtype,1,... (optionally wt_pre_rep2,wildtype,2,...)
+#   input/output replicate numbers match 1↔1 and 2↔2. Be aware that the two inputs are technical replicates
+#   of one transformant pool while the two outputs are independent selections, so replicate-to-replicate
+#   scatter understates biological variance on the input side.
+#   Pre and post must stay inside the same regional library, because each region was transformed and
+#   selected separately: region 1 = tiles 1–5, region 2 = tiles 6–10, region 3 = tiles 10–14. Tile 10
+#   straddles regions 2 and 3 and was sequenced for both libraries, so it has two independent sample sets
+#   and should be run twice (or assigned to one region deliberately).
+#   For the wildtype rows use the PRE-selection wild-type GCK control libraries, not the post-selection ones
+#   — the pipeline wants the unselected unmutagenised template as the error model.
+#   Run geometry: run the pipeline 14 times, once per tile, with the same --fasta and --reading_frame, then
+#   concatenate the 14 variant tables. Do NOT pool tiles into one sample: each tile is its own amplicon
+#   library with its own depth (1.6–4.8 M), so pooling imposes a tile-level depth bias on the output/input
+#   ratio whenever the pre and post libraries are not balanced the same way across tiles, and it double-
+#   counts the ~17-codon tile overlaps. A coarser fallback is 3 runs, one per regional library, acceptable
+#   only if per-tile depth turns out to be matched between pre and post. No timepoints or gates to split.
+#
+# REFERENCE (--fasta):
+#   The sequenced construct is: 15 nt attB1-side flank + the 1,398 nt yeast-codon-optimized GCK ORF (incl.
+#   stop) + 36 nt attB2-side flank = 1,449 nt. I built it and wrote it to /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/D07_GCK_Gersing2024/D07_GCK_yeastopt_attB.fa
+#   (copy it somewhere durable).
+#   Where each piece comes from. The ORF nucleotide sequence is NOT in either paper, not in the GitHub repo
+#   and not on Addgene — but it IS published as the MaveDB target sequence of score set
+#   urn:mavedb:00000096-b-1 (targetSequence, sequenceType "dna", 1,398 nt). I verified it rather than
+#   trusting it: it is divisible by 3 (466 codons), starts ATG, ends TAG, has zero internal stops, and
+#   translates to exactly the 465-aa human GCK pancreatic isoform
+#   (MLDDRARMEAAKKEKVEQILAEFQLQEEDLKK…ACKKACMLGQ). Independently, 26 of the 28 published tile primers map to
+#   it as exact substrings at the expected 151 bp spacing. Two sources, one arithmetic check — I am treating
+#   this as solid.
+#   The flanks are read off the two primers that did not map to the ORF, which is exactly where they should
+#   not map: SKG_tile1_fw gene-specific part = GCAGGCTTCGCCACC (15 nt, attB1 side, sits immediately 5' of
+#   the ATG), and the reverse complement of SKG_tile14_rev = TTCTTGTACAAAGTTGGCATTATAAGA (27 nt, attB2
+#   side). The 9 nt between the stop codon and that 27 nt stretch are not published and I N-padded them
+#   rather than guessing at the Gateway attB2 consensus. They sit outside the reading frame and are only
+#   crossed by tile-14 reads, so BWA-MEM handles them.
+#   The "~1 read length of flanking vector on each side" requirement is satisfied in substance even though
+#   the flanks are short: the reads are primer-to-primer amplicons that physically cannot extend past those
+#   two outer primers, so there is nothing further out for a read to cover. pDEST-DHFR-PCA itself is not
+#   deposited (only the parent pAG416GPD-EGFP-ccdB, Addgene 14316, is cited), so longer flanks are not
+#   obtainable without asking the authors.
+#
+# READING FRAME:
+#   reading_frame: "16-1410" for the 1,449 nt FASTA above — codons 1–465, 1,395 nt, divisible by 3, with the
+#   TAG stop at 1411–1413 deliberately left outside so the pipeline does not create a phantom position 466.
+#   "16-1413" (466 codons, stop included) is equally valid if you want the stop position in the output.
+#   Numbering offset = 0. Pipeline codon N = paper residue N = MaveDB hgvs_pro position N. Confirmed from
+#   the authors' own tables: GCK_abundance_median_df starts at Position 1 = M with a blank score, and the
+#   scored range is 2–465, which is exactly the union of the three mutagenised regions (2–171, 172–337,
+#   338–465). No renumbering is needed when joining pipeline output to the published scores.
+#
+# MUTAGENESIS TYPE:
+#   nnk — a single global NNK scheme, one central degenerate NNK codon per oligo, applied to every codon. No
+#   per-position variation.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed. One global NNK codon list applies to every position ("oligos containing a central degenerate
+#   NNK codon were designed for each codon in the GCK sequence"), so --mutagenesis_type nnk covers it and no
+#   --custom_codon_library CSV has to be built.
+#
+# ERROR CORRECTION:
+#   wildtype. A sequenced unmutagenised template exists and was sequenced in the same scheme as the
+#   libraries ("two replicates pre- and post-selection, both for regional libraries and a wild-type GCK
+#   control"), and WT-control correction is what the authors' own pipeline did (MaveDB methodText:
+#   "corrected using a wild-type control"), so this choice also keeps the error model comparable to the
+#   published scores.
+#   false_doubles is the wrong fit here even though the library formally qualifies as single-codon: at
+#   0.3–0.4 mutations per mutagenised region true doubles are rare, and read linkage exists only within one
+#   151 bp tile, i.e. at most ~50 codons apart. If it has to be used for a methods comparison, set
+#   --false_doubles_codon_window to 45 or lower (the default 40 happens to fit inside a tile, but 40 of 51
+#   codons leaves little room) and keep --false_doubles_method mle.
+#
+# FITNESS AND SCALING:
+#   fitness: true. min_counts: 10 (the default is comfortable — ~1.6–4.8 M reads per tile over 51 codons ×
+#   32 NNK codons ≈ 1,600 possible variants gives ~1,000–3,000× per variant). output_pseudocount: 1.
+#   Both anchors exist, so the full rescaling works and the centre-only fallback is never triggered: 379
+#   synonymous and 426 nonsense variants carry published scores, and I confirmed the anchors are real by
+#   computing their medians from the authors' own table (synonymous +0.995, nonsense −0.007 on their 0/1
+#   scale). This is the opposite of the RBM20 situation — no benign-variant proxy is needed here.
+#   One per-tile caveat: with 14 separate runs each tile carries only ~30–40 synonymous and ~30–45 nonsense
+#   variants, so a per-tile median anchor is noisier than a whole-ORF one. Prefer to let each tile run
+#   produce raw log ratios and then do the synonymous-median-0 / stop-median-−1 rescaling once, globally, on
+#   the concatenated table — that also matches what the authors did (they normalised per regional library,
+#   not per tile).
+#
+# OTHER PARAMETERS:
+#   base_qual: start at the default 40 but verify before trusting it. Because the mates fully overlap a 151
+#   bp amplicon, vsearch's merged consensus qualities can exceed 40 where the mates agree, which is probably
+#   why the default is set there. But NextSeq 550 (RTA2) writes binned quality scores whose top bin is
+#   commonly Q37, so if the merged qualities are not recalibrated upward, a threshold of 40 would discard
+#   essentially every base and produce an empty count table. Check the Q distribution of the merged FASTQ on
+#   one tile first; drop to 30 if the maximum observed Q is 37.
+#   min_flank: 2 (default). Fine — variants in the first and last 2 codons of a tile are dropped, and the
+#   ~17-codon tile overlap covers that everywhere except the two ORF termini.
+#   sliding_window_size: 10 (default). aimed_cov: 100 and run_seqdepth: true (defaults) — but read the depth
+#   report per tile, not per run; at ~1,000–3,000× per variant it will look heavily over-provisioned.
+#   pdb: 1V4S — the closed, glucose-bound structure the authors used as primary (their repo even ships
+#   data/1v4s_GLC_MRK.pdb). 1V4T (super-open) is the informative second choice; the authors computed ΔΔG
+#   against both and the difference between them is a result in the paper, so running both is worthwhile.
+#   dimsum / mutscan: optional. Note these would be new comparisons rather than reproductions — the authors
+#   used tileseqMave v1.1.0 (github.com/jweile/tileseqMave) with tileseq_mutcount v0.5.9
+#   (github.com/RyogaLi/tileseq_mutcount), so no DiMSum or mutscan output exists to compare against.
+#
+# LIBRARY DESIGN:
+#   Oligo-directed mutagenic PCR of the POPCode type (the 2023 paper cites the POPCode suite,
+#   http://llama.mshri.on.ca/cgi/popcodeSuite/main, without naming the method). Codon scheme is a single
+#   global NNK: verbatim "oligos containing a central degenerate NNK codon were designed for each codon in
+#   the GCK sequence." Template was wild-type GCK in pENTR221-GCK, annealed with primer SKG_1 and extended
+#   with Phusion + Taq ligase; oligos pooled per region.
+#   Mutations per clone: "an estimated average of 0.3–0.4 mutations per mutagenized region" (2023
+#   Discussion) — i.e. overwhelmingly single-codon clones, which is what --error_correction false_doubles
+#   and the codon-level counting assume.
+#   Three regional libraries were mutagenised, selected and sequenced separately, in pENTR221, then moved
+#   into pDEST-DHFR-PCA by Gateway LR: region 1 = aa 2–171, region 2 = aa 172–337, region 3 = aa 338–465.
+#   Synonymous variants: present (not deliberately designed — they fall out of NNK degeneracy). I counted
+#   379 synonymous variants carrying published abundance scores. Stop variants: present, 426 scored nonsense
+#   variants. Missense: 8,396. Total 9,201, which matches MaveDB numVariants = 9201 exactly. Scored residue
+#   positions are 2–465 (463 distinct positions have at least one score).
+#   Fixed edits: none of the CRISPR/PAM kind (this is plasmid-based). The two things that act like fixed
+#   edits for parameterisation are (a) the whole ORF is yeast-codon-optimized, so the human GCK cDNA is NOT
+#   a usable reference, and (b) codon 1 (Met) and the stop codon are not mutagenised — codon 1 is wild-type
+#   in every clone (Additional file 2 median tables show Position 1 = M with a blank score).
+#
+# PUBLISHED SCORES:
+#   MaveDB score set urn:mavedb:00000096-b-1 under experiment urn:mavedb:00000096-b (the "-b" URN in the
+#   task is the experiment; the score set is "-b-1" — that is why score-set API calls on "-b" fail). 9,201
+#   variants, columns score, se, df.
+#   Also shipped as the paper's Additional file 2, mirrored at https://github.com/KULL-
+#   Centre/_2024_Gersing_GCKabundance/blob/main/data/additional_file_2.xlsx — sheet "abundance_scores"
+#   (hgvs_pro, score_abundance, se, df; 9,201 rows) and "GCK_abundance_median_df" (per-residue medians). The
+#   same workbook also carries sheet "activity_scores" (9,362 rows, the 2023 activity assay), so an
+#   abundance-vs-activity comparison needs no extra downloads. Easier machine-readable copies of both:
+#   data/abundance.csv and data/activity.csv in the same repo.
+#   Score meaning and scale: cellular protein abundance, rescaled so nonsense variants have median 0 and
+#   synonymous variants median 1. I verified the scale from the table rather than taking the description's
+#   word: synonymous median +0.9950 (n=379), nonsense median −0.0073 (n=426), missense median +0.7792
+#   (n=8,396), full range −0.983 to +1.610. A score below 0.58 is called low-abundance; that threshold is
+#   the intersection of the second and third components of a three-Gaussian fit to the score distribution.
+#   Authors' own validation: western blots on 11 variants, "Pearson's r: 0.80, p-value: 2e-08".
+#   The 2023 activity companion: MaveDB urn:mavedb:00000096-a, Zenodo 10.5281/zenodo.7636310, raw reads GEO
+#   GSE198878.
+#
+# NORMALISATION / COMPARABILITY:
+#   Authors: tileseqMave v1.1.0 + tileseq_mutcount v0.5.9. Counts are error-corrected against the sequenced
+#   wild-type control, quality-filtered, then the log ratio is rescaled so nonsense median = 0 and
+#   synonymous median = 1. Standard errors are refined by Bayesian regularisation with a prior taken from a
+#   regression of score against pre-selection read count. Normalisation was done per regional library.
+#   Mapping to pipeline fitness: the two conventions use the same two anchors in opposite orientation, so
+#   they differ by a pure shift, not a rescaling. deepmutscan_fitness ≈ authors_score − 1, equivalently
+#   authors_score ≈ 1 + fitness. Synonymous: 1 → 0. Nonsense: 0 → −1. The published 0.58 low-abundance
+#   threshold maps to fitness −0.42. Spearman correlation is invariant under the shift; for Pearson,
+#   Bland–Altman or any agreement plot, subtract 1 from the published scores (or add 1 to the pipeline
+#   fitness) first.
+#   This study needs no proxy normalisation at all, which makes it one of the cleaner comparison points in
+#   the set: both anchors are directly measured, so pipeline and published scores are anchored to the same
+#   two physical reference classes. Residual disagreement should therefore be attributable to counting,
+#   error correction and SE regularisation rather than to an arbitrary scale choice — which is exactly what
+#   you want from a benchmark dataset. Expect correlation, not identity: tileseqMave's quality filters and
+#   Bayesian SE shrinkage have no counterpart in the pipeline.
+#
+# CLINICAL LABELS:
+#   What ships with the paper: Additional file 2, sheet "MODY" — 62 MODY-associated missense variants,
+#   columns mutation / disease / hgvs_pro, with disease = "MODY" for all 62. That is a positive-only set;
+#   the workbook contains no benign or ClinVar-labelled counterpart set, and no label column anywhere else.
+#   Sheet "test_variants" holds 7 variants used for individual follow-up.
+#   No ROC, AUC, sensitivity or specificity numbers appear in any section I was able to read, and the only
+#   quantitative validation I read verbatim is the western-blot correlation (Pearson r = 0.80, p = 2e-08)
+#   against cellular protein level. I want to be explicit that this is a gap in my reading rather than a
+#   verified absence: link.springer.com truncated the article page partway through Methods and ebi.ac.uk
+#   rate-limited the full-text XML, so I never saw the complete Results/Discussion. GCK is the GCK-MODY
+#   (MODY2) gene, so external ClinVar labels are plentiful and a classification analysis is easy to add —
+#   but whether the authors themselves published one is unverified.
+#
+# BLOCKERS:
+#   Two things actually stand between this study and a run, and neither needs a publication from you.
+#   1. The GEO per-sample inventory. The samplesheets cannot be written without knowing which FASTQ pair is
+#   which tile × region × condition × replicate, and which ones are the wild-type control libraries. That is
+#   in the GSE226732 SOFT / series-matrix file, which I could not reach: GEO serves bot challenges, and
+#   ftp.ncbi.nlm.nih.gov, zenodo.org and omicsdi.org are all refused for this session while ebi.ac.uk rate-
+#   limited me out. One look at the GEO page from a normal browser, or one `wget` of
+#   GSE226732_family.soft.gz from a machine with plain internet, settles it. Expected shape: 14 tiles × (2
+#   pre + 2 post) per regional library, plus the wild-type control in the same 2×pre/2×post scheme, so on
+#   the order of 60–70 FASTQ pairs.
+#   2. Read length / cycle configuration. Not stated in the preprint, the published paper, or MaveDB. If it
+#   is not ≥~150 cycles per mate, vsearch discards every pair under the <10 bp overlap rule and the run
+#   yields nothing. Resolvable in seconds once the FASTQs are down (`head -2` on one file), or from the GEO
+#   sample metadata in the same fetch as item 1.
+#   Minor, not blocking: the 9 nt immediately 3' of the stop codon are unpublished and I N-padded them; they
+#   are outside the reading frame and only crossed by tile-14 reads. The pDEST-DHFR-PCA plasmid map is not
+#   deposited, so a clean fix means one email to Sofie Gersing / Rasmus Hartmann-Petersen — worth doing at
+#   some point but it does not hold up the run.
+#   What I do NOT need from you: no full-text PDF is required for the parameters — the construct ORF, tile
+#   coordinates, mutagenesis scheme, anchors, error-correction library and published scores are all in hand.
+#   The one thing a PDF would improve is the clinical-benchmarking section: link.springer.com truncated the
+#   Genome Biology 2024 article partway through Methods, so if you want the Results/Discussion claims about
+#   ClinVar/MODY classification quoted properly, send me that PDF.
+#
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   confirmed
+#
+# READY FOR A FIRST RUN:
+#   yes. The single thing in the way is mechanical: the 112 SRR run accessions / FASTQ URLs. I could
+#   establish the run count, the paired layout and the read length from the SRA and BioProject views, but
+#   the endpoints that list run accessions in bulk (ENA portal API, ENA browser, NCBI eutils,
+#   ftp.ncbi.nlm.nih.gov) are all blocked or hard-rate-limited from this session, so I have GSM and SRX
+#   identifiers rather than SRR ids. One ENA portal call (www.ebi.ac.uk/ena/portal/api/filereport?accession=
+#   SRP425887&result=read_run&fields=run_accession,fastq_ftp,library_layout,read_count,base_count&format=tsv
+#   ) or one SRA Run Selector export from an unblocked machine produces the whole list, and each experiment
+#   has exactly one run so the mapping is 1:1. Nothing scientific is outstanding: use the corrected tile-
+#   only samplesheet above, --mutagenesis_type nnk, --error_correction wildtype, --fasta the verified 1,449
+#   nt construct, --reading_frame 16-1410, 14 runs, then de-duplicate the tile overlaps before rescaling
+#   globally on the synonymous/stop anchors.
+#
+# ACCESSION:
+#   confirmed. ENA was unreachable from this session (the ENA portal API and browser returned a hard rate
+#   limit on nine separate WebFetch attempts, and curl to www.ebi.ac.uk, eutils.ncbi.nlm.nih.gov,
+#   ftp.ncbi.nlm.nih.gov and api.mavedb.org is refused at the agent proxy with 'no rule or network setting
+#   allows this host'), so I used the NCBI SRA and BioProject views instead, which ARE reachable. Views
+#   opened and what they showed: (1) NCBI BioProject PRJNA941301 - title 'Characterizing glucokinase variant
+#   mechanisms using a multiplexed abundance assay', organism synthetic construct (taxid 32630), submitter
+#   University of Copenhagen, registered 6-Mar-2023, and the cross-reference line 'GEO: GSE226732'. This is
+#   what ties the paper's GEO id to an SRA-backed project. Link counts: 'SRA Experiments: 112', 'BioSample:
+#   112', 'GEO DataSets: 1'. SRA Data Details: '103 Gbases; 25,638 Mbytes'. (2) NCBI SRA experiment
+#   SRX19576667 - 'GSM7082831: nonselect_wt_replicate2_tile14 (28); synthetic construct; OTHER', BioProject
+#   PRJNA941301, SRA study SRP425887, BioSample SAMN33602884, Library layout PAIRED, instrument NextSeq 550
+#   (ILLUMINA), '2.3M spots, 684M bases' (run table 2,264,903 spots). (3) NCBI SRA listing for PRJNA941301 -
+#   'Items: 1 to 100 of 112', every item 'ILLUMINA (NextSeq 550)' with exactly '1 ... run' per experiment,
+#   and the Library Layout facet reads 'paired (112)'. RUN COUNT 112 runs (1:1 with 112 experiments and 112
+#   BioSamples). LIBRARY LAYOUT paired, all 112. READ LENGTH 2 x 151 bp, derived not guessed: 683,998,706
+#   bases / 2,264,903 spots = 302.0 bases per spot; the same ratio holds on the four further runs I checked
+#   (nonselect_library_replicate1_tile1 2.7M spots / 807.5M bases; select_library_replicate2_tile14 4.2M /
+#   1.3G; nonselect_library_replicate2_tile10 4.5M / 1.4G; nonselect_wt_replicate1_tile1 1.6M / 473.4M), and
+#   the project total 103 Gbases / 112 runs = 920 Mb per run which at 302 b/spot is 3.0M read pairs, inside
+#   the paper's own '~1.6 M-4.8 M reads per sequenced tile'. At 2 x 75 each run would need 6.1M pairs,
+#   outside that stated range. The observed spot counts 1.6M-4.5M match the paper's range directly. The
+#   dossier's own claim that ENA has no record under 'GSE226732' is correct and expected - a GEO series id
+#   is not an ENA accession; the resolvable handles are PRJNA941301 / SRP425887, neither of which appears in
+#   either paper.
+#
+# READ-OUT:
+#   direct. Variant identity is inside the read; there are no barcodes anywhere, so the study is in scope.
+#   Settling quote, from the 2024 Methods: 'Sequencing was done in 14 tiles spanning the GCK ORF, such that
+#   each regional library was covered by 4 or 5 tiles' and 'The short tiles enabled sequencing of both
+#   strands in each tile to reduce base-calling errors.' The 2023 parent paper says the same: 'The GCK ORF
+#   was sequenced in 14 tiles, such that each tile could be sequenced on both strands to reduce base-calling
+#   errors' and 'each region was deeply sequenced in tiles of~150 bp (~1.6 M-4.8 M reads per sequenced
+#   tile)'. Judged independently of the dossier, three further things corroborate it: the MaveDB score-set
+#   methodText describes measuring variant frequencies by 'sequencing the library before and after
+#   methotrexate selection across 14 overlapping tiles'; every deposited sample name ends in '_tile<N>',
+#   i.e. the archive itself is organised by amplicon rather than by barcode set; and all 28 published PCR
+#   primers are gene-specific sequences that map inside the ORF, with no index/barcode read described beyond
+#   the standard Illumina i5/i7 sample indices added in the second PCR.
+#
+# SINGLE-CODON:
+#   mixed - predominantly single-codon. Global NNK, verbatim 2023 parent paper: 'oligos containing a central
+#   degenerate NNK codon were designed for each codon in the GCK sequence' and 'each containing a central
+#   NNK-degeneracy targeting a codon within the targeted region'. Density verbatim: 'with an estimated
+#   average of 0.3-0.4 mutations per mutagenized region'. But the same paper also states explicitly 'each
+#   variant in the library may contain multiple mutations within the mutagenized region', so it is not a
+#   strictly single-codon library. At Poisson lambda ~0.35 about 15% of mutant clones carry two or more
+#   mutations in the region, and because a 151 bp tile links only ~51 of the region's 128-170 codons, most
+#   of those pairs fall in different tiles and are counted as two independent singles. That is an argument
+#   for the dossier's final choice (--error_correction wildtype) and against false_doubles, so the parameter
+#   is right even though one sentence of the dossier's reasoning is not.
+#
+# OVERLAP:
+#   mates overlap - completely. Compared: read length 2 x 151 bp (derived from SRA spot/base counts, see
+#   accession_ok) against an amplicon of exactly 151 bp for all 14 tiles. I re-derived the amplicon size
+#   independently rather than taking the dossier's word: I stripped the TACACGACGCTCTTCCGATCT /
+#   AGACGTGTGCTCTTCCGATCT adapter stubs off all 28 primers in Additional file 2 sheet 'PCR_primers' and
+#   located them in the construct - all 28 match as exact substrings, and every one of the 14 amplicons is
+#   exactly 151 bp (first-base spacings 97-108 nt, so 17-19 codons of overlap between consecutive tiles).
+#   With 151 bp mates on a 151 bp amplicon each mate spans the whole tile, overlap is ~151 bp, and the
+#   vsearch <10 bp discard rule is nowhere near being hit. This also vindicates the paper's 'sequencing of
+#   both strands in each tile' and retires the dossier's worst-case scenario: the 2 x 75 configuration,
+#   which would have given -1 bp overlap and discarded every pair, is ruled out. Overlap survives for any
+#   read length >= 81 nt.
+#
+# REFERENCE:
+#   published (ORF) plus reconstructable (flanks); usable as built, with one 9 nt gap outside the reading
+#   frame. I verified the dossier's FASTA at /tmp/.../D07_GCK_Gersing2024/D07_GCK_yeastopt_attB.fa rather
+#   than trusting it: total length 1,449 nt; ORF at 16-1413 is 1,398 nt, divisible by 3, starts ATG, ends
+#   TAG, zero internal stops, and translates to 465 aa beginning MLDDRARMEAAKKEKVEQILAEFQLQEEDLKK and ending
+#   ...RGAALVSAVACKKACMLGQ, i.e. the human GCK pancreatic isoform. The ORF is independently published:
+#   api.mavedb.org score set urn:mavedb:00000096-b-1 gives targetSequence sequenceType 'dna' for target GCK
+#   (protein_coding), numVariants 9201, first 60 nt ATGTTAGATGACAGAGCAAGAATGGAAGCAGCC... and last 60 nt
+#   ...GCTTGTATGTTGGGTCAATAG - both ends match the FASTA exactly. The yeast-codon-optimized recoding is
+#   confirmed by the fact that all 26 internal primers map to it as exact substrings; the human GCK cDNA is
+#   NOT a usable reference, as the dossier says. Flanks: 15 nt 5' (GCAGGCTTCGCCACC, the gene-specific part
+#   of SKG_tile1_fw) and 36 nt 3' (9 N + the 27 nt reverse complement of SKG_tile14_rev). The '~1 read
+#   length of vector flank' requirement is satisfied in substance - the reads are 151 bp primer-to-primer
+#   amplicons that physically cannot extend past the two outer primers, so there is nothing further out to
+#   cover. Residual: the 9 N at construct positions 1414-1422 sit in tile 14's amplicon, 6% of each tile-14
+#   read; they are 3' of the stop and outside reading_frame 16-1410, so they cannot create phantom codons,
+#   but check tile 14's alignment rate on the first run. pDEST-DHFR-PCA is not deposited (only the cited
+#   parent pAG416GPD-EGFP-ccdB, Addgene 14316), so a longer flank needs author contact.
+#
+# ROLE MAPPING:
+#   No - right in principle, wrong in detail, and I can now fix it from the archive. Right: nonselect =
+#   input = pre-selection, select = output = post-selection, two replicates each, the pre pair are technical
+#   replicates of one transformant pool ('to serve as technical replicates of the pre-selection condition')
+#   while the post pair are independent selections, one endpoint only, no gates, no drugs to split, no
+#   timepoints. Right: a sequenced unmutagenised wild-type template exists ('In parallel, yeast cells
+#   expressing pEXP-DHFR-PCA wild-type GCK were also used for selection'), and the pre-selection WT is the
+#   correct error model. Wrong, and now resolved from the SRA listing of all 112 samples: (a) the deposited
+#   FASTQs carry NO region label - the library samples are literally named 'library', so the dossier's
+#   r<N>_pre_rep1 naming and its 'one samplesheet per tile, five rows' x regional-library scheme cannot be
+#   built as written; (b) there are 112 samples (56 library + 56 WT), not 'on the order of 60-70 FASTQ
+#   pairs'; (c) tile 10 has exactly one sample set, not two, and must not be run twice; (d) region 3 is
+#   tiles 11-14, not 10-14. The actual inventory, names verbatim from the SRA listing, is
+#   {nonselect|select}_{wt|library}_replicate{1,2}_tile{1..14} with a 1-112 running index in parentheses:
+#   nonselect_wt 1-28 (GSM7082804-GSM7082831), select_wt 29-56 (GSM7082832-GSM7082859), nonselect_library
+#   57-84 (GSM7082748-GSM7082775), select_library 85-112 (GSM7082776-GSM7082803). Corrected samplesheet, 14
+#   runs, one per tile N, 5 rows (6 if you want both WT replicates): nonselect_library_replicate1_tile<N> ->
+#   input,1; nonselect_library_replicate2_tile<N> -> input,2; select_library_replicate1_tile<N> -> output,1;
+#   select_library_replicate2_tile<N> -> output,2; nonselect_wt_replicate1_tile<N> -> wildtype,1 (and
+#   nonselect_wt_replicate2_tile<N> -> wildtype,2). Because there is exactly one library sample per tile,
+#   the dossier's rule 'pre and post must stay inside the same regional library' is satisfied automatically
+#   by running per tile - the region is implied by the tile number (1-5 = region 1, 6-10 = region 2, 11-14 =
+#   region 3) and never has to appear in the samplesheet. Keep the dossier's warning that input replicates
+#   are technical splits of one pool, so the 1<->1 / 2<->2 pairing is arbitrary and replicate scatter
+#   understates biological variance on the input side. One residual ambiguity that does not change the
+#   samplesheet: the archive does not say whether each tile's amplicon was PCR'd from that one region's
+#   plasmid prep or from a pool of all three preps; either way the run geometry is 14 runs, one per tile.
+#
+# CORRECTIONS:
+#   - Blockers item 2 / Read layout: read length is resolved, not unknown - 2 x 151 bp paired, so the '2 x
+#   75 would discard every pair' risk is retired (SRX19576667 = GSM7082831: 683,998,706 bases / 2,264,903
+#   spots = 302.0 b per spot; same ratio on nonselect_library_replicate1_tile1 2.7M/807.5M,
+#   select_library_replicate2_tile14 4.2M/1.3G, nonselect_library_replicate2_tile10 4.5M/1.4G,
+#   nonselect_wt_replicate1_tile1 1.6M/473.4M; BioProject total 103 Gbases/112 runs = 920 Mb = 3.0M pairs at
+#   302 b/spot, inside the paper's '~1.6 M-4.8 M reads per sequenced tile', whereas 2 x 75 would demand 6.1M
+#   pairs per run)
+#   - Blockers item 1 / Samplesheet role mapping: the GEO per-sample inventory is readable and is 112
+#   samples, not 'on the order of 60-70 FASTQ pairs' - 56 library plus 56 wild-type control (NCBI BioProject
+#   PRJNA941301 'SRA Experiments: 112', 'BioSample: 112'; SRA listing 'Items: 1 to 100 of 112', Library
+#   Layout facet 'paired (112)')
+#   - Samplesheet role mapping: the deposited FASTQs carry no region label - library samples are named
+#   'library', not region1/2/3 - so the r<N>_pre_rep1 naming cannot be built as written; the real names are
+#   {nonselect|select}_{wt|library}_replicate{1,2}_tile{1..14}, indices 1-112: nonselect_wt 1-28
+#   (GSM7082804-7082831), select_wt 29-56 (GSM7082832-7082859), nonselect_library 57-84
+#   (GSM7082748-7082775), select_library 85-112 (GSM7082776-7082803) (verbatim from the SRA experiment
+#   listing for PRJNA941301)
+#   - Samplesheet role mapping / tile 10: tile 10 does NOT have two independent sample sets and must not be
+#   run twice - there are exactly four tile-10 library runs, nonselect_library_replicate1_tile10 (66) and
+#   _replicate2_tile10 (80), select_library_replicate1_tile10 (94) and _replicate2_tile10 (108). Running it
+#   twice would duplicate every region-2 variant in codons 296-337 of the concatenated table (SRA listing)
+#   - Mutagenised region / tile-to-region mapping: region 3 is tiles 11-14, not tiles 10-14; the published
+#   'region 3 (tiles 10-14)' is an off-by-one typo that the dossier reproduced faithfully. Three independent
+#   arguments: 112 = 56 WT (14 tiles x 2 conditions x 2 replicates) + 56 library (14 x 2 x 2), so the
+#   libraries occupy exactly 14 tile slots and only a 5/5/4 partition fits; the paper's own 'each regional
+#   library was covered by 4 or 5 tiles' is impossible if all three groups hold 5; and by my primer-derived
+#   coordinates tiles 11-14 span codons 329-466 and so already cover region 3 (338-465), while region 2
+#   (172-337) needs tile 10 because tiles 6-9 stop at codon 314 and positions 315-337 do carry published
+#   scores
+#   - Run geometry: 'concatenate the 14 variant tables' needs an explicit de-duplication rule - a naive
+#   concatenation double-counts about 198 of the 464 mutagenised positions (~43%). Within-region duplicate
+#   overlaps are t1/t2 29-46, t2/t3 62-79, t3/t4 96-112, t4/t5 128-146, t6/t7 197-214, t7/t8 231-247, t8/t9
+#   264-281, t9/t10 296-314, t11/t12 362-379, t12/t13 396-412, t13/t14 428-446; only the two cross-region
+#   overlaps (t5/t6 164-178, t10/t11 329-346) self-resolve, because each position there is mutagenised in
+#   only one of the two libraries. Assign each position to one owning tile, or average, before comparing
+#   with the published scores (coordinates re-derived by mapping the 28 primers of Additional file 2 sheet
+#   PCR_primers onto the construct)
+#   - --fitness / min_counts depth estimate: '~1,000-3,000x per variant' is overstated by roughly an order
+#   of magnitude because it divides total reads by variant count while ~90% of a tile's reads are wild-type
+#   at that tile. At 0.3-0.4 mutations per 128-170-codon region, expected mutations inside a 51-codon tile
+#   are ~0.10-0.14 per clone, so only ~10-14% of a tile's 1.6-4.5M read pairs are mutant - roughly 150-400
+#   reads per possible variant on average, with the rare-NNK-codon tail lower. min_counts 10 is still safe,
+#   but do not treat aimed_cov 100 as heavily over-provisioned; read the per-tile depth report
+#   - Library design: the library is predominantly, not strictly, single-codon - drop the sentence
+#   'overwhelmingly single-codon clones, which is what --error_correction false_doubles and the codon-level
+#   counting assume'. Verbatim from the 2023 parent paper: 'each variant in the library may contain multiple
+#   mutations within the mutagenized region.' About 15% of mutant clones carry two or more mutations at
+#   lambda ~0.35, and a 151 bp tile links only ~51 of the region's 128-170 codons, so most such pairs are
+#   invisible and counted as two singles. The dossier's final choice of --error_correction wildtype is right
+#   - base_qual refinement: the dossier's worry that a Q40 threshold could empty the count table is probably
+#   unfounded in the merge-everything direction - because the 151 bp mates fully overlap the 151 bp
+#   amplicon, vsearch's merged posterior qualities rise above the NextSeq RTA2 Q37 input ceiling and
+#   saturate at --fastq_qmaxout (default 41), so base_qual 40 behaves as a 'both mates agree' filter rather
+#   than discarding every base. Still verify the merged Q distribution on one tile before the full run, as
+#   the dossier says
+#   - System / --fasta header: the sequenced construct is the pEXP LR product, not pDEST - verbatim 'yeast
+#   cells expressing pEXP-DHFR-PCA wild-type GCK were also used for selection'. The FASTA header reads
+#   construct=pDEST-DHFR-PCA, and pDEST carries ccdB in place of the ORF
+#   - Clinical labels and published performance: the dossier's 'explicitly unverified' absence is now a
+#   verified absence - the published Genome Biology 2024 article reports no AUC, ROC, sensitivity,
+#   specificity or ClinVar classification; the only clinical figure is that 41% of low-activity GCK-MODY
+#   pathogenic variants also have low abundance, alongside the western-blot Pearson r = 0.80, p = 2e-08.
+#   External ClinVar labels remain the only route to a classification benchmark, and the workbook's MODY
+#   sheet is positive-only (62 rows, disease = 'MODY' for all)
+#   - Citation / Blockers: the first author is Sarah Gersing, not 'Sofie Gersing' (repo README: 'by Sarah
+#   Gersing, Thea K Schulze, Matteo Cagiada, Amelie Stein, Frederick P Roth, Kresten Lindorff-Larsen and
+#   Rasmus Hartmann-Petersen')
+#   - Accession check (no change to the parameter, only to the record): ENA genuinely has no entry under
+#   'GSE226732' as the dossier found, but the resolvable handles do exist and neither paper names them -
+#   BioProject PRJNA941301 and SRA study SRP425887, linked to GSE226732 by the BioProject page's own 'GEO:
+#   GSE226732' line
+#
+
+# =====================  REFERENCE BUILT  =====================
+# 23 Nov 2026. Rebuilt durably at ref/D07_GCK_refs/D07_GCK_yeastopt_attB.fa after the earlier pass's copy
+# was lost with its scratchpad. Source: MaveDB score set urn:mavedb:00000096-b-1, whose
+# targetGenes[0].targetSequence.sequence is the 1,398 nt yeast-codon-optimised GCK ORF.
+# Reproduces this stub exactly: length 1,449; reading_frame 16-1410 = 1,395 nt = 465 codons, divisible
+# by 3; translation starts MLDDRARMEAAKKEKVEQILAEFQLQEEDLKKV and ends AVACKKACMLGQ; no internal stop;
+# the stop codon TAG sits at 1411-1413.
+# 14 samplesheets written at samplesheets/D07_GCK/D07_GCK_tile<NN>.csv, all validating.
+# ONE OPEN DISCREPANCY, flagged not resolved: the ROLE MAPPING note says tile 10 carries two independent
+# sample sets, but PRJNA941301 holds exactly 8 runs for tile 10, the same as every other tile, i.e. one
+# set. The sheets were built as one set per tile. Worth re-reading the paper's tile-10 sentence before
+# the run.

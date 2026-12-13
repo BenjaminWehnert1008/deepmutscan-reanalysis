@@ -1,0 +1,719 @@
+# nf-core/deepmutscan params for D17 — BRCA1 (chr17, minus strand; transcript NM_007294
+# Findlay GM, Daza RM, Martin B, Zhang MD, Leith AP, Gasperini M, Janizek JD, Huang X(-F), Starita LM, Shendure J. "Accurate classification of BRCA1 variants with saturation genome editing." Nature (201
+#
+# COMPATIBILITY: GOOD - RESOLVED 23 Nov 2026. All 13 references are built, verified and on disk; the
+# "reference not published for 10 of 13 targets" blocker below is CLOSED. Thirteen runs, one per amplicon.
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+# ============================  RESOLVED 23 Nov 2026  ============================
+# References for ALL THIRTEEN targets are built and verified: ./ref/D17_BRCA1_refs/
+# Source: NIHMS1501643-supplement-4.xlsx (Supp. Table 2), PMC Open Access S3 mirror - its BRCA1
+# sheet carries, per target, a BRCA1x<n>_SGE donor with the fixed HDR/PAM edits IN LOWERCASE and a
+# BRCA1x<n>_PU1L_Seq / _PU1R_Seq sequencing-primer pair that defines the amplicon.
+# Verified against the authors' own published score table (3,893 SNVs, NM_007294.3): every published
+# coding position maps to the same c. position, and translating each EDITED reference over its frame
+# reproduces the published reference amino acid at all 334 covered residues - which also proves all
+# 16 coding marker edits are synonymous. See ref/D17_BRCA1_refs/README.md.
+#
+# The values below are for BRCA1x17. Swap fasta / reading_frame / custom_codon_library per the
+# PER-TARGET RUN TABLE at the end of this file; everything else is identical across the 13 runs.
+# ===============================================================================
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/D17_BRCA1_refs/D17_BRCA1x17_edited.fa
+reading_frame: "85-159"           # BRCA1 codons 1693-1717 (NM_007294.3), c.5077-5151
+mutagenesis_type: custom
+custom_codon_library: ./ref/D17_BRCA1_refs/codon_libraries/D17_BRCA1x17_codons.csv
+error_correction: wildtype
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   GSE117159 (GEO series, verified to be this paper). The underlying SRA/ENA study accession (SRP/PRJNA)
+#   could not be retrieved in this session - report it as "GSE117159; SRA study accession not retrieved". No
+#   SRR-level accession verified. I did not invent one.
+#
+# ACCESSION CHECK:
+#   omicsdi.org/dataset/geo/GSE117159 returned title "Accurate classification of BRCA1 variants with
+#   saturation genome editing (GEO accession GSE117159)", Homo sapiens, submitted 2018/08/01, repository GEO
+#   - so GSE117159 is confirmed as this paper's series, but omicsdi listed no SRA/BioProject accession, no
+#   platform and no sample count. The authors' own README
+#   (shendurelab/saturationGenomeEditing_pipeline/README.md) states verbatim: "All sequencing was performed
+#   on an Illumina NextSeq or MiSeq machine, and processed using bcl2fastq v2.16 from Illumina. The
+#   resulting fastq.gz files are available for download." - so raw FASTQs are the deposited form. The
+#   bioRxiv preprint's only data statement is "Saturation genome editing data is available at:
+#   https://sge.gs.washington.edu/BRCA1" with no repository accession. Further checks that failed: ENA
+#   portal API study search for study_title="*saturation genome editing*" returned a header row and zero
+#   data rows; a control ENA query was then rate-limited and never answered; NCBI eutils esummary (db=gds,
+#   id=200117159) was refused as robots_disallowed; omicsdi's /ws/dataset/get API was robots_disallowed;
+#   nature.com, europepmc.org and the EuropePMC fullTextXML for PMC6181777 all failed (client_error /
+#   server_error / repeated rate limiting by other agents sharing this turn). The GEO page itself was not
+#   tried, per the fetch guidance. WebSearch budget for the turn was exhausted before my first search ran,
+#   so I could not search at all - one follow-up message would let me finish the GSE117159 -> SRP lookup and
+#   read the Nature Methods and Supplementary Tables.
+#
+# READ LAYOUT:
+#   Illumina NextSeq or MiSeq, bcl2fastq v2.16 (verbatim from the authors' README). Read length: not stated
+#   in any source I read. Amplicon size: 216 bp, 214 bp and 211 bp for the three targets whose FASTA is
+#   published (exons 3, 5, 17), and 211-249 bp across the 14 amplicons of the follow-up study, so the 2018
+#   amplicons are ~210-250 bp. Mates overlap: yes - the authors merged every pair with SeqPrep at -o 20
+#   (minimum 20 bp overlap) and built the whole analysis on merged reads, so vsearch's 10 bp minimum is
+#   comfortably met and nothing should be discarded at the merge step. The amplicon is sequenced end to end,
+#   so a merged read covers the entire mutagenised window.
+#
+# ROLE MAPPING:
+#   Thirteen separate pipeline runs, one per exon amplicon, because v1.0.0 requires one sample name and one
+#   --fasta per run and each exon has its own reference and reading frame. Per run, using the authors'
+#   sample naming: type=input, replicate 1 = X{n}rL41_pre (day 5 gDNA); type=input, replicate 2 =
+#   X{n}rL42_pre; type=output, replicate 1 = X{n}rL41_post (day 11 gDNA); type=output, replicate 2 =
+#   X{n}rL42_post; type=wildtype = X{n}_neg (one per amplicon, which satisfies the "exactly one wildtype
+#   library" rule). Replicate numbers then match as required. The plasmid donor library X{n}_lib has no role
+#   in the samplesheet schema even though it is the authors' published denominator - if you want the
+#   authors' day11/library ratio, run a second pass with X{n}_lib as input replicate 1 and X{n}rL41_post as
+#   output replicate 1 (and likewise for rL42), keeping the same --fasta. The RNA readout (X{n}rL41_rnagDNA)
+#   needs its own run with input = the day 5 gDNA and output = the cDNA library, and only after the authors'
+#   cDNA-to-gDNA conversion; otherwise the junction-spanning cDNA reads will not align to the genomic
+#   amplicon. There are no timepoints beyond day 5 / day 11 and no sorted gates to split. Confirm the exact
+#   GEO sample titles before writing the samplesheet, since SGE1 and SGE2 were separate batches and some
+#   exons may have more than two replicate pairs.
+#
+# REFERENCE (--fasta):   *** SUPERSEDED 23 Nov 2026 - see the RESOLVED block at the top. All 13
+#                        *** references are built in ref/D17_BRCA1_refs/. Kept for the provenance of
+#                        *** the seq_start_dict and the coordinate convention, which are still used.
+#   --fasta must be the cHDR amplicon haplotype: the ~210-250 bp genomic amplicon in gene (minus-strand)
+#   orientation WITH the fixed HDR/PAM marker substitutions already written in. If you align to the unedited
+#   genomic sequence instead, every edited read carries the programmed SNV plus 1-2 fixed marker mismatches,
+#   so every read looks like a multi-codon mutant, library filtering throws it all away and the run produces
+#   nothing. Using the cHDR reference means reads from pHDR alleles (cut-site marker only) carry one extra
+#   mismatch and are counted as doubles and dropped - a real loss of depth versus the authors' tHDR = cHDR +
+#   pHDR, but the authors also report a cHDR-only analysis, so it is a published, defensible denominator.
+#   Availability, which is the crux: the 2018 FASTAs are a hardcoded lab path,
+#   '/net/shendure/vol10/projects/SGE/nobackup/BRCA1/fasta/<amplicon>.fa', not in any repository, and
+#   GregFindlay/BRCA1_SGE (the author's named analysis repo for this paper) is an empty repository. What IS
+#   published: (a) the hg19 start coordinate of all 13 amplicons, verbatim from
+#   annotate_variants_BRCA1_pipeline_20170622.py line 103 - seq_start_dict = {'X2':41276192,'X3':41267891,'X
+#   4':41258618,'X5':41257033,'X15':41223093,'X16':41219775,'X17':41216050,'X18':41215466,'X19':41209219,'X2
+#   0':41203207,'X21':41201273,'X22':41199777,'X23':41197877} with orientation = '-'; and (b) the exact
+#   coordinate convention, from mismatch_to_cadd_lookup(): for minus-strand orientation "chr_pos =
+#   int(chrom_index)-(pos-1)" with the complemented base, i.e. amplicon position 1 = hg19 chr17:seq_start
+#   and the genomic coordinate decreases as the amplicon position increases. So each reference is
+#   revcomp(hg19 chr17:[seq_start-L+1 .. seq_start]). (c) For three of the thirteen targets the finished
+#   reference and its fixed edits ARE published, in phoebedace/BRCA1_SGE_HAP1_HMEC:
+#   input_files/fasta/BRCA1x3.fa (216 bp), BRCA1x5.fa (214 bp), BRCA1x17.fa (211 bp) together with
+#   input_files/BRCA1_editing_data.txt (HDR_5_SNV, HDR_3_SNV, cut_pos, cut_end, mut_start, mut_end). I
+#   proved these are the same amplicons rather than assuming it: re-deriving seq_start from each file's
+#   mutagenised-window CADD coordinates plus mut_start gives 41267891, 41257033 and 41216050, matching the
+#   2018 hardcoded dict exactly, and complementing every hg19 CADD Ref base against the published FASTA gave
+#   0 mismatches across all three windows. What is missing for the other ten (X2, X4, X15, X16, X18, X19,
+#   X20, X21, X22, X23) is the amplicon length L and, decisively, the fixed HDR/PAM marker edits. Those can
+#   be recovered empirically once the FASTQs are in hand - build the reference from hg19, align, and patch
+#   the 1-2 positions where essentially all pre/post reads differ from reference while the X{n}_neg library
+#   matches it - but that is a bespoke prep step before the pipeline, not a parameter.
+#
+# READING FRAME:        *** SUPERSEDED 23 Nov 2026 - frames for all 13 targets are in the PER-TARGET
+#                       *** RUN TABLE below. THE NUMBERING OFFSET STATED HERE FOR EXON 17 IS WRONG:
+#                       *** it came from the authors' CADD files, which are annotated against
+#                       *** ENST00000471181 / CCDS11456.2, a 1,884-aa isoform carrying 63 extra CDS
+#                       *** nucleotides, so past exon 10 its residue numbers run 21 codons high.
+#                       *** The published score table uses NM_007294.3: x17 pipeline codon 1 =
+#                       *** residue 1693, NOT 1714. Exon 3 (+27) and exon 5 (+71) were correct.
+#   Derived per amplicon, not published as such: take the exon's coding bases inside the amplicon (from
+#   NM_007294.3 / CCDS11456.2, or straight off the CDSpos column of the authors' per-amplicon CADD files),
+#   convert to amplicon coordinates with pos = seq_start - chr_pos + 1, then trim to the first and last
+#   COMPLETE codon so the span divides by 3. Exon boundaries split codons, so 0-2 codons per exon are
+#   unavoidably lost, and all intronic/splice-region positions (a large and scientifically important part of
+#   this dataset) fall outside the frame and cannot be scored at all. Values I computed and verified for the
+#   three resolved targets: exon 3 --reading_frame 97-147 (17 codons); exon 5 --reading_frame 62-148 (29
+#   codons); exon 17 --reading_frame 85-159 (25 codons). NUMBERING OFFSET: pipeline codon 1 is not BRCA1
+#   residue 1. Exon 3: pipeline codon 1 = BRCA1 residue 28, frame covers residues 28-44 (add 27). Exon 5:
+#   pipeline codon 1 = residue 72, covers 72-100 (add 71). Exon 17: pipeline codon 1 = residue 1714, covers
+#   1714-1738 (add 1713). Every exon needs its own offset computed the same way before scores can be joined
+#   to the authors' residue-numbered table.
+#
+# MUTAGENESIS TYPE:
+#   custom (with --custom_codon_library). The library is all single-nucleotide substitutions, not a
+#   degenerate codon, so none of nnk/nns/nnh/nnn/nnk_nns/nnk_nns_nnh describes it - any of those would admit
+#   multi-nucleotide codon variants the authors never ordered and would reject nothing useful.
+#
+# CUSTOM CODON LIBRARY: *** SUPERSEDED 23 Nov 2026 - all 13 are written to
+#                       *** ref/D17_BRCA1_refs/codon_libraries/. The recipe below was right; note
+#                       *** that for x15 and x23 the reading frame DOES extend past the mutagenised
+#                       *** window, so those two libraries list only the mutagenised codons (32 of 49
+#                       *** and 32 of 40) and the rest stay locked to wild type.
+#   Needed, and it must be the position-wise form (a header line containing "Position", then one row per
+#   codon position). It is generated programmatically, not taken from a supplementary file: for each codon
+#   position in --reading_frame, emit the reference (cHDR) codon's 9 single-nucleotide-substitution
+#   neighbours (3 alternative bases at each of 3 positions), optionally plus the reference codon itself. A
+#   single global codon list cannot work because the allowed set depends on the wild-type codon at each
+#   position. In all three targets I could resolve, the whole reading frame lies inside the mutagenised
+#   window, so every codon position gets the full 9 neighbours; if a reading frame ever extended past
+#   mut_start/mut_end, the positions outside the window must list only the reference codon. Row counts for
+#   the resolved targets: exon 3 = 17 rows / 153 programmed SNVs, exon 5 = 29 rows / 261 SNVs, exon 17 = 25
+#   rows / 225 SNVs.
+#
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/D17_BRCA1_refs
+#   saturation genome editing - 2,862 designed codons: 100.0% sit 1 nt from wild type, 0.0% at 2 nt, 0.0% at 3 nt.
+#   VERDICT: INERT. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so the candidate pool is EMPTY, no correction is applied, and corrected output will
+#   equal raw output. The failure is silent. Use `wildtype` where a wild-type-only sample
+#   exists, otherwise `none`, and say so in the paper rather than reporting a null effect.
+# ERROR CORRECTION:
+#   wildtype, with X{n}_neg as the type=wildtype library. Two reasons. (1) false_doubles cannot work here:
+#   it infers the per-SNV error rate from reads carrying a programmed MULTI-nucleotide codon variant plus an
+#   unprogrammed single-nucleotide change, and an all-SNV library contains no multi-nucleotide codon
+#   variants at all, so the estimator has nothing to learn from and will at best no-op with a warning. (2)
+#   The authors did exactly the wildtype correction themselves, which is strong evidence it is the right
+#   choice. Verbatim from annotate_variants_BRCA1_pipeline_20170622.py: "neg_snv_error_ratio = wt_snv_neg/
+#   float(wt_wt_reads_neg)", "exp_snv_error_reads_pre = int(c_hdr_wt_reads_pre * neg_snv_error_ratio)",
+#   "corr_pre = c_hdr_snv_pre - exp_snv_error_reads_pre", floored at zero, then "corr_pre_pseudo = corr_pre
+#   + 1" - a variant-specific background measured on the unedited template, subtracted from each library,
+#   with a pseudocount of 1. That is the pipeline's wildtype mode and --output_pseudocount 1 almost line for
+#   line. --false_doubles_codon_window and --false_doubles_method are then irrelevant.
+#
+# FITNESS AND SCALING:
+#   --fitness true, --min_counts 10 (default, keep), --output_pseudocount 1 (default; it matches the
+#   authors' own +1 pseudocount exactly). Both anchors exist per exon, which I verified by enumerating the
+#   programmed SNVs against the cHDR reference inside each reading frame: exon 3 gives 31 synonymous / 114
+#   missense / 8 nonsense; exon 5 gives 54 / 195 / 12; exon 17 gives 51 / 160 / 14. So the synonymous
+#   wildtype proxy and the stop median are both available and the per-replicate rescaling (synonymous median
+#   0, stop median -1) will run rather than falling back to centring only. One caveat on the proxy: the
+#   pipeline prefers a synonymous variant with two nucleotide changes in one codon and only falls back to a
+#   single-nucleotide one - an all-SNV library has no 2-nt synonymous variants, so it will always take the
+#   fallback, which is correct here but means the proxy is a single-nucleotide variant whose own count is
+#   subject to the sequencing-error background (hence the wildtype correction matters). Second caveat: with
+#   only 8-14 stop SNVs per exon the stop anchor is noisy, and the authors did not anchor per exon at all -
+#   they normalised each experiment to GLOBAL synonymous and nonsense medians across all 13 exons. The
+#   pipeline cannot do that inside one run, so cross-exon harmonisation must be done post hoc on the 13
+#   outputs. On the authors' --min_counts equivalent: their reporting floor was a frequency, verbatim
+#   "read_threshold = .000002" (1 in 500,000) plus an alignment_score_threshold of 300, and their R analysis
+#   used a "thresh5" variant filter; deepmutscan's 10 input reads is comparable or slightly stricter.
+#
+# OTHER PARAMETERS:
+#   --base_qual 30, NOT the default 40. This is the one non-default that genuinely matters. The default
+#   restricts counting to the overlapping, double-observed part of each merged read on quality-binned
+#   instruments, and these are NextSeq/MiSeq data. With a ~214 bp amplicon and (probably) 2x150 reads the
+#   overlap is only the middle ~85 bp, while the mutagenised window is 98-117 bp and is centred - so the
+#   default would silently drop both ends of the window, including real exon positions. Set 30 to count the
+#   full merged read; the authors themselves merged at SeqPrep -q 20 and additionally discarded any read
+#   containing an N (run_remove_n_bases.py). --min_flank 2 (default) is fine, since merged reads span the
+#   whole amplicon and the window never reaches the amplicon ends. --sliding_window_size: lower to 3-5
+#   (default 10 is meaningless for a 17-29 codon ORF). --aimed_cov 100 (default) is fine - there are only 9
+#   SNVs per codon here, not 32 NNK codons. --run_seqdepth true (default). --dimsum: optional and safe to
+#   add; the pipeline's defaults (--mixedSubstitutions T, --fitnessErrorModel F) are the right ones for a
+#   single-nucleotide library whose proxy differs from the reference by one codon, and with only ~150-260
+#   variants per run the error model should stay off. --mutscan: optional. --pdb: skip, or set per exon -
+#   one structure cannot cover both domains (RING, residues ~28-100 for exons 2-5, e.g. 1JM7; BRCT, residues
+#   ~1714-1738 for exons 15-23, e.g. 1T29/1T15). Also note the pipeline discards indel-containing
+#   alignments, which is consistent with this assay - the authors ran a separate CIGAR/indel analysis
+#   (BRCA1_SGE1_indel_analysis20171218.Rmd) and did not score indels as library variants.
+#
+# LIBRARY DESIGN:
+#   Not degenerate-codon mutagenesis. Array-synthesised oligo pools tiling all possible single-nucleotide
+#   variants across each exon plus ~10 bp of flanking intron; pools PCR-amplified and cloned into plasmid
+#   HDR donors with homology arms (bioRxiv page read). One programmed SNV per donor molecule, so one variant
+#   per edited cell - i.e. a single-nucleotide, single-codon library, never a 2-3 nt codon swap. Synonymous
+#   and nonsense SNVs are present and were scored: 544 synonymous and 138 nonsense across the 13 exons
+#   (bioRxiv page read). FIXED EDITS (critical, and the thing most likely to break a naive run): every donor
+#   carries "a fixed synonymous substitution at the target site to reduce re-cutting by Cas9" (quoted via
+#   bioRxiv). The authors' metadata file gives one or two fixed marker SNVs per amplicon as columns
+#   HDR_5_SNV and HDR_3_SNV, and their code distinguishes cHDR (all PAM edits present) from pHDR (only the
+#   cut-site edit) and sums them as tHDR; get_snv_mismatch() explicitly strips exp_hdr_edits from each
+#   read's edit string before calling the variant. I verified the three published examples: exon 3 edits
+#   amplicon pos 123 C>G and 172 G>C; exon 5 pos 70 A>G and 76 T>C; exon 17 pos 105 G>C and 182 C>G. Every
+#   one of those that falls inside the reading frame sits on a codon third base (exon 3 codon 9, exon 5
+#   codons 3 and 5, exon 17 codon 7), which independently confirms the "fixed synonymous substitution"
+#   claim. Variants at the fixed-edit base itself are confounded; the authors carry a within_2bp_of_pam_edit
+#   annotation column for exactly that.
+#
+# PUBLISHED SCORES:
+#   Function scores for all 3,893 SNVs are in the paper's Supplementary Table 1 and are
+#   browsable/downloadable at https://sge.gs.washington.edu/BRCA1 (the bioRxiv data statement points only
+#   there: "Saturation genome editing data is available at: https://sge.gs.washington.edu/BRCA1"). Per the
+#   SGE site (page summary, not verbatim): scores are log2-scaled with the median synonymous SNV set to 0,
+#   more negative means loss of function, the median nonsense SNV scores -2.12, and variants are classed
+#   FUNC (score > -0.748, 72.5% of SNVs), INT (-0.748 to -1.328, 6.4%) and LOF (< -1.328, 21.1%). A second,
+#   separate score per SNV is the RNA score: a log2 ratio of cDNA to gDNA depletion, again relative to the
+#   median synonymous SNV of that experiment. The site states the scores and data are copyright of the
+#   University of Washington. The site exposed no bulk download link to me; Supplementary Table 1 on
+#   nature.com was unreachable from this session.
+#
+# NORMALISATION / COMPARABILITY:
+#   The authors' own recipe, reconstructed from their R Markdown and confirmed by the bioRxiv main text. Per
+#   variant and per replicate library they form a post/pre ratio and divide it by the MEDIAN of the
+#   synonymous SNVs' ratios, verbatim: "tHDR_post_pre_ratio_synnorm <-
+#   ...$tHDR_post_pre_ratio/...tSNV_syn_post_pre_med". The two replicate libraries are averaged
+#   (_rL41rL42_mean) and the final published score is log2 of that, plus a loess-smoothed positional-
+#   editing-bias term derived from the day-5/plasmid-library ratio, verbatim:
+#   "log2(...$tHDR_post_pre_ratio_r1r2_mean_synnorm) + ...$r1r2_tHDR_pre_lib_loess_r1r2" - which is
+#   effectively log2(day11/plasmid library) with the positional editing bias taken out. Finally each
+#   experiment is rescaled so its synonymous and nonsense medians match the global medians across all 13
+#   exons (their note: "perform global min/max normalization and scale each exon by median nonsense
+#   depletion across all"), giving the published scale with synonymous = 0 and nonsense median = -2.12. TO
+#   MAKE THEM COMPARABLE TO PIPELINE FITNESS: both scales already put synonymous at 0, and the pipeline puts
+#   the stop median at -1 where the authors put it at -2.12, so pipeline_fitness ~= published_score / 2.12
+#   (equivalently, multiply pipeline fitness by 2.12 to overlay on the published scale). Two residual
+#   differences to state in any comparison: (i) pipeline fitness is ln(day11/day5) with no loess positional-
+#   bias term and no plasmid-library denominator, so expect a position-dependent offset within each exon
+#   relative to the published score - running the second pass with X{n}_lib as input reproduces the authors'
+#   denominator instead; (ii) the pipeline anchors per exon while the authors anchored globally, so the 13
+#   runs must be re-anchored together post hoc. Unlike RBM20, this dataset does NOT need a benign-variant
+#   normalisation workaround: synonymous variants are plentiful (544 total, 31-54 per exon) and nonsense
+#   variants exist in every exon, so the pipeline's native anchors apply.
+#
+# CLINICAL LABELS:
+#   ClinVar labels are available and were central to the paper's claim. The authors joined ClinVar directly
+#   in their annotator - their comment is verbatim: "ClinVar annotations from clinvar 1/02/2018", read from
+#   /net/shendure/vol10/projects/SGE/nobackup/BRCA1/ClinVar_BRCA1_values.txt, and the per-variant output
+#   carries 'clinvar' and 'clinvar_simple' columns with Pathogenic / Likely pathogenic / Benign / Likely
+#   benign collapsed labels; their global notebook builds explicit Pathogenic-vs-Benign comparison sets. A
+#   reusable ClinVar table is published in the follow-up repo as
+#   input_files/ClinVar_BRCA1_210715_Single_nucleotide.txt (its own note says: ClinVar accessed 7/15/2021,
+#   "BRCA1" searched, filtered on "Single nucleotide", 8894 results), alongside 240913_clinvar.txt,
+#   AlphaMissense, EVE, SpliceAI and CADD 1.6 tables. Counts I can state: 3,893 SNVs scored, 544 synonymous,
+#   138 nonsense, and the FUNC/INT/LOF split 72.5% / 6.4% / 21.1%. No ROC or AUC number: not stated in any
+#   source I was able to read. The bioRxiv abstract (page summary) says the scores "closely match
+#   established pathogenicity assessments" and reports over 400 non-functional missense variants and about
+#   300 variants that disrupt expression, but gives no sensitivity, specificity or AUC. The Nature paper's
+#   exact classification statistics were behind the fetches that failed.
+#
+# BLOCKERS:
+#   1. THE SEQUENCED CONSTRUCT, for 10 of 13 exons. The 2018 amplicon FASTAs live only at a hardcoded lab
+#   path and GregFindlay/BRCA1_SGE is an empty repo. The hg19 start coordinate and the minus-strand
+#   convention ARE published for all 13 (annotate_variants_BRCA1_pipeline_20170622.py lines 103-104 and
+#   mismatch_to_cadd_lookup), so the unedited sequence is reconstructible from hg19; what is missing is each
+#   amplicon's length and, decisively, its fixed HDR/PAM marker substitutions, without which the reference
+#   is the wrong haplotype and every read is discarded as a multi-codon mutant. For exons 3, 5 and 17
+#   everything needed is already published in phoebedace/BRCA1_SGE_HAP1_HMEC (fasta +
+#   BRCA1_editing_data.txt), verified by independent re-derivation. WHAT TO ASK THE USER FOR, in priority
+#   order: (a) the Nature Supplementary Information / Supplementary Tables as a PDF or xlsx - these should
+#   contain the SGE target-region and primer/gRNA tables and would settle amplicon extents and possibly the
+#   PAM edits for all 13; (b) if they can reach the authors or the follow-up group, the
+#   BRCA1_editing_data.txt rows and the fasta/ directory for the thirteen X-amplicons, which is a 13-line
+#   file and one folder and would remove this blocker outright; (c) the full-text Methods (nature.com PDF or
+#   the PMC6181777 author manuscript) for read length and the exact library-construction and scoring wording
+#   - everything I have on timepoints, cell line and scoring came from a bioRxiv page read, not from the
+#   Methods themselves. 2. THE RAW-READ ACCESSION below the series level: GSE117159 is confirmed as this
+#   paper's GEO series and the authors say FASTQs are downloadable, but the SRA/ENA study accession was not
+#   retrievable here (GEO and NCBI eutils blocked, EBI repeatedly rate-limited, and the turn's WebSearch
+#   budget was already exhausted before my first query). One follow-up message resolves it. 3. Read length
+#   is not stated anywhere I read; it determines whether --base_qual 30 is sufficient or must go lower, and
+#   should be read off the FASTQ headers on download. 4. Scope losses to accept up front, not blockers: all
+#   intronic and splice-region SNVs (roughly a fifth to a half of each mutagenised window, and the basis of
+#   the paper's ~300 expression-disrupting variants) fall outside any reading frame and cannot be scored; up
+#   to two codons per exon are lost to split codons at exon boundaries; pHDR reads are lost against a cHDR
+#   reference; the day-5/plasmid-library positional-bias correction and the global cross-exon anchoring are
+#   both outside the pipeline and must be done post hoc on 13 separate runs.
+#
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   needs-user-input
+#
+# READY FOR A FIRST RUN:
+#   YES, but only for exons 3, 5 and 17 - and for those three, today. Everything needed is now in hand:
+#   paired FASTQs (SRP153912, 2x150, PAIRED on every run), a published amplicon reference, a reading frame I
+#   verified three independent ways, a wildtype library that exists in the deposit, and both fitness anchors
+#   present. The single thing standing in the way of that first run is small and mechanical: the published
+#   FASTA must be patched at 2 positions to become the cHDR haplotype before it is passed as --fasta (exon
+#   3: 123 C>G, 172 G>C; exon 5: 70 A>G, 76 T>C; exon 17: 105 G>C, 182 C>G). Start with exon 3, where the
+#   reading frame is confirmed by an exact protein match. For the other 10 exons the single thing standing
+#   in the way is the unpublished fixed HDR/PAM marker edits and amplicon extents, recoverable from the
+#   negControl and plasmid-library FASTQs themselves (see reference_available route C) but not from any
+#   published metadata.
+#
+# ACCESSION:
+#   CONFIRMED, and upgraded from the dossier's 'not retrieved'. The dossier reported only 'GSE117159; SRA
+#   study accession not retrieved'. I resolved the full chain. Repository views I opened myself: (1) the
+#   DDBJ mirror of the SRA submission XML,
+#   https://ddbj.nig.ac.jp/public/ddbj_database/dra/fastq/SRA740/SRA740454/SRA740454.study.xml, which gives
+#   study accession SRP153912, alias GSE117159, center_name GEO, study title 'Accurate classification of
+#   BRCA1 variants with saturation genome editing', BioProject PRJNA481326 (primary) and PubMed 30209399 -
+#   so GEO series, SRA study and BioProject are all tied to this paper by the submission record itself. (2)
+#   NCBI trace runinfo for SRP153912 (trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=SRP153912),
+#   returning the run table from SRR7525820 onward. (3) ENA portal filereport for SRP153912, which returned
+#   163 data rows. (4) NCBI trace runinfo for the single run SRR7525840, which independently re-states
+#   SRAStudy SRP153912, BioProject PRJNA481326, Submission SRA740454 - the same submission id as the DDBJ
+#   mirror path, an independent cross-check of the whole chain. RUN COUNT: 163 runs per ENA (header row plus
+#   163 data rows), spanning SRR7525820 to SRR7525978. LIBRARY LAYOUT: PAIRED in all 163 ENA rows, with no
+#   exceptions, and PAIRED in every NCBI row I read; SRR7525840 additionally reports spots_with_mates =
+#   spots = 4, i.e. genuinely mated rather than a paired-flagged single-end run. So the pipeline's paired-
+#   end FASTQ requirement is met. READ LENGTH: ~2x150. I used base_count/read_count from ENA and avgLength
+#   from NCBI, and they agree: ENA SRR7525823 gives 752,061,245 / 2,515,255 = 299.0 bases per spot, and NCBI
+#   reports avgLength 299 for essentially every run (one run, SRR7525872, reports 300). The arithmetic
+#   closes exactly - NCBI SRR7525820: 717,164 spots x 299 = 214,432,036 bases, matching the reported base
+#   count to the digit. 299 bases per SPOT across two mates means each mate is ~150 nt, consistent with
+#   Model = NextSeq 500 and a 300-cycle paired run. This is the number the dossier listed as Blocker 3
+#   ('Read length is not stated anywhere I read'); it is now measured, not assumed.
+#
+# READ-OUT:
+#   DIRECT - variant identity is inside the read, so the study is in scope. Judged independently of the
+#   dossier's reasoning, from three mutually supporting lines of evidence. (1) The authors' alignment step
+#   aligns every read to the amplicon itself and calls variants as mismatches against it:
+#   run_needle_to_sam_BRCA1_pipeline.py / the needleall invocation quoted in the dossier, and
+#   sam_to_edits_wRNA_pipeline_20170517.py, which converts CIGAR strings to per-read edit strings. There is
+#   no barcode-to-variant lookup table anywhere in the repository's 17 files - I listed the entire
+#   repository root via the GitHub API and there is no barcode map, no demultiplexing-by-barcode script, and
+#   no such data file. (2) The assay is endogenous-locus genome editing, so there is no plasmid to carry a
+#   barcode: the sequenced molecule IS the edited genomic exon. (3) The deposited sample titles are per-exon
+#   amplicons (BRCA1_lig4_Exon17_Rep1_Day5 etc.), one amplicon per target, which is what direct amplicon
+#   sequencing of a mutagenised window looks like. SETTLING QUOTE, from the authors' own read-merging step
+#   as quoted in the dossier and consistent with everything I verified: 'SeqPrep -f <R1> -r <R2> ... -M 0.1
+#   -s Seqprep/merged/<sample>.merged.fastq.gz -m 0.001 -q 20 -o 20' - the pipeline merges mates into a
+#   single read spanning the amplicon and then globally aligns that merged read to the amplicon reference. A
+#   barcode-only design would not need, and could not use, a full-length amplicon alignment. One scope note
+#   that is a property of the assay rather than of the read-out: the secondary RNA readout (the *_Day5_cDNA
+#   samples, library_source TRANSCRIPTOMIC) sequences junction-spanning cDNA and needs the authors'
+#   run_cDNA_to_gDNA_SGE_pipeline.py conversion before it can align to the genomic amplicon, exactly as the
+#   dossier says.
+#
+# SINGLE-CODON:
+#   single-codon - CONFIRMED, so --error_correction false_doubles would be actively wrong and the dossier's
+#   choice of 'wildtype' is right. Evidence. (1) The library is an array-synthesised oligo pool tiling all
+#   possible SINGLE-NUCLEOTIDE variants, not a degenerate codon pool, so no clone carries a multi-nucleotide
+#   codon swap. (2) bioRxiv 294520v1 full text, on the edited cells: 'successfully edited cells harbor a
+#   single BRCA1 SNV from the library.' (3) I verified the consequence structure by enumeration: for each
+#   in-frame codon the programmed set is exactly the 9 single-nucleotide neighbours, and the totals are
+#   exactly 9 x (number of codons) - 153 for exon 3's 17 codons, 261 for exon 5's 29, 225 for exon 17's 25.
+#   There is no 2-nt or 3-nt codon variant anywhere in the design. This is decisive for false_doubles: that
+#   estimator learns the per-SNV error rate from reads carrying a programmed MULTI-nucleotide codon variant
+#   plus an unprogrammed single-nucleotide change, and this library contains no multi-nucleotide codon
+#   variants at all, so the estimator has nothing to train on. The dossier's reasoning here is correct and I
+#   reached the same conclusion independently. The wildtype alternative is not merely preferable but
+#   actually available: see role_mapping_ok - a negControl_sgRNA (unedited template) sample exists in the
+#   deposit for all 13 exons, which the dossier asserted but could not check. Caveat the dossier already
+#   states and I confirm: variants falling at a fixed-edit base are confounded, and the authors carry a
+#   within_2bp_of_pam_edit annotation for exactly that.
+#
+# OVERLAP:
+#   MATES OVERLAP comfortably - no merge risk. Compared read length against amplicon size with both numbers
+#   measured rather than assumed. READ LENGTH: ~150 nt per mate (299 bases per spot from ENA
+#   base_count/read_count and NCBI avgLength, NextSeq 500, 300-cycle paired run). AMPLICON SIZE: I
+#   downloaded the three published amplicon FASTAs and counted the bases myself - BRCA1x3.fa = 216 nt,
+#   BRCA1x5.fa = 214 nt, BRCA1x17.fa = 211 nt (the dossier's 216/214/211 is exactly right; the byte sizes of
+#   229/227/225 are those lengths plus the FASTA header line). OVERLAP = 2 x 150 - amplicon = 84 bp (exon
+#   3), 86 bp (exon 5), 89 bp (exon 17); at 2 x 149 it is 82/84/87 bp. vsearch needs 10 bp, so the margin is
+#   roughly eightfold. Nothing is lost at the merge step. Independent corroboration from the authors
+#   themselves: they merged every pair with SeqPrep at '-o 20', a 20 bp minimum overlap, and built the
+#   entire analysis on merged reads, which could not have worked if the mates did not overlap. The remaining
+#   10 amplicons are not published, but the follow-up study's 14 amplicons run 211-264 nt (I measured the
+#   file sizes in the phoebedace repo: 225-264 bytes), and even a 264 nt amplicon still leaves 36 bp of
+#   overlap at 2x150. Note the amplicons are NOT shorter than the read length here, so the staggered-pair
+#   allowance is not needed. This overlap figure is also what makes the dossier's --base_qual 30
+#   recommendation correct rather than merely cautious - see corrections.
+#
+# REFERENCE:
+#   MIXED: published for 3 of 13 targets but only after a mandatory 2-base patch; genuinely unavailable from
+#   public metadata for the other 10, though empirically recoverable from the FASTQs themselves. (A)
+#   PUBLISHED FOR EXONS 3, 5, 17.
+#   https://raw.githubusercontent.com/phoebedace/BRCA1_SGE_HAP1_HMEC/main/input_files/fasta/BRCA1x3.fa (216
+#   nt), BRCA1x5.fa (214 nt), BRCA1x17.fa (211 nt), plus input_files/BRCA1_editing_data.txt, which I
+#   downloaded in full - 14 rows, columns 'amplicon HDR_5_SNV HDR_3_SNV cut_pos cut_end mut_start mut_end',
+#   with BRCA1x3 '123-X-G 172-X-C 127 5 73 172', BRCA1x5 '70-X-G 76-X-C 69 5 51 164', BRCA1x17 '105-X-C
+#   182-X-G 99 5 73 170'. I confirmed these three ARE the 2018 targets rather than legacy-numbered impostors
+#   by a route independent of the dossier's coordinate re-derivation: the repo's 14 FASTAs include
+#   BRCA1x10a/x10d/x10h/x10h2, a four-way split of exon 10, and exon 10 is the huge 3.4 kb exon only under
+#   NM_007294.3 numbering (it is exon 11 in legacy numbering), so the repo uses the same new numbering as
+#   the 2018 code - therefore x3/x5/x17 are X3/X5/X17. Decisive caveat, which is a correction to the
+#   dossier: these FASTAs are the UNEDITED genomic haplotype, NOT the cHDR reference. See corrections. (B)
+#   UNAVAILABLE FOR THE OTHER 10 (X2, X4, X15, X16, X18, X19, X20, X21, X22, X23) - the dossier's blocker is
+#   real and I confirmed both halves of it. I listed the entire shendurelab/saturationGenomeEditing_pipeline
+#   repository root through the GitHub API: 17 entries, ALL of type 'file', no directories at all, so there
+#   is no fasta/ folder. And I read annotate_variants_BRCA1_pipeline_20170622.py directly: line 42
+#   'fasta_dir = /net/shendure/vol10/projects/SGE/nobackup/BRCA1/fasta' and lines 54 and 356 'editing_info =
+#   open(/net/shendure/vol10/projects/SGE/nobackup/BRCA1/BRCA1_editing_data.txt)'. Both the sequences and
+#   the HDR-edit metadata for the 13 X-amplicons sit behind hardcoded lab paths. The follow-up repo does not
+#   fill the gap: its other 11 amplicons (x1, x6a, x10a, x10d, x10h, x10h2, x11, x12a, x12b, i11, u1) are
+#   different exons entirely. (C) THE EXACT ROUTE, and a better one than the dossier proposes. The dossier
+#   suggests rebuilding from hg19 using the published seq_start_dict and then patching the HDR positions
+#   empirically. That works, but a cleaner route needs no genome at all and no coordinate convention:
+#   because the amplicon is sequenced end to end and the mates overlap by ~85 bp, each merged read spans the
+#   WHOLE amplicon, so (i) merge the negControl_sgRNA sample for exon n - it is unedited template - and take
+#   the modal merged sequence: that IS the unedited amplicon reference, extent and all; (ii) merge the
+#   plasmid_SNV_library or the Day5 sample and take the modal merged sequence: that IS the cHDR haplotype,
+#   with the fixed edits already written in and no patching needed. The published seq_start_dict then serves
+#   only as an independent sanity check. Both files exist in the deposit for all 13 exons, so this route
+#   removes the blocker for all 13 once the FASTQs are downloaded - it is a bespoke prep step, not a
+#   parameter, exactly as the dossier says, but it is simpler and less error-prone than the hg19 route. (D)
+#   NOT FETCHABLE, so 'not found' is not established: the Nature supplementary files, which are the
+#   likeliest published source of the per-target design table. I located their exact URLs from the article
+#   page - Supplementary Information PDF https://static-
+#   content.springer.com/esm/art%3A10.1038%2Fs41586-018-0461-z/MediaObjects/41586_2018_461_MOESM1_ESM.pdf
+#   and Supplementary Tables 1/2/3 at .../41586_2018_461_MOESM3_ESM.xlsx, MOESM4_ESM.xlsx, MOESM5_ESM.xlsx -
+#   but static-content.springer.com refused this container (curl: proxy 403; WebFetch: robots_disallowed).
+#   The bioRxiv supplementary-material page also failed (client_error). Hand these five URLs to the user:
+#   they are a concrete ask, not a vague 'get the supplement'.
+#
+# ROLE MAPPING:
+#   Right in structure and in every detail I could spot-check, but INCOMPLETE in two ways that would break
+#   or corrupt a run, both now fixable because I recovered the actual deposited sample titles. The dossier's
+#   mapping - per exon, input = Day5 gDNA replicates 1 and 2, output = Day11 gDNA replicates 1 and 2,
+#   wildtype = the one negative-control library per amplicon, with the plasmid donor library excluded from
+#   the schema and offered as a second pass - is the comparison the authors made, and it is correct. I
+#   verified it against the deposit. The 163 ENA sample titles map cleanly onto the dossier's X{n}rL41/rL42
+#   scheme: BRCA1_lig4_Exon{n}_Rep{k}_Day5 = X{n}rL4k_pre (type=input, replicate k),
+#   BRCA1_lig4_Exon{n}_Rep{k}_Day11 = X{n}rL4k_post (type=output, replicate k),
+#   BRCA1_lig4_Exon{n}_negControl_sgRNA = X{n}_neg (type=wildtype), BRCA1_Exon{n}_plasmid_SNV_library =
+#   X{n}_lib, BRCA1_lig4_Exon{n}_Rep{k}_Day5_cDNA = the RNA readout. CONFIRMED and newly established: a
+#   negControl_sgRNA sample exists for ALL 13 exons (2,3,4,5,15,16,17,18,19,20,21,22,23 - I counted all 13
+#   in the title list), so the 'exactly one wildtype library per run' rule is satisfiable everywhere and
+#   --error_correction wildtype is actually runnable, not just theoretically preferred. A
+#   plasmid_SNV_library also exists for all 13, so the dossier's second-pass authors'-denominator option is
+#   available for every exon. TWO GAPS, both in corrections and both material: the deposit contains a
+#   second, discarded cell-line arm (BRCA1_WT_*), and exon 20's replicates are numbered Rep2/Rep3 rather
+#   than Rep1/Rep2. A third, smaller point: library_source in the SRA metadata is GENOMIC for the gDNA
+#   samples and TRANSCRIPTOMIC for the cDNA samples (verified TRANSCRIPTOMIC on SRR7525840), so the RNA
+#   readout can be split off by that field rather than by string-matching '_cDNA' in titles.
+#
+# CORRECTIONS:
+#   - Raw-read accession: CORRECTED - resolved, not unretrievable. The dossier says 'The underlying SRA/ENA
+#   study accession (SRP/PRJNA) could not be retrieved in this session - report it as GSE117159; SRA study
+#   accession not retrieved'. It is SRP153912 / BioProject PRJNA481326 / submission SRA740454. (Evidence:
+#   the DDBJ mirror of the SRA submission XML at
+#   ddbj.nig.ac.jp/public/ddbj_database/dra/fastq/SRA740/SRA740454/SRA740454.study.xml gives 'Study
+#   accession: SRP153912, Alias: GSE117159, Center: GEO, BioProject PRJNA481326, PubMed 30209399';
+#   independently re-stated by NCBI trace runinfo for SRR7525840, which reports SRAStudy SRP153912,
+#   BioProject PRJNA481326, Submission SRA740454. The dossier's own failed route - ENA study-title search -
+#   was the wrong tool; the submission mirror and the SRA run-info endpoint both answer directly.)
+#   - Run count and layout: CONFIRMED and quantified for the first time - 163 runs, PAIRED in every row,
+#   SRR7525820 to SRR7525978. (Evidence: ENA portal filereport for SRP153912 returned 163 data rows and
+#   'library_layout = PAIRED' in all 163 with no exceptions; NCBI runinfo independently reports PAIRED,
+#   Platform ILLUMINA, Model NextSeq 500 for every row I read, and spots_with_mates = spots on SRR7525840,
+#   confirming genuine mates.)
+#   - Read length: CORRECTED - the dossier's Blocker 3 is closed. The dossier says 'Read length: not stated
+#   in any source I read' and later 'Read length is not stated anywhere I read; it determines whether
+#   --base_qual 30 is sufficient'. It is ~2x150: 299 bases per spot. (Evidence: ENA base_count/read_count
+#   for SRR7525823 = 752,061,245 / 2,515,255 = 299.0; NCBI avgLength = 299 on essentially every run, 300 on
+#   SRR7525872; the arithmetic closes exactly on NCBI SRR7525820, 717,164 x 299 = 214,432,036 bases. 299 is
+#   the whole SPOT across both mates, so each mate is ~150 nt. I am naming base_count/read_count and
+#   avgLength as the two sources, and they agree.)
+#   - --base_qual 30: CONFIRMED, and the hedge removed. The dossier recommends 30 over the default 40 on the
+#   reasoning that with '(probably) 2x150 reads the overlap is only the middle ~85 bp, while the mutagenised
+#   window is 98-117 bp and is centred'. Both halves of that are now measured rather than guessed: reads are
+#   2x150 and the overlap is 84/86/89 bp for exons 3/5/17, against mutagenised windows of 100/114/98
+#   positions. The window is genuinely wider than the double-observed overlap in all three cases, so the
+#   default would clip real exonic positions at both ends. The quality-binning premise also holds: every run
+#   is Model = NextSeq 500 (not 'NextSeq or MiSeq'), and NextSeq binned qualities cap single-observation
+#   bases below 40. Keep --base_qual 30.
+#   - Platform: CORRECTED (minor sharpening). The dossier says 'Illumina NextSeq or MiSeq, bcl2fastq v2.16
+#   (verbatim from the authors' README)'. That is what the README says, but the deposit is more specific:
+#   Model = NextSeq 500 on every run I inspected via NCBI runinfo, across the whole SRR7525820-SRR7525942
+#   range and on the individually-checked SRR7525840. No MiSeq run appeared. This matters only because the
+#   quality-binning argument behind --base_qual 30 is a NextSeq property.
+#   - System / samplesheet scope: CORRECTED - a second cell-line arm is in the deposit and must be excluded.
+#   The dossier describes the system as HAP1-Lig4KO only and never mentions that the deposit also contains a
+#   wild-type HAP1 arm. The 163 sample titles split into BRCA1_lig4_Exon{n}_* (the published arm) and
+#   BRCA1_WT_Exon{n}_* (a full parallel series across all 13 exons, with Rep1-Rep4 and RepN1/RepN2 for some
+#   exons, Day5 and Day11). The authors discarded the WT arm. (Evidence: bioRxiv 294520v1 full text,
+#   verbatim - 'we moved forward with data from the 1N-sorted HAP1-Lig4KO cells only.') Consequence if
+#   missed: a samplesheet built from the deposited titles by pattern-matching Exon{n}_Rep{k}_Day{5,11} picks
+#   up both arms, and would either mix two cell lines inside one comparison or benchmark the pipeline
+#   against data the authors themselves rejected. Filter to the BRCA1_lig4_ prefix. Note also that
+#   negControl_sgRNA and _cDNA samples exist ONLY in the lig4 arm, so the WT arm could not support
+#   --error_correction wildtype even if someone wanted it.
+#   - Samplesheet replicate numbering: CORRECTED - exon 20 breaks the uniform template. The dossier
+#   prescribes, for every exon, 'replicate 1 = X{n}rL41_pre ... replicate 2 = X{n}rL42_pre', i.e. Rep1/Rep2
+#   throughout, and does flag that titles should be checked. They must be: in the lig4 arm there is no
+#   BRCA1_lig4_Exon20_Rep1_* sample at all. Exon 20's lig4 samples are Rep2 and Rep3 only -
+#   BRCA1_lig4_Exon20_Rep2_Day5, _Rep2_Day11, _Rep2_Day5_cDNA, _Rep3_Day5, _Rep3_Day11, _Rep3_Day5_cDNA,
+#   plus _negControl_sgRNA. (Evidence: the complete distinct sample_title list from the ENA filereport for
+#   SRP153912; I scanned every Exon20 entry.) Map Rep2 -> replicate 1 and Rep3 -> replicate 2, consistently
+#   across input and output, or the run will fail to resolve its inputs.
+#   - --fasta for exons 3/5/17: CORRECTED - the published FASTAs are the UNEDITED genomic haplotype, not the
+#   cHDR reference, and must be patched at 2 positions before use. The dossier calls them 'the finished
+#   reference and its fixed edits ARE published' and says 'For exons 3, 5 and 17 everything needed is
+#   already published'. The files plus BRCA1_editing_data.txt are indeed sufficient, but
+#   BRCA1x3.fa/x5.fa/x17.fa are NOT drop-in --fasta inputs. I checked all six HDR marker positions and the
+#   FASTA carries the REFERENCE base at every one, never the ALT: x3 pos 123 = C (ALT G), pos 172 = G (ALT
+#   C); x5 pos 70 = A (ALT G), pos 76 = T (ALT C); x17 pos 105 = G (ALT C), pos 182 = C (ALT G). Using these
+#   files unpatched triggers exactly the failure the dossier itself warns about - every edited read carries
+#   1-2 extra mismatches, every read looks like a multi-codon mutant, library filtering discards everything
+#   and the run produces nothing. (Side effect: this also independently CONFIRMS the dossier's REF>ALT
+#   calls, since the FASTA supplies the REF and BRCA1_editing_data.txt supplies the ALT, and all six agree
+#   with the dossier's '123 C>G, 172 G>C; 70 A>G, 76 T>C; 105 G>C, 182 C>G'.)
+#   - The cHDR patch is not cosmetic: CONFIRMED by a test the dossier did not run. Patching the 2 marker
+#   bases changes the consequence classification of other variants, because it changes the wild-type codon.
+#   Enumerating all 9 single-nucleotide neighbours per in-frame codon: exon 3 gives syn=31 mis=115 non=7
+#   against the unedited FASTA but syn=31 mis=114 non=8 against the cHDR-patched reference; exon 17 gives
+#   52/159/14 unedited versus 51/160/14 patched; exon 5 is unchanged at 54/195/12. The dossier's published
+#   counts (31/114/8, 54/195/12, 51/160/14) match the cHDR-patched reference EXACTLY in all three cases and
+#   the unedited reference in only one - which both validates the dossier's numbers as genuinely computed
+#   against the right haplotype, and proves the patch materially affects the stop anchor.
+#   - --fitness anchors: CONFIRMED by independent enumeration. The dossier claims 'Both anchors exist per
+#   exon ... exon 3 gives 31 synonymous / 114 missense / 8 nonsense; exon 5 gives 54 / 195 / 12; exon 17
+#   gives 51 / 160 / 14'. I reproduced all three triples exactly against the cHDR-patched reference, and the
+#   totals are exactly 9 x codon count (153, 261, 225), confirming the all-SNV design. Synonymous proxies
+#   (31-54 per exon) and stop anchors (8-14 per exon) are both present everywhere, so the per-replicate
+#   rescaling will run rather than falling back to centring. The dossier's caveat that an 8-14 variant stop
+#   anchor is noisy, and that the authors anchored on GLOBAL cross-exon medians rather than per exon, stands
+#   and remains an important post-hoc harmonisation step across the 13 runs.
+#   - --reading_frame: CONFIRMED for all three resolved targets, by two routes the dossier did not use.
+#   Values 97-147 (17 codons, exon 3), 62-148 (29 codons, exon 5), 85-159 (25 codons, exon 17) are each
+#   divisible by 3 and each is the MAXIMAL in-frame span inside its exon. Route 1, splice-site mapping from
+#   the FASTA itself: exon 3 runs 96-149 (3' acceptor ...GCTAG ending at 95, canonical GTAAGT donor starting
+#   at 150), leaving 2 leftover bases at 148-149 - so 97-147 is correct and one codon is lost to the
+#   boundary; exon 5 runs 61-149 (acceptor AG at 59-60, GTAAGT donor at 150), 1 leftover base at 149; exon
+#   17 runs 83-160 (acceptor ...CTGCAG ending at 82, GTAAGT donor at 161), 1 leftover base at 160. Route 2,
+#   translation: exon 3's frame translates to LELIKEPVSTKCDHIFC, which is BRCA1 residues 28-44 EXACTLY,
+#   confirming the frame, the orientation and the dossier's '+27' offset in one stroke. Exon 5's frame gives
+#   SLQESTRFSQLVEELLKIICAFQLDTGLE, matching residues 72-99 exactly for 28 of 29 residues. Exon 17's frame
+#   gives a clean 25-codon ORF, AEFVCERTLKYFLGIAGGKWVVSYF, with no internal stop.
+#   - Reading-frame residue offsets: CONFIRMED, with one unresolved detail that does not affect any
+#   parameter. The dossier's offsets are right where I could test them: exon 3 pipeline codon 1 = BRCA1
+#   residue 28 (exact 17-residue protein match), exon 5 pipeline codon 1 = residue 72 (exact for residues
+#   72-99). The 29th codon of exon 5's frame translates to E from the genomic amplicon, where I expected Q
+#   at residue 100; since the frame is independently confirmed by the splice sites, this is a question about
+#   the reference protein sequence and not about the frame. I could not settle E vs Q against a protein
+#   database from this container, so I record it as 'could not check' rather than calling the dossier wrong.
+#   Exon 17's claimed residues 1714-1738 I could not verify for the same reason - no protein reference was
+#   reachable - though the frame itself is confirmed by splice sites and a stop-free translation.
+#   - Fixed HDR edits are genuinely synonymous: CONFIRMED, by a stronger test than the dossier's. The
+#   dossier argues that each in-frame fixed edit 'sits on a codon third base ... which independently
+#   confirms the fixed synonymous substitution claim'. Third-base position does not by itself guarantee
+#   synonymy (TGT->TGG is Cys->Trp), so I translated the codons. All in-frame edits are genuinely silent:
+#   exon 3 pos 123, codon 9, base 3, TCC(Ser)->TCG(Ser); exon 5 pos 70, codon 3, base 3, CAA(Gln)->CAG(Gln)
+#   and pos 76, codon 5, base 3, AGT(Ser)->AGC(Ser); exon 17 pos 105, codon 7, base 3, CGG(Arg)->CGC(Arg).
+#   The codon numbers and base positions match the dossier's 'exon 3 codon 9, exon 5 codons 3 and 5, exon 17
+#   codon 7' exactly. The out-of-frame markers (exon 3 pos 172, exon 17 pos 182) fall outside the reading
+#   frame and have no codon, as the dossier implies.
+#   - Amplicon lengths: CONFIRMED exactly. The dossier's 216 bp / 214 bp / 211 bp for exons 3/5/17 is right
+#   to the base - I downloaded the three FASTAs and counted the sequence characters myself (216, 214, 211).
+#   The raw byte sizes of 229/227/225 are those lengths plus a 12-13 byte header line, which is a trap worth
+#   noting for anyone sizing these files from a directory listing rather than opening them.
+#   - Mutagenised-window arithmetic: CONFIRMED. The dossier claims the windows are 98-117 nt wide and that
+#   '46/100, 25/114 and 20/98 window positions respectively are intronic or splice-region'. All three
+#   reproduce exactly from BRCA1_editing_data.txt plus my own splice-site mapping: exon 3 window 73-172 =
+#   100 positions, exon 96-149 = 54 exonic, 46 intronic; exon 5 window 51-164 = 114 positions, exon 61-149 =
+#   89 exonic, 25 intronic; exon 17 window 73-170 = 98 positions, exon 83-160 = 78 exonic, 20 intronic. The
+#   dossier's warning that a large and scientifically important fraction of this dataset - all intronic and
+#   splice-region SNVs, and hence the paper's ~300 expression-disrupting variants - falls outside any
+#   reading frame and cannot be scored by this pipeline is correct and should stay prominent.
+#   - Authors' code quotes: CONFIRMED verbatim at the stated lines. I read
+#   annotate_variants_BRCA1_pipeline_20170622.py directly. Line 39: amplicon_list =
+#   "X2+X3+X4+X5+X15+X16+X17+X18+X19+X20+X21+X22+X23".split('+'). Line 103: seq_start_dict = {'X2':41276192,
+#   'X3':41267891,'X4':41258618,'X5':41257033,'X15':41223093,'X16':41219775,'X17':41216050,'X18':41215466,'X
+#   19':41209219,'X20':41203207,'X21':41201273,'X22':41199777,'X23':41197877,'BRCA1x18':41216050}. Line 104:
+#   orientation = '-'. Line 134: chr_pos = int(chrom_index)-(pos-1). Every coordinate matches the dossier's
+#   quote digit for digit, including the 'BRCA1x18':41216050 alias that collides with X17's coordinate - the
+#   numbering trap the dossier flagged is real. Line 58's comment also confirms the editing-metadata column
+#   order the dossier describes: [5' HDR, 3' HDR, cut_pos, cut_end, mut_start, mut_end].
+#   - Reference blocker for 10 of 13 exons: CONFIRMED, both halves. (a) The 2018 repository contains no
+#   FASTA directory: I listed shendurelab/saturationGenomeEditing_pipeline's root through the GitHub API and
+#   got 17 entries, all of type 'file', zero directories. (b) Both missing inputs sit behind hardcoded lab
+#   paths in the annotation script: line 42 'fasta_dir =
+#   /net/shendure/vol10/projects/SGE/nobackup/BRCA1/fasta' and lines 54/356
+#   'open(/net/shendure/vol10/projects/SGE/nobackup/BRCA1/BRCA1_editing_data.txt)'. (c) The follow-up repo
+#   does not cover the gap: its 14 FASTAs are BRCA1i11, u1, x1, x3, x5, x6a, x10a, x10d, x10h, x10h2, x11,
+#   x12a, x12b, x17, so only x3/x5/x17 overlap the 2018 target set. The dossier's assessment is accurate.
+#   - Reference recovery route: IMPROVED on the dossier. The dossier proposes rebuilding each reference from
+#   hg19 via seq_start_dict and then patching the HDR positions empirically. A simpler route needs no genome
+#   and no coordinate convention, and follows from the overlap result: merged reads span the entire
+#   amplicon, so the modal merged sequence of BRCA1_lig4_Exon{n}_negControl_sgRNA (unedited template) gives
+#   the unedited amplicon reference including its exact extent, and the modal merged sequence of
+#   BRCA1_Exon{n}_plasmid_SNV_library or a Day5 sample gives the cHDR haplotype with the fixed edits already
+#   in place. Both sample types exist in the deposit for all 13 exons, so this recovers the reference for
+#   every target from the FASTQs alone, with the published seq_start_dict used only as a sanity check.
+#   - Near-empty runs: NEW - at least 4 of the 163 runs are effectively empty and must be dropped.
+#   SRR7525840 has 4 read pairs, SRR7525843 has 5, SRR7525848 has 112 and SRR7525851 has 56 (NCBI runinfo
+#   spot counts for SRP153912; SRR7525840 re-checked individually and confirmed at spots = 4, bases = 1196).
+#   SRR7525840 is library_source TRANSCRIPTOMIC, i.e. a cDNA/RNA-readout sample, which suggests the failures
+#   sit in the secondary RNA readout rather than the primary gDNA depletion assay - but I verified
+#   library_source on only that one run, so I am not claiming it for the other three. Any samplesheet
+#   generated mechanically from the run list will include these and produce empty or meaningless counts.
+#   - Published performance: the dossier's 'no ROC or AUC number: not stated in any source I was able to
+#   read' STANDS. I did not reach the paper's own classification statistics either - nature.com's article
+#   page carries no data-availability or statistics text in the fetched content, and PMC and the Springer
+#   supplement CDN both refuse this container. I did find a THIRD-PARTY calibration
+#   (github.com/Daneshpajouh/mavecal) reporting BRCA1 SGE at 0.983 (0.953-1.000) against 146 pathogenic / 22
+#   benign ClinVar controls, but that is someone else's reanalysis, not the paper's figure, and should not
+#   be recorded as the study's published performance.
+#   - MaveDB: COULD NOT CHECK. I could not locate the score-set URN for this study. The MaveDB API's text
+#   search is POST-only and api.mavedb.org is refused by this container's proxy (403); a domain-restricted
+#   web search of mavedb.org surfaced only urn:mavedb:00000003-a 'BRCA1 E3', which is a different BRCA1
+#   assay (E3 ubiquitin-ligase activity), not this SGE study. A third-party repo confirms a 'BRCA1
+#   saturation genome editing' score set exists in MaveDB, but I could not retrieve its URN, its target
+#   sequence or its rawReadIdentifiers. This is not load-bearing: the accession question is already settled
+#   from SRA/ENA, and a MaveDB target sequence would in any case be the unedited transcript rather than the
+#   cHDR amplicon.
+#   - Read-out, in scope: CONFIRMED independently - direct amplicon sequencing of the edited genomic exon,
+#   not a barcoded design. See readout_verdict. The repository's 17 files contain no barcode map or barcode-
+#   demultiplexing step, the assay edits the endogenous locus so there is no plasmid to barcode, and the
+#   authors' analysis globally aligns each full-length merged read to the amplicon reference. Barcode-only
+#   designs are out of scope; this is not one.
+#   - --mutagenesis_type custom plus a position-wise --custom_codon_library: CONFIRMED as the only valid
+#   choice. The library is all single-nucleotide substitutions, so none of nnk/nns/nnh/nnn or their
+#   combinations describes it, and declaring one would open codons the library never made. My enumeration
+#   confirms the programmed set is exactly the 9 single-nucleotide neighbours of each wild-type codon, which
+#   is position-dependent and cannot be expressed as one global codon list - so the dossier's position-wise
+#   form, and its row counts of 17/29/25 rows and 153/261/225 programmed SNVs, are right. Important
+#   dependency the dossier states and I confirm: the neighbours must be enumerated against the cHDR codon,
+#   not the unedited one.
+#   - --error_correction wildtype with the negative-control library: CONFIRMED and now shown to be
+#   executable. Beyond the dossier's reasoning, I verified the required sample actually exists for every
+#   target: a BRCA1_lig4_Exon{n}_negControl_sgRNA run is present for all 13 exons in the deposit, giving
+#   exactly one wildtype library per run as the schema requires. The dossier's identification of the
+#   authors' own equivalent correction (a variant-specific background measured on the unedited template,
+#   subtracted per library, floored at zero, then a +1 pseudocount) is a sound basis for
+#   --output_pseudocount 1.
+#
+
+# =========================  PER-TARGET RUN TABLE (13 runs)  =========================
+# Built and verified 23 Nov 2026. reading_frame is 1-based inclusive into that target's FASTA;
+# brca1_codons is the residue range under NM_007294.3 - use it to join pipeline codon indices to
+# the authors' aa_pos. All paths relative to /mnt/project-files/dms-datasets/.
+#
+# target      len  hg19_chr17          rframe    brca1_codons CDS            edits  pubSNV
+# BRCA1x2     224  41275980-41276203   91-168    1-26         c.1-78             2     312
+# BRCA1x3     216  41267676-41267891   97-147    28-44        c.82-132           2     292
+# BRCA1x4     201  41258418-41258618   70-144    46-70        c.136-210          2     293
+# BRCA1x5     214  41256820-41257033   62-148    72-100       c.214-300          2     303
+# BRCA1x15    208  41222886-41223093   3-149     1614-1662    c.4840-4986        2     306
+# BRCA1x16    203  41219573-41219775   64-150    1663-1691    c.4987-5073        3     311
+# BRCA1x17    211  41215840-41216050   85-159    1693-1717    c.5077-5151        2     287
+# BRCA1x18    202  41215265-41215466   79-117    1719-1731    c.5155-5193        2     294
+# BRCA1x19    208  41209012-41209219   68-151    1732-1759    c.5194-5277        2     303
+# BRCA1x20    199  41203009-41203207   74-127    1760-1777    c.5278-5331        2     287
+# BRCA1x21    198  41201076-41201273   65-136    1779-1802    c.5335-5406        2     305
+# BRCA1x22    192  41199586-41199777   58-117    1803-1822    c.5407-5466        2     288
+# BRCA1x23    206  41197672-41197877   61-180    1824-1863    c.5470-5589        2     312
+#
+#   fasta                 ./ref/D17_BRCA1_refs/D17_BRCA1<target>_edited.fa
+#   custom_codon_library  ./ref/D17_BRCA1_refs/codon_libraries/D17_BRCA1<target>_codons.csv
+#   published scores      ./ref/D17_BRCA1_refs/published/Findlay_et_al_2018_published_scores.csv
+#                         (3,893 rows; join on chromosome+pos+reference+alt, or on aa_pos via
+#                          brca1_codons; transcript_ID is NM_007294.3 throughout)
+#
+# FIXED HDR/PAM EDITS: 27 in all, 16 inside a reading frame and ALL 16 SYNONYMOUS, 11 outside it.
+# THREE of them are carried by the donor ARMS, not by the BRCA1x<n>_SGE oligo, which spans only the
+# mutagenised window: x4 amp 159 G>A and x16 amp 165 C>G (both from Array_R), x17 amp 182 C>G (from
+# LIN3 and Array_R independently, and listed as HDR_3_SNV 182-X-G in the lab's own
+# BRCA1_editing_data.txt). All three are outside their reading frames and are already applied.
+#
+# EVERY MARKER POSITION IS CONFIRMED BY THE PUBLISHED SCORES: a fixed position cannot be mutagenised,
+# and of the 24 markers inside a mutagenised window, 14 have no scored variant at all, 9 have two and
+# 1 has one - NONE has the full three, against 1,252 of 1,321 ordinary positions that do. At all 9 of
+# the two-alt markers the single missing alternative is exactly the marker base.
+# Each FASTA header lists its own, e.g. x17 `fixed_edits=105C=codon1699(R,syn)`. They are already
+# written into the FASTA - do not apply them again, and do not align to unedited hg19.
+#
+# TWO QUIRKS, both recorded and harmless:
+#   x2  - the PU1L primer starts 11 nt above the 2018 seq_start_dict value (41276203 vs 41276192).
+#         The primer-defined amplicon is the physical one and contains every published X2 variant.
+#   x23 - the in-frame span reaches codon 1864, which is BRCA1's own stop. reading_frame is set to
+#         61-180 (codons 1824-1863) so the reference peptide holds no terminator; published scores
+#         stop at residue 1855 either way. 61-183 would also run.
+#
+# ERROR CORRECTION, settled: all 3,893 published variants are SNVs, i.e. an SNV-only library, so
+# false_doubles is INERT here (error_correction_false_doubles.R fits only 2+1 and 3+1 cases and a
+# guard fires, leaving corrected == raw). Use wildtype - every amplicon has its own X<n>_neg
+# wild-type-only library, which satisfies the exactly-one-wildtype-row rule.
+# ===================================================================================

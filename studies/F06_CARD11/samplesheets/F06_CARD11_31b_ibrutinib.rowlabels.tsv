@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	31b_t9_2	F06_31b_t9_2_1.fastq.gz
+output	1	31b_t9_i	F06_31b_t9_i_1.fastq.gz
+input	2	31b_t12_2	F06_31b_t12_2_1.fastq.gz
+output	2	31b_t12_i	F06_31b_t12_i_1.fastq.gz
+input	3	31b_t13_2	F06_31b_t13_2_1.fastq.gz
+output	3	31b_t13_i	F06_31b_t13_i_1.fastq.gz

@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+D16_HCT116_2Dculture_DBDD_7d_rep2,input,1,${READS}/SRR7233543_1.fastq.gz,${READS}/SRR7233543_2.fastq.gz
+D16_HCT116_2Dculture_DBDD_7d_rep2,output,1,${READS}/SRR7233545_1.fastq.gz,${READS}/SRR7233545_2.fastq.gz

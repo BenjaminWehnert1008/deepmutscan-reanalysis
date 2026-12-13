@@ -1,0 +1,116 @@
+[
+ {
+  "region": "3.1",
+  "amplicon": "A",
+  "chr7": "2947698-2947819",
+  "insert_bp": 122,
+  "codons": [
+   3,
+   10
+  ],
+  "n_pam_edits": 2,
+  "reading_frame": "2-121",
+  "first_aa_in_frame": -7,
+  "slot_increment_consistent": true,
+  "noncoding_slots": {
+   "0": "intron",
+   "1": "intron"
+  }
+ },
+ {
+  "region": "3.2",
+  "amplicon": "A",
+  "chr7": "2947698-2947819",
+  "insert_bp": 122,
+  "codons": [
+   10,
+   27
+  ],
+  "n_pam_edits": 2,
+  "reading_frame": "2-121",
+  "first_aa_in_frame": -7,
+  "slot_increment_consistent": true,
+  "noncoding_slots": {}
+ },
+ {
+  "region": "3.3",
+  "amplicon": "B",
+  "chr7": "2947599-2947755",
+  "insert_bp": 157,
+  "codons": [
+   27,
+   40
+  ],
+  "n_pam_edits": 2,
+  "reading_frame": "1-156",
+  "first_aa_in_frame": 27,
+  "slot_increment_consistent": false,
+  "noncoding_slots": {}
+ },
+ {
+  "region": "3.4",
+  "amplicon": "B",
+  "chr7": "2947599-2947755",
+  "insert_bp": 157,
+  "codons": [
+   40,
+   57
+  ],
+  "n_pam_edits": 3,
+  "reading_frame": "1-156",
+  "first_aa_in_frame": 31,
+  "slot_increment_consistent": false,
+  "noncoding_slots": {}
+ },
+ {
+  "region": "3.5",
+  "amplicon": "C",
+  "chr7": "2947514-2947702",
+  "insert_bp": 189,
+  "codons": [
+   57,
+   73
+  ],
+  "n_pam_edits": 2,
+  "reading_frame": "2-187",
+  "first_aa_in_frame": 46,
+  "slot_increment_consistent": false,
+  "noncoding_slots": {
+   "1": "74/intron",
+   "0": "intron"
+  }
+ },
+ {
+  "region": "5.1",
+  "amplicon": "E",
+  "chr7": "2944420-2944565",
+  "insert_bp": 146,
+  "codons": [
+   121,
+   135
+  ],
+  "n_pam_edits": 1,
+  "reading_frame": "1-144",
+  "first_aa_in_frame": 111,
+  "slot_increment_consistent": true,
+  "noncoding_slots": {
+   "0": "intron",
+   "1": "120/intron"
+  }
+ },
+ {
+  "region": "5.2",
+  "amplicon": "E",
+  "chr7": "2944420-2944565",
+  "insert_bp": 146,
+  "codons": [
+   135,
+   146
+  ],
+  "n_pam_edits": 2,
+  "reading_frame": "1-144",
+  "first_aa_in_frame": 122,
+  "slot_increment_consistent": false,
+  "noncoding_slots": {}
+ }
+]

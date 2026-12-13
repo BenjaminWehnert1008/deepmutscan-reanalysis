@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	UBE2I_tile1_nonselect1	SRR5680697_1.fastq.gz
+input	2	UBE2I_tile1_nonselect2	SRR5680698_1.fastq.gz
+output	1	UBE2I_tile1_select1	SRR5680699_1.fastq.gz
+output	2	UBE2I_tile1_select2	SRR5680700_1.fastq.gz
+wildtype	1	UBE2I_tile1_wt1	SRR5680701_1.fastq.gz
+wildtype	2	UBE2I_tile1_wt2	SRR5680702_1.fastq.gz

@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X52_MET_T0_vs_T3_Camp,input,1,${READS}/SRR29861112_1.fastq.gz,${READS}/SRR29861112_2.fastq.gz
+X52_MET_T0_vs_T3_Camp,input,2,${READS}/SRR29861050_1.fastq.gz,${READS}/SRR29861050_2.fastq.gz
+X52_MET_T0_vs_T3_Camp,input,3,${READS}/SRR29860932_1.fastq.gz,${READS}/SRR29860932_2.fastq.gz
+X52_MET_T0_vs_T3_Camp,output,2,${READS}/SRR29860905_1.fastq.gz,${READS}/SRR29860905_2.fastq.gz
+X52_MET_T0_vs_T3_Camp,output,1,${READS}/SRR29861010_1.fastq.gz,${READS}/SRR29861010_2.fastq.gz
+X52_MET_T0_vs_T3_Camp,output,3,${READS}/SRR29860893_1.fastq.gz,${READS}/SRR29860893_2.fastq.gz

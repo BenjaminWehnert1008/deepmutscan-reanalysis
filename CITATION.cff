@@ -1,0 +1,8 @@
+cff-version: 1.2.0
+message: "If you use this re-analysis, please cite it as below, and cite nf-core/deepmutscan and the original studies."
+title: "deepmutscan-reanalysis: re-analysis of public deep mutational scanning data with nf-core/deepmutscan"
+type: dataset
+authors:
+  - name: "The deepmutscan-reanalysis authors"   # replace with the author list before the first release
+license: MIT
+repository-code: "https://github.com/BenjaminWehnert1008/deepmutscan-reanalysis"

@@ -1,0 +1,50 @@
+Verbatim from Supplementary Fig. 1b source data (41467_2025_67252_MOESM11_ESM.xlsx).
+
+## CC-library
+  CC-library: 35 amino acid residues (Leu9-Lys43)
+  Average readcount during validation of library: 667
+  689 variants in total detected
+  22 variants are excluded based on readcount below 10% of the average readcount
+  667 variants remaining out of 700 possible variants. This translates to a variant coverage of 95,29 %
+
+## WD40-library-1
+  WD40 library-1: 66 amino acid residues (Gln856-Gln921)
+  Average readcount during validation of library: 227
+  1320 variants in total detected
+  1 variant is excluded based on readcount below 10% of the average readcount
+  1319 variants remaining out of 1320 possible variants. This translates to a variant coverage of 99,92 %
+
+## WD40-library-2
+  WD40 library-2: 66 amino acid residues (Ile922-Gln987)
+  Average readcount during validation of library: 184
+  1303 variants in total detected
+  5 variants are excluded based on readcount below 10% of the average readcount
+  1298 variants remaining out of 1320 possible variants. This translates to a variant coverage of 98,33 %
+
+## WD40-library-3
+  WD40 library-3: 66 amino acid residues (Gln988-Asp1053)
+  Average readcount during validation of library: 200
+  1231 variants in total detected
+  31 variants are excluded based on readcount below 10% of the average readcount
+  1200 variants remaining out of 1320 possible variants. This translates to a variant coverage of 90,91 %
+
+## WD40-library-4
+  WD40 library-4: 66 amino acid residues (Ser1054-Leu1119)
+  Average readcount during validation of library: 191
+  1320 variants in total detected
+  1 variant is excluded based on readcount below 10% of the average readcount
+  1319 variants remaining out of 1320 possible variants. This translates to a variant coverage of 99,92 %
+
+## WD40-library-5
+  WD40 library-5: 67 amino acid residues (Glu1120-Ser1186)
+  Average readcount during validation of library: 141
+  1339 variants in total detected
+  2 variants are excluded based on readcount below 10% of the average readcount
+  1337 variants remaining out of 1340 possible variants. This translates to a variant coverage of 99,78 %
+
+## WD40 libraries 1-5 combined
+  331 amino acid residues for WD40 Library-1 to Library-5 combined. This translates to 6620 variant posibilities (includes termination codon). 6473 variants variants were detected during validation of the libraries, exhibiting readcounts above 10% of the average readcount per variant. This translates to a variant coverage of 97,78%
+
+## Missing variants listed in the sheet
+  CC-library: Leu9Phe, Glu12His, Glu13Ile, Lys14Ala, Lys14Asn, Lys14His, Lys14Ile, Lys14Ser, Lys14Tyr, Glu15Ala, Glu15Asp, Glu15Cys, Glu15His, Glu15Ile, Glu15Lys, Glu15Phe, Glu15Ter, Glu15Trp, Glu15Tyr, Lys16Cys, Lys16Ile, Lys16Tyr, Leu21Ile, Leu24Asp, Ser29Asp, Ser29Ile, Ser29Met, Ser29Phe, Ser29Tyr, Ala33Phe, Leu35Phe, Glu42Tyr, Lys43Phe
+  WD40 (list truncated in the source sheet): Glu1120Pro, His1126Cys, His1126Trp

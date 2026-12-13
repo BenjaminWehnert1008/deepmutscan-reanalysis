@@ -1,0 +1,7 @@
+library	aa_start	aa_end	c_start	c_end	codons	nt	runs_enumerated	replicate_pairs	plasmid_run	samplesheet
+CC-library	9	43	25	129	35	105	36	18	SRR27913758	X33_PALB2_CC-library.csv
+WD40-library-1	856	921	2566	2763	66	198	18	9	SRR27913757	X33_PALB2_WD40-library-1.csv
+WD40-library-2	922	987	2764	2961	66	198	16	8	SRR27913756	X33_PALB2_WD40-library-2.csv
+WD40-library-3	988	1053	2962	3159	66	198	18	9	SRR27913755	X33_PALB2_WD40-library-3.csv
+WD40-library-4	1054	1119	3160	3357	66	198	11	4	SRR27913754	X33_PALB2_WD40-library-4.csv
+WD40-library-5	1120	1186	3358	3558	67	201	2	0	SRR27913753	X33_PALB2_WD40-library-5.csv

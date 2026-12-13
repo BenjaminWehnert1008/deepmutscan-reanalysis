@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X35_BY4741_FKS1_HS2_anidulafungin,input,1,${READS}/SRR29468811_1.fastq.gz,${READS}/SRR29468811_2.fastq.gz
+X35_BY4741_FKS1_HS2_anidulafungin,output,1,${READS}/SRR29468764_1.fastq.gz,${READS}/SRR29468764_2.fastq.gz
+X35_BY4741_FKS1_HS2_anidulafungin,input,2,${READS}/SRR29468810_1.fastq.gz,${READS}/SRR29468810_2.fastq.gz
+X35_BY4741_FKS1_HS2_anidulafungin,output,2,${READS}/SRR29468763_1.fastq.gz,${READS}/SRR29468763_2.fastq.gz
+X35_BY4741_FKS1_HS2_anidulafungin,input,3,${READS}/SRR29468809_1.fastq.gz,${READS}/SRR29468809_2.fastq.gz
+X35_BY4741_FKS1_HS2_anidulafungin,output,3,${READS}/SRR29468762_1.fastq.gz,${READS}/SRR29468762_2.fastq.gz

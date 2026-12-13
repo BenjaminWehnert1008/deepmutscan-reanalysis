@@ -1,0 +1,9 @@
+{
+  "title": "deepmutscan-reanalysis: re-analysis of public deep mutational scanning data with nf-core/deepmutscan",
+  "upload_type": "dataset",
+  "license": "MIT",
+  "creators": [{"name": "The deepmutscan-reanalysis authors"}],
+  "related_identifiers": [
+    {"identifier": "https://github.com/nf-core/deepmutscan", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

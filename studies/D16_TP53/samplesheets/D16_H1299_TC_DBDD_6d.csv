@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+D16_H1299_TC_DBDD_6d,input,1,${READS}/SRR7233517_1.fastq.gz,${READS}/SRR7233517_2.fastq.gz
+D16_H1299_TC_DBDD_6d,output,1,${READS}/SRR7233518_1.fastq.gz,${READS}/SRR7233518_2.fastq.gz

@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	SUMO1_tile3_nonselect1	SRR5680640_1.fastq.gz
+input	2	SUMO1_tile3_nonselect2	SRR5680639_1.fastq.gz
+output	1	SUMO1_tile3_select1	SRR5680638_1.fastq.gz
+output	2	SUMO1_tile3_select2	SRR5680637_1.fastq.gz
+wildtype	1	SUMO1_tile3_wt1	SRR5680636_1.fastq.gz
+wildtype	2	SUMO1_tile3_wt2	SRR5680645_1.fastq.gz

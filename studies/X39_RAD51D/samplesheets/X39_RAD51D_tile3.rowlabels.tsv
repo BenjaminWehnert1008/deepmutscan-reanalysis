@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	tile3_passage0_rep1	SRR36329829_1.fastq.gz
+input	2	tile3_passage0_rep2	SRR36329828_1.fastq.gz
+input	3	tile3_passage0_rep3	SRR36329827_1.fastq.gz
+output	1	tile3_passage2_rep1	SRR36329826_1.fastq.gz
+output	2	tile3_passage2_rep2	SRR36329825_1.fastq.gz
+output	3	tile3_passage2_rep3	SRR36329824_1.fastq.gz

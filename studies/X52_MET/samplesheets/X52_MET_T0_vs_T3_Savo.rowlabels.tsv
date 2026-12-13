@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	MET_R1T0_S29_L003	SRR29861112_1.fastq.gz
+input	2	MET_R2T0_S66_L003	SRR29861050_1.fastq.gz
+input	3	MET_R3T0_S101_L003	SRR29860932_1.fastq.gz
+output	2	MET_R2T3_Savo_S100_L003	SRR29860935_1.fastq.gz
+output	1	MET_R1T3_Savo_S65_L003	SRR29861056_1.fastq.gz
+output	3	MET_R3T3_Savo_S137_L003	SRR29861105_1.fastq.gz

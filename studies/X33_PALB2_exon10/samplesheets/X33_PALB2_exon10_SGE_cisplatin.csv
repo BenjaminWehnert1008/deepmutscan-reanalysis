@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+X33_PALB2_exon10_SGE_cisplatin,input,1,${READS}/SRR27881819_1.fastq.gz,${READS}/SRR27881819_2.fastq.gz
+X33_PALB2_exon10_SGE_cisplatin,output,1,${READS}/SRR27881820_1.fastq.gz,${READS}/SRR27881820_2.fastq.gz

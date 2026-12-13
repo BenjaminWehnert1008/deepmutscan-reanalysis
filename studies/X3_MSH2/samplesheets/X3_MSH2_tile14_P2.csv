@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X3_MSH2_tile14_P2,input,1,${READS}/SRR13132761_1.fastq.gz,${READS}/SRR13132761_2.fastq.gz
+X3_MSH2_tile14_P2,input,2,${READS}/SRR13132762_1.fastq.gz,${READS}/SRR13132762_2.fastq.gz
+X3_MSH2_tile14_P2,input,3,${READS}/SRR13132763_1.fastq.gz,${READS}/SRR13132763_2.fastq.gz
+X3_MSH2_tile14_P2,output,1,${READS}/SRR13132758_1.fastq.gz,${READS}/SRR13132758_2.fastq.gz
+X3_MSH2_tile14_P2,output,2,${READS}/SRR13132759_1.fastq.gz,${READS}/SRR13132759_2.fastq.gz
+X3_MSH2_tile14_P2,output,3,${READS}/SRR13132760_1.fastq.gz,${READS}/SRR13132760_2.fastq.gz

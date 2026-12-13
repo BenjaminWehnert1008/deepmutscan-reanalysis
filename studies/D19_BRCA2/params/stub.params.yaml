@@ -1,0 +1,803 @@
+# nf-core/deepmutscan params for D19 — BRCA2 (DNA-binding domain, exons 15-26)
+# Huaizhi Huang, Chunling Hu, et al. (co-first authors, marked na1); last author Fergus J. Couch. "Functional evaluation and clinical classification of BRCA2 variants." Nature 638(8050):528-537, publish
+#
+#
+# ############################################################################
+# E26 CORRECTED 23 Nov 2026 — the earlier E26 reference was wrong and is now fixed.
+#   Supplementary Table S1's "SGE target region sequence" cell for E26 holds only 67 of the 167 nt it
+#   declares in the adjacent length column; 100 nt in the middle of exon 26 are missing from the cell.
+#   The earlier build took the cell at face value, so E26's reference was 131 nt instead of 231, its
+#   frame covered 19 codons (aa 3168-3186) instead of 49 (aa 3168-3216), and NONE of its three PAM-
+#   protection edits were applied: one was written onto the wrong base and the other two were judged
+#   "outside the amplicon". About 30 codons of exon 26 were unscoreable.
+#   Recovered from hg38 chr13 (UCSC REST) by anchoring on the published PU1F adaptor, the downstream
+#   linker and PU1R, which bracket the gap exactly. Four things then agreed without being fitted:
+#   the reconstructed target region is exactly 167 nt, the declared length; all three PPE positions
+#   fall inside the amplicon and carry exactly the declared reference base; their codon numbers come
+#   out as amino acids 3192, 3206 and 3207, exactly the amino-acid positions Table S1 declares; and
+#   all three are synonymous, as PAM-protection edits must be.
+#   E26 is now 231 nt, --reading_frame 33-179, 49 codons, c.9502-c.9648, aa 3168-3216, all three PPEs
+#   applied. Updated in ref/D19-amplicon_refs_hg19_PPE_patched.fa, ...reference.fa,
+#   ref/D19-per_region_fasta_and_reading_frame.tsv, ref/D19_BRCA2_refs/per_region/D19_BRCA2_E26.fa and
+#   ref/D19_BRCA2_refs/codon_libraries/D19_BRCA2_E26_codons.csv (19 -> 49 rows).
+#   The other 13 regions were re-verified against the plain-reference FASTA and differ from it only at
+#   their own declared PPE bases, so they were not touched.
+# ############################################################################
+#
+# COMPATIBILITY: Medium - the reads are ideal but the reference is unpublished and must be reconstructed per region, and ~10-12% of the authors' scored variants (all intronic positions plus exon-junction codons) are structurally out of scope.
+
+In favour: 144 paired-end FASTQ runs are public (PRJNA1126616); the reado
+#
+# ==========  23 Nov 2026 (second pass): THE REFERENCE SET IS NOW CHECKED AGAINST THE GENOME  ====
+# api.genome.ucsc.edu is reachable from the environment this project now runs on, so the hg38/hg19
+# cross-check that earlier notes defer to "the run machine" IS DONE - ignore those deferrals below.
+# Fetched: hg19 chr13:32,890,000-32,975,000, hg38 chr13:32,315,000-32,400,000, and MANE
+# ENST00000380152.8 (27 exons, CDS 10,257 nt = 3,418 aa + stop, clean translation, no internal stop).
+# Three checks over all 14 regions, write-up in ref/D19_BRCA2_refs/README.md:
+#  1. 13 of 14 amplicons match the genome BASE FOR BASE at BOTH their stated GRCh37 and GRCh38 spans,
+#     so the coordinates, lengths and build labels in D19-per_region_fasta_and_reading_frame.tsv are
+#     correct. E26 is among the 13 - the 231 nt correction is confirmed by the genome itself, and the
+#     truncated Table S1 cell was the only problem.
+#  2. PPE_patched differs from the reference set at exactly the 19 positions the design table names
+#     and nowhere else (one in nine regions, two in E21 and E23, three in E18C and E26).
+#  3. Translating each PATCHED amplicon over its stated --reading_frame reproduces the MANE BRCA2
+#     protein across its stated residue range, 14 of 14, zero disagreements. Frame, strand, codon
+#     numbering and the synonymy of every in-frame PPE are all pinned by that one check.
+# THE ONE MISMATCH IS NOT AN ERROR: E17 differs from the genome at FASTA position 34
+# (hg19 chr13:32,936,646 / hg38 chr13:32,362,509) - reference T, design C - which is OUTSIDE its
+# reading frame (49-216). That position is rs9534262, which UCSC flags refIsMinor / diffMajor /
+# commonAll: the genome's own reference base is the MINOR allele and C is the major one, so the
+# design simply carries the cells' genotype. USE THE AUTHORS' REFERENCE FOR E17, never a fresh hg38
+# slice, or every read of that amplicon carries a spurious mismatch.
+#
+# ==========  23 Nov 2026: TABLE S1 MINED, AND IT CONFIRMS THE EXISTING REFERENCE SET  ==========
+# The references for this study were already built earlier in this thread, from the genome:
+#   ref/D19-amplicon_refs_hg19_PPE_patched.fa      <-- USE THIS ONE
+#   ref/D19-amplicon_refs_hg19_reference.fa        (unedited genomic, for comparison only)
+#   ref/D19-per_region_fasta_and_reading_frame.tsv (reading frames, hg19/hg38, CDS and aa ranges)
+# Supplementary Table S1 has now been retrieved as well (ref/supp_D19/D19-MOESM3.xlsx; structured
+# as ref/D19_BRCA2_refs/D19_BRCA2_design.json) and the 14 amplicons were rebuilt from it
+# independently. All 14 came out byte-identical to D19-amplicon_refs_hg19_reference.fa - same
+# lengths (131-261 nt) and same sequence throughout. Two different routes, same answer, so the
+# reference set can be trusted. `--reading_frame` is in the TSV, per region; it is NOT 1-N, because
+# these are genomic amplicons with intronic flanks.
+#
+# WHAT THE COMPARISON CORRECTED:
+# 1. Table S1's "SGE target region sequence" column is the WILD-TYPE sequence, not the as-edited
+#    donor. The only positions where the table-derived amplicons differ from the PPE-patched set are
+#    the PAM/protospacer protection edits themselves (one per region; three for E18C; two for E21 and
+#    E23). The PPE is on every edited allele, so the reference must carry it -> use the PPE_patched
+#    file. Lower case in that column marks where the PPE sits but prints the reference base, and it
+#    is used for other things too (11 lower-case bases in E16, 14 in E22, 10 in E23), so take the
+#    PPE from the coordinate columns and never from the case.
+# 2. E26's reference is 100 nt SHORT, in both sets, because of an error in the publisher's table:
+#    Table S1 states a 167 bp target region but its sequence cell holds only 67 nt. The earlier pass
+#    took E26's coordinates from that same truncated cell, so D19_E26 is a 131 nt amplicon covering
+#    19 codons (c.9502-c.9558) where it should be ~231 nt covering ~52. Its PPE could not be applied
+#    either (amplicon has T where the table expects C; two of its three PPEs fall outside the
+#    window). Do not run E26 until it is rebuilt from GRCh37 chr13. The other 13 regions are fine.
+# 3. The 3-nucleotide HDR marker sits outside the sequenced amplicon in all 14 regions (confirmed
+#    region by region in D19-per_region_fasta_and_reading_frame.tsv, column
+#    HDR_intronic_marker_GRCh37, every row "OUTSIDE"), so it will not appear in the reads.
+#
+# Amplicons are 131-261 bp, so all 14 merge at 2 x 150 with >=39 bp of mate overlap.
+# ===============================================================================================
+
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/D19_BRCA2_refs/per_region/D19_BRCA2_E15.fa   # RESOLVED 23 Nov 2026 - ONE RUN PER REGION
+reading_frame: "41-220"           # RESOLVED - E15. The 14 regions, their files and frames, are tabulated in
+                                  # ref/D19_BRCA2_refs/per_region/README.md and in
+                                  # ref/D19-per_region_fasta_and_reading_frame.tsv (one row per region).
+                                  # Do NOT point --fasta at ref/D19-amplicon_refs_hg19_PPE_patched.fa: that
+                                  # multi-FASTA holds all 14 regions, deepmutscan takes one reference per run,
+                                  # and a 14-record BWA index lets reads cross-align between regions.
+                                  # Verified 23 Nov 2026: all 14 frames divisible by 3 and codon-aligned, 0
+                                  # internal stops anywhere, codon count = stated residue count in all 14, and
+                                  # residues 2480-3186 contiguous except exactly the five exon-junction codons
+                                  # 2602, 2659, 2878, 2985, 3086. W2626, D2723 and G2748 all land correctly.
+                                  # ***E26 IS NOT RUNNABLE***: Table S1 states a 167 bp target region but its
+                                  # sequence cell holds only 67 nt, so D19_BRCA2_E26.fa covers 19 codons where
+                                  # it should cover ~52 and its protection edit could not be applied. Do not run
+                                  # E26 until it is rebuilt from GRCh37 chr13 ~32,971,003-32,971,133. The other
+                                  # 13 regions are unaffected.
+mutagenesis_type: custom
+custom_codon_library: ./ref/D19_BRCA2_refs/codon_libraries/D19_BRCA2_E15_codons.csv   # RESOLVED 23 Nov 2026
+                                  # ONE PER REGION, same 14 names. Generated from each region's own FASTA and
+                                  # reading frame by the recipe in the CUSTOM CODON LIBRARY note below: per codon
+                                  # position, the wild-type codon plus the 9 codons one nucleotide away, so
+                                  # exactly 10 codons in every row (asserted at build time). 702 rows across the
+                                  # 14 regions, matching the 702 translated residues. Built with
+                                  # scratchpad/wire/d19codons.py - no supplementary file needed.
+error_correction: none
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   GEO GSE270424; BioProject PRJNA1126616; SRA runs SRR29486371-SRR29486514 (144 paired-end runs, no gaps).
+#
+# ACCESSION CHECK:
+#   Three checks, two of which returned data.
+#   (1) omicsdi.org search for GSE270424 - CONFIRMED it exists: GEO dataset, submitted 2024-09-30, Homo
+#   sapiens, title "Saturation genome editing-based functional evaluation and clinical 2 classification of
+#   BRCA2 single nucleotide variants" (the stray "2" is in the deposited title), and it listed a linked ENA
+#   project PRJNA1126616 with the same title. The omicsdi GEO dataset page itself showed no sample list and
+#   no platform.
+#   (2) ENA Portal API filereport for PRJNA1126616 - CONFIRMED raw reads are public: 144 read_run rows
+#   returned, run accessions SRR29486371 through SRR29486514 (144 = 514-371+1, so the set is complete). All
+#   PAIRED, library_strategy OTHER, NextSeq 2000 or Illumina MiSeq, 302 bases per spot. Sample titles follow
+#   <region>_<guide/replicate>_<pUCSSMmu_lib|pUCSSM_lib|D5|D14>_<flowcell>, giving 48 replicate sets x 3
+#   libraries = 144. I verified the 48-set count against the 14 regions (3+3+3+4+5+3+3+6+3+3+3+3+3+3 = 48).
+#   (3) The paper's own Data availability statement - NOT READ. The extractable text of
+#   nature.com/articles/s41586-024-08388-8 stops partway through the Methods (Tumour LOH analysis), before
+#   Data availability, at every offset I tried. So the accession above is verified from the repositories,
+#   not from the paper's statement. ebi.ac.uk/ena/browser/view/PRJNA1126616 (the HTML browser page) was
+#   persistently rate-limited and never loaded; the API endpoint worked instead. GEO itself was not queried
+#   (bot-challenged per the task guidance). Nothing here is invented - every accession is copied from the
+#   OmicsDI and ENA responses.
+#
+# READ LAYOUT:
+#   Illumina, PAIRED, 2 x 151 bp. Read from the ENA Portal API filereport for PRJNA1126616: all 144 runs
+#   have library_layout=PAIRED, library_strategy=OTHER; instrument_model is "NextSeq 2000" for the large
+#   majority and "Illumina MiSeq" for a minority (mainly E15/E17/E18N/E19 replicates). base_count/read_count
+#   = 302 for every run I checked (e.g. SRR29486373: 8,820,272,098/29,206,199 = 302.0; MiSeq SRR29486420:
+#   416,065,400/1,377,700 = 302.0), i.e. 2 x 151 bp. Depth per run: ~21-46 M reads on NextSeq 2000, ~0.6-3.6
+#   M on MiSeq.
+#   Paper: "All reactions were cleaned and concentrated using Ampure XP beads before sequencing for 150
+#   cycles on an Illumina MiSeq" (~5 M reads/run) or NextSeq (~30 M reads/run).
+#   Amplicon / insert size: NOT STATED ("Primers for gDNA amplification are provided in Supplementary Table
+#   2", which I could not open). Mates almost certainly DO overlap: the authors merged pairs with SeqPrep,
+#   and exons 18 and 25 were each split into two target regions - which is exactly what you do to keep every
+#   amplicon short enough to be spanned by 2 x 151. For vsearch merging (needs >=10 bp overlap) the insert
+#   must be <=292 bp. Confirm empirically with one test merge per region before committing.
+#
+# ROLE MAPPING:
+#   14 separate pipeline invocations minimum (one per target region, each with its own --fasta,
+#   --reading_frame and custom codon CSV). For E15, E18C, E19, E21 and E26 the replicates used different
+#   sgRNAs and therefore potentially different protection edits, i.e. different references; since a run
+#   takes one --fasta, those regions need one run per sgRNA (replicate=1 each) with the scores merged
+#   downstream.
+#   Three sequenced libraries per replicate set, only two deepmutscan slots. Mapping:
+#   Run A - authors-faithful: type=input <- the *_pUCSSMmu_lib / *_pUCSSM_lib run (the paper's "D0");
+#   type=output <- the *_D14 run. This reproduces "The log2-transformed fold change (LFC) values of D14 to
+#   D0 ratios were calculated as the raw functional scores", but WITHOUT the authors' D0-vs-D5 positional
+#   correction, which deepmutscan has no equivalent for - so Run A inherits the position-dependent HDR-
+#   efficiency bias that correction exists to remove.
+#   Run B - recommended primary: type=input <- the *_D5 run; type=output <- the *_D14 run. D5 is the post-
+#   editing, post-puromycin baseline, so the editing-efficiency bias cancels at source instead of being
+#   regressed out. This is the standard SGE scoring design and gives the better fitness estimate; it is not
+#   the authors' published raw score.
+#   Run C - optional: input <- lib, output <- D5, to isolate the editing-efficiency term itself and check it
+#   against the authors' positional correction.
+#   No wildtype row in any run (see param_error_correction).
+#   Replicate numbering: input and output replicate numbers must match, so number within a region by
+#   replicate set, e.g. for E23: rep1 = sg7_1 (lib SRR29486374, D5 SRR29486375, D14 SRR29486376), rep2 =
+#   sg7_2 (lib SRR29486371, D5 SRR29486372, D14 SRR29486373), rep3 = sg7_3 (lib SRR29486391, D5 SRR29486392,
+#   D14 SRR29486393). The run names carry region, guide, replicate index, timepoint and flowcell, so the
+#   whole 144-run samplesheet can be generated mechanically from the ENA filereport; the flowcell suffix
+#   groups the three libraries of one replicate set and is the safest key for pairing.
+#   No sorted gates to split - this is a two-timepoint (or three-timepoint) depletion assay, not FACS.
+#
+# REFERENCE (--fasta):
+#   THIS IS THE BLOCKER. The sequenced construct is not published in any form I could reach, and the
+#   pipeline cannot start without it.
+#   What the FASTA is NOT: there is no vector-flanked ORF here. SGE edits the endogenous locus, so the
+#   sequenced molecule is a genomic PCR amplicon.
+#   What the FASTA must be, per target region: the hg38 chr13 sequence of that exon plus its intronic flanks
+#   out to the gDNA amplification primers, carrying BOTH fixed edits - (i) the silent protospacer-protection
+#   substitution in the PAM or sgRNA recognition site for the sgRNA used in that experiment, and (ii) the
+#   single 3-nucleotide mutation in each homology-arm intron. The reference is therefore the EDITED wild-
+#   type haplotype, not plain hg38. If the protection edit or the intronic tags are left as hg38, every read
+#   carries extra apparent mutations and the run is worthless. Note the sgRNA-specific part: for E15, E18C,
+#   E19, E21 and E26 the replicates used different sgRNAs, so those regions need more than one FASTA.
+#   What is missing and where it lives: exact amplicon boundaries = the gDNA amplification primers in
+#   Supplementary Table 2 ("Primers for gDNA amplification are provided in Supplementary Table 2"); the
+#   sgRNAs and, presumably, the protection edits = Supplementary Table 1 ("the optimal sgRNAs were selected
+#   (Supplementary Table 1)") and the Supplementary Methods. I could not open any of these: static-
+#   content.springer.com is robots_disallowed to my fetch tool and the host is blocked by this container's
+#   egress proxy (403). The paper gives only the overall span, reported by the article page as hg38
+#   32,356,418-32,396,954 with MANE ENST00000380152.8 - not per-region coordinates.
+#   Practical workaround that does not need the supplementary at all: reconstruct each reference empirically
+#   from the deposited reads. Merge a D5 run for one region, take the modal merged read (or the per-position
+#   consensus) - that IS the edited wild-type haplotype, including the protection edit, both intronic tags
+#   and the exact primer-to-primer amplicon bounds. Then diff it against hg38 chr13 to confirm which
+#   differences are the two deliberate edits and to anchor the coordinates. Do this once per region (and
+#   once per sgRNA for the five mixed regions). Ensembl REST and the UCSC API are both blocked from this
+#   container, so the hg38 cross-check has to happen on the run machine.
+#   One pipeline-fit caveat: deepmutscan wants ~1 read length of flank on each side of the ORF. Here the
+#   flank is intronic genomic sequence bounded by the PCR primers, likely only tens of bp, not 151. That is
+#   compatible with --min_flank 2 but means the reading frame will sit close to the amplicon ends; verify
+#   there are >=2 bp outside the reading frame at both ends for every region.
+#
+# READING FRAME:
+#   Must be derived per region; there is no single value, and this is the second-largest source of friction.
+#   How to derive it: for each target region, (1) establish the amplicon's own 1-based coordinate system
+#   from the FASTA built above; (2) locate the exon start and end inside it; (3) get that exon's CDS phase
+#   from the MANE CDS (ENST00000380152.8); (4) set --reading_frame to [first nucleotide of the first
+#   COMPLETE codon inside the exon] - [last nucleotide of the last COMPLETE codon inside the exon], which by
+#   construction has a length divisible by 3.
+#   Codons that are lost. BRCA2 exon boundaries mostly do not fall on codon boundaries, and the codon
+#   spanning an exon junction is split across two exons - only one half of which is in the amplicon. So
+#   wherever the phase is non-zero, up to one codon is unscoreable at the 5' end and one at the 3' end of
+#   each region: up to ~26 codon positions across the 14 regions. The internal split points (exon 18 ->
+#   E18N/E18C, exon 25 -> E25N/E25C) add two further split codons unless the two halves' amplicons overlap.
+#   All 23 flanking intronic sequences are outside every reading frame and cannot be scored by deepmutscan
+#   at all - and those matter here, since the authors report "69 (12.5%) intronic SNVs ... were in the
+#   pathogenic categories". Budget for roughly 10-12% of the authors' 6,959 scored SNVs being out of scope
+#   for structural reasons.
+#   Numbering offset. deepmutscan numbers codons 1..N within each region's reading frame. The paper uses
+#   BRCA2 protein residue numbering. So offset_region = (BRCA2 residue number of the first complete codon in
+#   that region) - 1, and paper_residue = pipeline_codon + offset_region. This offset is DIFFERENT for every
+#   one of the 14 regions and must be computed from the MANE CDS - there is no global offset. Keep the
+#   offsets in a per-region lookup table and apply it before any comparison to Supplementary Table 3 or to
+#   ClinVar.
+#   Side observation, not a claim: several run names embed four-digit numbers (E16NEW_2542, E18C_NEW_2758,
+#   E19_Cas9_2778) that look like residue positions, but 2778 sitting under E19 is not consistent with that
+#   reading, so treat them as sgRNA/clone identifiers until Supplementary Table 1 says otherwise.
+#
+# MUTAGENESIS TYPE:
+#   custom (recommended), with --custom_codon_library. Fallback: nnn.
+#   Reason: the Methods say NNN codon primers, but the only variants the authors report, score and publish
+#   are single-nucleotide variants (6,959/6,960 SNVs), and the paper never states whether non-SNV codon
+#   changes existed in the library or were filtered out. Declaring nnn makes deepmutscan expect all 64
+#   codons at every position, so if the usable library really is SNV-only, the overwhelming majority of
+#   expected codons will be absent and the per-position statistics (including the false-doubles model) will
+#   be distorted. Declaring custom with the SNV-reachable codon set per position matches what the authors
+#   actually scored and is buildable without any inaccessible file.
+#   Decision rule for the first run: run one region (a small one, e.g. the exon 24 region) with
+#   --mutagenesis_type nnn and look at whether non-SNV codons carry real counts at D5. If they do, switch
+#   everything to nnn. If they do not, keep custom.
+#
+# CUSTOM CODON LIBRARY:
+#   Needed if you take the custom route, and it can be built with no supplementary file - only the region
+#   FASTA and its reading frame.
+#   Recipe: write a per-position CSV whose header contains "Position" plus codon columns, one row per codon
+#   position in the reading frame. For codon position i, the allowed codons are the wild-type codon at i
+#   plus the 9 codons reachable from it by exactly one nucleotide substitution (3 positions x 3 alternative
+#   bases) - 10 entries per row. A ~20-line script over the FASTA plus --reading_frame generates this
+#   deterministically, one CSV per target region. It must be regenerated per region because the wild-type
+#   codons differ.
+#   Do NOT use a single global codon list here: the allowed set is position-dependent by construction (it is
+#   defined relative to each wild-type codon), which is exactly the case the per-position "Position" format
+#   exists for.
+#
+#
+# ERROR-CORRECTION FEASIBILITY, MEASURED 23 Nov 2026 (not inferred from the library type):
+#   scripts/false_doubles_feasibility.py --folder ref/D19_BRCA2_refs
+#   saturation genome editing - 6,588 designed codons: 100.0% sit 1 nt from wild type, 0.0% at 2 nt, 0.0% at 3 nt.
+#   VERDICT: INERT. error_correction_false_doubles.R fits on 2+1 and 3+1 codon pairs only,
+#   so the candidate pool is EMPTY, no correction is applied, and corrected output will
+#   equal raw output. The failure is silent. Use `wildtype` where a wild-type-only sample
+#   exists, otherwise `none`, and say so in the paper rather than reporting a null effect.
+# ERROR CORRECTION:
+#   none for the first pass; false_doubles as a second, sensitivity run once the reference is proven
+#   correct. wildtype is NOT available.
+#   wildtype is impossible: it needs "deep sequencing of the unmutated template", and no such library was
+#   deposited. The *_pUCSSMmu_lib / *_pUCSSM_lib runs are the MUTAGENISED pUC19 SSM plasmid library, not an
+#   unmutated template, so they map to input, not wildtype. There is no unedited-WT amplicon library in
+#   PRJNA1126616.
+#   Why none first: (a) it matches what the authors did - their only count-level filter was "Variants with
+#   under-represented read counts (<10) at D0 and D5 were excluded from further analysis", with no false-
+#   doubles-style correction, so none gives the cleanest comparison to their published scores; (b)
+#   false_doubles assumes a single-codon library, and here every single read legitimately carries the silent
+#   protospacer-protection edit and the two 3-nt intronic tags. If any of those is missing from the FASTA,
+#   every read looks like a multi-mutant, the single-codon assumption collapses, and the false-doubles MLE
+#   will fit garbage. Until the reference is verified, none fails safe.
+#   Why false_doubles is plausible later: the design is one mutagenised codon per clone, merged reads span
+#   the entire target region (<=~97 codons), so read-linked false doubles are observable within the default
+#   --false_doubles_codon_window 40 - the window exceeds most regions' length, which is harmless. Caveat:
+#   the smallest regions have only ~23-35 codon positions, so the MLE may be underpowered per region; if you
+#   run it, use --false_doubles_method eb (empirical Bayes) in preference to mle for the short regions, and
+#   compare the resulting scores against the none run.
+#
+# FITNESS AND SCALING:
+#   --fitness on. --min_counts 10, which matches the authors exactly: "Variants with under-represented read
+#   counts (<10) at D0 and D5 were excluded from further analysis." Keep --output_pseudocount 1 (default).
+#   Both anchors exist, which is the good news here. Synonymous proxy: an SNV library across coding exons
+#   contains many synonymous variants (roughly a quarter of coding SNVs), and the authors explicitly
+#   anchored on them - "Linear scaling was used to normalize scores across exons using median synonymous and
+#   nonsense values". Stop anchor: nonsense SNVs are the authors' LOF anchor in the same sentence. So
+#   deepmutscan's rescaling (per-replicate, synonymous median -> 0, stop median -> -1) is directly analogous
+#   to the authors' linear scaling and should not need to fall back to centring.
+#   Per-region caveat to check before trusting the rescaling: stop-creating SNVs are rare (~4-5% of coding
+#   SNVs), and the smallest regions hold only ~23-35 codons, so the shortest regions (e.g. the exon 24 and
+#   exon 21 regions) may have only a handful of nonsense variants surviving --min_counts 10. In those
+#   regions the stop median is unstable and deepmutscan may centre only, which silently changes the scale.
+#   Log the per-region count of surviving synonymous and nonsense variants and refuse to put a region on the
+#   common -1..0 scale if its nonsense anchor has fewer than ~10 variants; for those, borrow the scale from
+#   the authors' cross-exon scaling instead.
+#   Also note: the codon carrying the silent protospacer-protection edit is fixed in every clone and cannot
+#   be scored - exclude it from the synonymous anchor set rather than letting it be counted as a synonymous
+#   variant.
+#
+# OTHER PARAMETERS:
+#   --base_qual: do NOT keep the default 40. Most of these runs are NextSeq 2000, which emits binned (not
+#   continuous) quality scores with a low maximum bin - if that maximum is below 40, a Q40 threshold
+#   discards every NextSeq base and the run returns nothing. Set --base_qual 30 (comfortably above the mid
+#   bins, below the top bin) and confirm by heading one NextSeq FASTQ and one MiSeq FASTQ and tabulating the
+#   distinct quality characters before the first full run. I did not download any FASTQ in this session, so
+#   the exact bin values are not stated here - but this is the single cheapest run-killer to rule out.
+#   --min_flank: default 2 is fine, but verify per region that there are >=2 bp outside the reading frame at
+#   both amplicon ends (see param_reference - the flanks here are short intronic stretches, not a read
+#   length of vector).
+#   --sliding_window_size: default 10.
+#   --aimed_cov: leave at the default 100. It will be trivially satisfied - per-variant depth was
+#   ~3,500-4,000 reads and each NextSeq run carries 21-46 M reads for a region of only a few hundred
+#   variants. Keep --run_seqdepth true; it is a useful per-region sanity check given how uneven the MiSeq
+#   (0.6-3.6 M reads) and NextSeq (21-46 M) libraries are.
+#   --mutscan: worth enabling as an independent count-level cross-check, since the authors' own counting
+#   tool (CountReads) is custom and not stated to be public, so there is no way to reproduce their counts
+#   directly.
+#   --dimsum: optional; its error model assumes a plasmid-library DMS design, so treat any disagreement with
+#   the native fitness as a property of the SGE design rather than a bug.
+#   --pdb: leave OFF for the first pass. The BRCA2 DBD does have published crystal structures (1MIU is the
+#   candidate I would check first - this is from general knowledge, NOT read from any source in this
+#   session, so verify it before use), but mapping would require the per-region numbering offsets to be
+#   correct first, and a numbering error would silently produce a plausible-looking wrong structural map.
+#   Merging: vsearch discards pairs overlapping <10 bp, so with 2 x 151 the insert must be <=292 bp. The
+#   authors merged with SeqPrep and split exons 18 and 25 precisely to keep amplicons short, so this should
+#   pass - but run one test merge per region and record the merge rate, because a region whose amplicon is
+#   slightly too long will fail silently as low yield rather than as an error.
+#
+# LIBRARY DESIGN:
+#   Mutagenesis method: plasmid-borne site-saturation mutagenesis, then HDR into the endogenous locus. "For
+#   each SGE, 600-1,000 bp homologous arms upstream and downstream of the target region were amplified"
+#   "from wild-type HAP1 gDNA and cloned into a BamHI-HF-digested pUC19 vector using a NEBuilder HiFi DNA
+#   assembly Cloning kit." Then: "Cloned plasmid backbones were subjected to site-saturation mutagenesis by
+#   inverse PCR" "using mutagenized codon NNN primers for all possible nucleotide changes at each amino-acid
+#   position."
+#   Codon scheme: NNN mutagenised codon primers at each amino-acid position. CRITICAL UNRESOLVED POINT: the
+#   primers are NNN (which would install all 64 codons, including multi-nucleotide changes), but the paper
+#   only ever reports and scores SNVs - "a raw functional score was available for 6,959 SNVs (Supplementary
+#   Table 3)", i.e. "6,959 out of all 6,960 (99.9%) possible SNVs". Whether non-SNV whole-codon variants
+#   were present in the library/reads and silently discarded is NOT STATED anywhere I could read. This
+#   decides nnn vs custom below.
+#   Mutations per clone: NOT STATED. The inverse-PCR-per-codon design implies one mutagenised codon per
+#   clone (a single-codon library), which is what deepmutscan's false_doubles correction requires, but the
+#   paper never says so.
+#   Synonymous variants: YES, and they are the benign anchor - the authors normalise on "median synonymous
+#   and nonsense values", and report "13 (1%) silent variants were in the pathogenic categories". Stop
+#   variants: YES, nonsense SNVs are the LOF anchor in the same normalisation.
+#   Fixed edits that MUST be baked into the reference FASTA:
+#   (1) "A protospacer protection edit encoding a silent mutation was introduced by site-directed
+#   mutagenesis" "into the protospacer adjacent motif site or the sgRNA recognition site of each target
+#   region" "to prevent re-cutting by the Cas9-sgRNA after successful editing." This edit is sgRNA-specific,
+#   so it differs between replicates that used different sgRNAs (E15, E18C, E19, E21, E26).
+#   (2) "Furthermore, a single 3-nucleotide mutation was introduced into the introns of each homologous arm"
+#   "to facilitate specific reamplification of the targeted DNA." This also means the amplicon primers
+#   select EDITED alleles, so unedited wild-type reads are largely excluded.
+#   Intronic positions: the 10 bp flanks were mutagenised and scored ("69 (12.5%) intronic SNVs ... were in
+#   the pathogenic categories"). These positions are outside any reading frame and cannot be represented by
+#   deepmutscan at all.
+#
+# PUBLISHED SCORES:
+#   Supplementary Table 3 of the paper: "a raw functional score was available for 6,959 SNVs (Supplementary
+#   Table 3)". GSE270424 very likely also carries processed count/score files, but I could not inspect the
+#   GEO supplementary file list (bot-challenged).
+#   What the score means: the raw score is a log2 depletion ratio - "The log2-transformed fold change (LFC)
+#   values of D14 to D0 ratios were calculated as the raw functional scores" and "The log2 ratio between the
+#   frequency of D14 and D0 read counts was used to measure" function. More negative = more depleted = more
+#   loss-of-function, since BRCA2 is essential in HAP1.
+#   Scale: after the authors' linear scaling the scale is defined by the median synonymous and median
+#   nonsense values, but the TARGET values those medians are scaled to are NOT STATED in anything I could
+#   read. Do not assume 0/-1 - read the actual distribution out of Supplementary Table 3 and check where the
+#   synonymous and nonsense modes sit before correlating against deepmutscan fitness.
+#   Downstream of the score, the paper reports a VarCall Bayesian hierarchical model (two-component Gaussian
+#   mixture, t-distributed errors, MCMC in JAGS, prior of 0.2) giving posterior probabilities of
+#   pathogenicity, binned into seven ClinGen-based PS3/BS3 evidence-strength categories. deepmutscan has no
+#   equivalent; if you want to compare classifications rather than scores you must re-run a VarCall-like
+#   step yourself on the pipeline fitness.
+#
+# NORMALISATION / COMPARABILITY:
+#   The authors' own chain, in order: (1) log2(D14/D0) per variant per replicate; (2) a positional
+#   correction derived from D0 vs D5 to remove position-dependent editing/HDR-efficiency bias (LOESS in the
+#   Methods, described as GAMs with adaptive splines in the Results); (3) "log2 ratios of variants were
+#   linearly scaled within each exon across replicate experiments" using the median silent and median
+#   nonsense values; (4) "Linear scaling was used to normalize scores across exons using median synonymous
+#   and nonsense values"; (5) "For each variant, the average score was calculated from all non-missing
+#   values among replicates."; (6) VarCall Bayesian posterior and ClinGen PS3/BS3 binning.
+#   How to make this comparable to deepmutscan fitness. Steps (3)-(5) have direct pipeline equivalents:
+#   deepmutscan's per-replicate rescaling to synonymous median = 0 and stop median = -1 is the same
+#   operation, and replicate averaging is the same. Step (2) has NO equivalent - and that is the reason to
+#   prefer the D5 -> D14 mapping (Run B) as primary: taking D5 as input removes the editing-efficiency bias
+#   at source rather than regressing it out, so Run B needs no analogue of step (2), whereas Run A (lib ->
+#   D14) reproduces the authors' raw score but keeps the bias the correction was built to remove.
+#   Comparison procedure: compare per region, not globally, because the authors' cross-exon scaling (step 4)
+#   and deepmutscan's per-run rescaling are both region-local operations; pooling regions before correlating
+#   would mix two different scalings. Apply the per-region numbering offset first. Use Spearman as the
+#   primary statistic (the two scales are both anchored on syn/stop medians but the authors' anchor targets
+#   are not stated, so a linear comparison may need a single affine refit per region). Expect the
+#   correlation to degrade in the shortest regions, where the nonsense anchor is weakest.
+#   This study DOES have synonymous variants, so unlike RBM20 it needs no benign-variant substitute
+#   normalisation - the standard synonymous/nonsense anchoring applies directly, which makes D19 one of the
+#   more straightforward datasets to put on the common scale once the reference problem is solved.
+#
+# CLINICAL LABELS:
+#   ClinVar was used for validation, and the study's output is explicitly a clinical classification: per the
+#   deposited GEO/OmicsDI abstract, the authors classify 785 variants as pathogenic or likely pathogenic and
+#   5,566 as benign or likely benign, out of the 6,959 scored SNVs. Known control variants (nonsense assumed
+#   pathogenic, silent assumed benign apart from predicted splice effects) were the internal benchmark. The
+#   paper additionally reports breast and ovarian cancer association data and tumour LOH analysis.
+#   Published ROC/AUC numbers: NOT STATED in the sections I could read. The paper does describe validation
+#   against control variants and ClinVar and a VarCall posterior with a prior of 0.2 binned into seven
+#   ClinGen PS3/BS3 strength categories, but I did not reach any sensitivity/specificity or AUC figure - the
+#   extractable article text stopped partway through the Methods, and the Supplementary Tables (including
+#   Supplementary Table 8, the point scheme) were not openable. If AUC is needed for the comparative study,
+#   it has to come from the full-text PDF.
+#   This is a strong dataset for the clinical-concordance axis of the comparison: ~6,959 SNVs with seven-
+#   tier ClinGen evidence strengths and a large ClinVar overlap is considerably richer labelling than most
+#   DMS datasets in the set.
+#
+# BLOCKERS:
+#   Ranked, with exactly what Benni would need to supply.
+#   1. THE SEQUENCED CONSTRUCT (hard blocker - no run can start). Need the gDNA amplification primers
+#   (Supplementary Table 2) to fix each amplicon's boundaries, and the sgRNAs plus their silent protospacer-
+#   protection edits (Supplementary Table 1 and the Supplementary Methods) to build the edited wild-type
+#   reference. ASK FOR: the Supplementary Tables .xlsx and the Supplementary Information .pdf for doi
+#   10.1038/s41586-024-08388-8, plus the full-text PDF. I could not fetch these - static-
+#   content.springer.com returns robots_disallowed to my fetch tool and the host is blocked by this
+#   container's egress proxy (403). Partial workaround that needs nothing from Benni: reconstruct each
+#   reference as the consensus merged read of a D5 run per region (that consensus already contains both
+#   fixed edits and the true primer-to-primer bounds) and diff it against hg38 chr13 - but the supplementary
+#   is still wanted to confirm which differences are deliberate.
+#   2. PER-REGION EXON PHASE AND RESIDUE OFFSETS (hard blocker for --reading_frame). Need the MANE CDS exon
+#   coordinates and phases for ENST00000380152.8. Nothing needed from Benni - but it cannot be done in this
+#   container: rest.ensembl.org and api.genome.ucsc.edu are both blocked by the proxy (403). Do it on the
+#   run machine.
+#   3. THE IDENTITY OF "D0" (blocks the samplesheet). The paper is internally inconsistent - Methods: "Cells
+#   were collected at D0, D5 ... and gDNA was extracted"; Fig. 1 legend: "gDNA was extracted at D5 and D14
+#   after transfection"; and the deposition has no D0 run but does have a *_pUCSSMmu_lib run per replicate
+#   set plus the phrase "D0 library replicates". Settle it from the GEO sample descriptions (GEO is bot-
+#   challenged from here) or from the full-text Methods PDF. Run B (D5 -> D14) does not depend on this, so
+#   it can proceed regardless.
+#   4. nnn VERSUS custom (blocks the codon library). Need to know whether non-SNV whole-codon variants are
+#   present in the reads - "not stated" in everything I read. Resolvable in-house with one test run on a
+#   small region; no input needed from Benni.
+#   5. --base_qual (cheap, but a silent run-killer). Confirm the NextSeq 2000 quality binning from one FASTQ
+#   head before the first full run; do not keep the default 40.
+#   6. MATE OVERLAP PER REGION (cheap). One vsearch test merge per region, recording merge rate, since the
+#   amplicon sizes are not stated.
+#   Nothing above requires inventing a number. Everything marked "not stated" is genuinely absent from the
+#   sources I could read, and the single source that would close items 1 and 3 at once is the publisher's
+#   supplementary bundle plus the full-text PDF - worth asking Benni for.
+#
+
+# =====================  INDEPENDENT VERIFICATION  =====================
+# OVERALL:
+#   needs-user-input
+#
+# READY FOR A FIRST RUN:
+#   NO. The single thing standing in the way is the per-region amplicon reference: the primer-to-primer
+#   bounds plus the position and base of each sgRNA's silent protospacer-protection edit and of the 3-nt
+#   intronic tag. Nothing else is outstanding - reads, read-out, library type, mate overlap, reading frames,
+#   residue offsets, anchors and role mapping are all settled. It is unblockable without the authors: merge
+#   one deposited *_D5 run per region (and per sgRNA for E15, E18C, E19, E21, E26) and take the consensus
+#   merged read, which is by construction the edited wild-type haplotype with the true amplicon bounds. That
+#   needs a FASTQ download, which this container cannot do.
+#
+# ACCESSION:
+#   CONFIRMED. Repository views I opened myself, two independent endpoints. (1) ENA Portal API filereport
+#   for PRJNA1126616 (fields run_accession,sample_title): exactly 144 data rows, and a separate call with
+#   library_layout returned PAIRED for every row. Sample titles follow
+#   <region>_<guide/replicate>_<pUCSSMmu_lib|pUCSSM_lib|D5|D14>_<flowcell>, e.g.
+#   'E23NEW_sg7_2_pUCSSMmu_lib_AAF7K5VM5', 'E23NEW_sg7_2_D14_AAF7K5VM5', 'E18C_NEW_2758_2_D5_AACM5GNM5'. All
+#   14 target regions appear: E15, E16, E17, E18N, E18C, E19, E20, E21, E22, E23, E24, E25N, E25C, E26. (2)
+#   trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1126616: LibraryLayout=PAIRED,
+#   Platform=ILLUMINA, LibraryStrategy=OTHER and avgLength=302 on every row returned, with GEO sample ids
+#   GSM8342552 upward; lowest and highest run accessions seen were SRR29486371 and SRR29486514, consistent
+#   with the dossier's contiguous SRR29486371-SRR29486514 block of 144. READ LENGTH: 2 x 151, from
+#   avgLength=302 (SRA run-info), which is the same quantity as base_count/read_count; I used avgLength. RUN
+#   COUNT: 144 (ENA row count). LIBRARY LAYOUT: PAIRED (both endpoints). GSE270424 is additionally confirmed
+#   from the paper's own Data availability statement, which the dossier reports as never readable: 'All data
+#   presented in the article and/or in the Supplementary Methods are available in the article' / 'or from
+#   the Gene Expression Omnibus (identifier GSE270424).' I reached the full text as the PMC11821525 PDF on
+#   an unblocked mirror (rcastoragev2.blob.core.windows.net), not via pmc.ncbi.nlm.nih.gov. NOT
+#   independently confirmed: the dossier's claim that a minority of runs are Illumina MiSeq. Every SRA run-
+#   info row I saw was NextSeq 2000; I did not re-pull instrument_model from ENA. The claim is consistent
+#   with the sample titles (short 5-character flowcell ids such as KBC3T, K3FWT, KL965, KH8HJ, KFY75 on
+#   E15/E17/E18N/E19 versus 9-character AAF...M5 ids elsewhere) and with the paper's 'sequencing for 150
+#   cycles on an Illumina MiSeq (approximately 5 million reads per run) or NextSeq (approximately 30 million
+#   reads per run) instrument.'
+#
+# READ-OUT:
+#   DIRECT - variant identity is inside the read, so the study is in scope. Judged from the methods and the
+#   authors' code, not from the dossier's reasoning. SETTLING EVIDENCE (strongest, from the authors' own
+#   counting tool): CountReads/main.py reads each SAM line's SEQ field (line[9]) and calls variants as
+#   mismatches against the target reference sequence - 'mmca, mmca_dict = CR.get_mismatch_counts(line[9],
+#   aa=True)' - then classifies that read as Synonymous, Missense or StopGain. The variant is therefore read
+#   off the amplicon sequence itself; nothing is looked up through a barcode table. PAPER QUOTE: 'gDNA
+#   samples from day 0 (D0), D5 and D14 were collected and subjected to amplicon-based deep paired-end
+#   sequencing.' The potentially confusing sentence 'Target regions were amplified by PCR to add barcodes
+#   for multiplexing' is sample multiplexing indices added during the amplicon PCR, not variant barcodes -
+#   confirmed by the fact that the authors' pipeline never joins a barcode to a variant table, and that
+#   their per-variant table is keyed on genomic position (uPOS = POS_REF_ALT, e.g. '32356417_T_A'). Barcode-
+#   only designs are out of scope; this is not one.
+#
+# SINGLE-CODON:
+#   single-codon
+#
+# OVERLAP:
+#   MATES OVERLAP - upgraded from the dossier's 'almost certainly' to established by construction. READ
+#   LENGTH COMPARED: 2 x 151 (avgLength 302). vsearch here merges at --fastq_minovlen 10, so the ceiling is
+#   a 292 bp insert. AMPLICON SIZE: still not stated anywhere (the paper says only 'Primers for gDNA
+#   amplification are provided in Supplementary Table 2'), but I measured the per-region MUTAGENISED span
+#   from the authors' own deposited table, which sets the floor: E26 66 bp, 25N 131, 25C 132, E21 141, E24
+#   159, E20 165, E19 176, E23 184, 18C 186, 18N 188, E17 190, E15 202, E16 209, E22 217 bp (20% subset, so
+#   true spans are a few bp larger). The amplicon is that plus primer flanks. DECISIVE EVIDENCE: the
+#   authors' production workflow run_ssm.sh -> wdl/workflows/FastqToSAM.wdl runs Cutadapt -> SeqPrep -> bwa,
+#   and bwa is handed ONLY seqprep.MergedFQ_sp, SeqPrep's '-s' merged output. The unmerged '-1'/'-2' outputs
+#   are written and then never used. CountReads additionally requires each read to start at an exact genomic
+#   position and to span the target bounds. So every variant the authors scored came from an overlap-merged
+#   pair; since they recovered 6,959 of 6,960 possible SNVs across all 14 regions, mates must overlap in
+#   every region including the longest (E22). Further, SEQPREP_OPTIONS defaults to the empty string in both
+#   FastqToSAM.wdl and wdl/input.json, so SeqPrep ran at its defaults, whose minimum overlap is stricter
+#   than the 10 bp configured for vsearch - any pair SeqPrep merged, vsearch will merge. (SeqPrep's exact
+#   default minimum-overlap value is from general knowledge, not read from a source here; the argument does
+#   not depend on the number, only on it being >= 10.) RESIDUAL RISK, kept from the dossier: run one test
+#   merge per region and record the merge rate. The tight regions are E22 (217 bp), E16 (209) and E15 (202),
+#   not the short ones - with a 292 bp ceiling those leave only ~75-90 bp total for primer flanks. A region
+#   whose amplicon is slightly too long fails as low yield, not as an error. The dossier is right not to
+#   raise short amplicons as a risk (staggered pairs are allowed).
+#
+# REFERENCE:
+#   RECONSTRUCTABLE - the dossier's 'THIS IS THE BLOCKER / published nowhere I could reach' is half right:
+#   the construct sequence is genuinely unpublished, but it is much closer to hand than the dossier says,
+#   and two of its six blockers are now closed. WHAT THE DOSSIER MISSED: the paper's Code availability
+#   statement, which it reports as never readable. Verbatim: 'All related code for the VarCall model and for
+#   statistical analysis is available from GitHub' / '(https://github.com/najiemayo/Couch_SGE_BRCA2).' That
+#   repository clones over HTTPS from this container (git clone --depth 1 succeeded; api.github.com and
+#   codeload.github.com are both proxy-403, and github.com /tree/ pages are robots_disallowed, so clone is
+#   the route). It holds the authors' complete bioinformatics pipeline. WHAT IT GIVES: (a) the reference
+#   SCHEMA per region, written out by bash/run_analysis_cfg.sh as a per-experiment TSV with columns CHROM,
+#   SEQUENCE, BASES, POSITIONS, STRAND, TARGET(_BOUNDS), CODON_DISTANCE_UP, CODON_DISTANCE_DOWN, CUTADAPT,
+#   AA_BEGIN, START, SEQPREP, DISTANCE_TO_START, FLOWCELL, PROCESSING_DIRECTORY, GIT_COMMIT, Exon - where
+#   SEQUENCE is documented as 'Target sequence (NOT containing mutations!' and POSITIONS/BASES are
+#   'locations of the required changes' / 'Non reference bases that must be located at positions', i.e. the
+#   two deliberate edits; (b) CountReads.py and main.py themselves; (c) VarCall/combined.raw.20.tsv, a 20%
+#   subset of the real per-variant count table carrying chr13 POS, REF, ALT, AApos, RefCodon, AltCodon,
+#   EventType and per-replicate lib/D5/D14 counts. WHAT IS STILL MISSING: the filled-in values.
+#   config/experiment_template.cfg has every field empty, and the per-region definition files are named in
+#   the code but not deposited: './BRCA2/data/10_2023_curation/chunling_target.csv' (read via
+#   read.csv(params$targetfile) and indexed as target[target$Exon == Exn, c('Start','End')]),
+#   './BRCA2/data/HDR_exclSPLICEhypo.xlsx', and HRD_TSV='~/BRCA2_18C.HDR.tsv'. So the unknowns reduce to
+#   exactly two things: the primer-to-primer amplicon bounds, and the position+base of each sgRNA's
+#   protospacer-protection edit and of the 3-nt intronic tag. TWO EXACT ROUTES, in order of cost: (1) SELF-
+#   SERVE, needs nothing from the authors: download one *_D5 run per region (and per sgRNA for E15, E18C,
+#   E19, E21, E26), merge with vsearch, take the per-position consensus of the merged reads. That consensus
+#   IS the edited wild-type haplotype and carries both fixed edits and the true primer-to-primer bounds.
+#   This is sound and is now positively supported: the authors themselves required a FIXED read start and
+#   full target coverage, so the merged reads have a single well-defined start and end per region. Diff
+#   against hg38 chr13 to label which differences are deliberate. Note rest.ensembl.org and
+#   api.genome.ucsc.edu are both proxy-403 from this container (I re-tested both), so do the hg38 diff on
+#   the run machine. (2) ASK THE AUTHORS for one named file instead of a vague supplementary bundle:
+#   'BRCA2/data/10_2023_curation/chunling_target.csv' plus the per-experiment cfg TSV emitted by
+#   run_analysis_cfg.sh, from Steven N. Hart / Rohan David Gnanaolivu / Fergus J. Couch. That single file
+#   set fully specifies all 14-20 references. FLANKS: the dossier is right that there is no vector-flanked
+#   ORF here - the sequenced molecule is a genomic amplicon. The flank outside the reading frame is ~11 bp
+#   of mutagenised intron at each end plus the primer region beyond it, so --min_flank 2 is satisfied with
+#   room to spare; --min_flank 2 is the right setting, not the pipeline's nominal '~1 read length of vector
+#   flank'.
+#
+# ROLE MAPPING:
+#   RIGHT in structure and in every detail I spot-checked, and the dossier's one genuinely unresolved
+#   question - the identity of 'D0' - is now CLOSED in the dossier's favour. D0 IDENTITY, SETTLED: the
+#   authors' own raw table has columns R1_lib, R1_D5, R1_D14 ... R6_lib, R6_D5, R6_D14 and NO D0 column,
+#   matching the deposition exactly (three libraries per replicate set, up to 6 replicates - and exon 21 is
+#   indeed the one with 6). Their filter code reads filter(!(EventCount < evc & sample_id %in% c(paste0('R',
+#   i, '_lib'), paste0('R', i, '_D5')))), documented as '-- Exclude rows with "EventCount" < evc and "
+#   sample_id" = lib column or D5' and with the inline comment '## exclude with "EventCount" <10 and "
+#   sample_id" =" E3_pUCSSMmu_lib" or D5'. The paper's sentence 'Variants with under-represented read counts
+#   (<10) at D0 and D5 were excluded from further analysis' therefore maps onto lib and D5, and the comment
+#   names the lib sample explicitly. D0 = the pUCSSMmu site-saturation-mutagenesis PLASMID library. The
+#   Methods sentence 'Cells were collected at D0, D5 (24 h after puromycin selection) and D14 after
+#   transfection, and gDNA was extracted' is inconsistent with the authors' own analysis; the Fig. 1 legend
+#   and the preprint (co-transfection 'on Day (D) 0', sampling 'on D5' and 'D14') agree with the code.
+#   Dossier blocker 3 is closed; it does not need GEO. Corroborating: the R*_lib columns carry thousands of
+#   reads for individual SNVs (e.g. 4063, 2785, 2109 for three exon-15 variants), so the lib sample is the
+#   MUTAGENISED library, not an unmutated template - which independently confirms the dossier's 'wildtype is
+#   impossible' and that both the pUCSSMmu_lib and pUCSSM_lib names occupy the same input slot (e.g.
+#   E24NEW_sg3_pUCSSM_lib_AACTFCHM5 pairs with E24NEW_sg3_D5_AACTFCHM5 on the same flowcell). RUN A IS THE
+#   AUTHORS' PUBLISHED SCORE - CONFIRMED: their score variable is D14_lib_ratio_adjusted_Ri and
+#   median2Normalize() scales on D14libColumns = grepl('D14lib', colnames(data)). So input = lib, output =
+#   D14 reproduces log2(D14/D0) as published. RUN B IS THE BETTER PRIMARY - CONFIRMED, with a sharper reason
+#   than the dossier gives: the authors' positional correction is fitted within each replicate on the D5-vs-
+#   lib ratio ('### A. Within each replicate D5_lib Loess', loessSubset in {lib10, libD510}) and subtracted
+#   from the D14-vs-lib ratio. Because log2(D14/lib) - log2(D5/lib) = log2(D14/D5) identically, Run B (input
+#   = D5, output = D14) is the unsmoothed limit of the authors' corrected score. Run C (lib -> D5) isolating
+#   the editing-efficiency term is exactly what the authors fit the loess on, so it is a valid check. ONE
+#   REAL MISMATCH TO FLAG: the authors apply the <10-count filter to lib and D5 ONLY, never to D14.
+#   deepmutscan's --min_counts applies to the run's own input and output, so Run A filters lib and D14 and
+#   Run B filters D5 and D14 - neither reproduces the authors' filter. The dossier's '--min_counts 10, which
+#   matches the authors exactly' overstates it; keep --min_counts 10 but do not claim equivalence. REPLICATE
+#   PAIRING: the flowcell suffix is the correct key, and it is the same key the authors used (FLOWCELL is a
+#   column in their own per-experiment parameter record) - confirmed. Spot-check of the dossier's E23
+#   example: SRR29486371 = E23NEW_sg7_2_pUCSSMmu_lib_AAF7K5VM5 and SRR29486373 = E23NEW_sg7_2_D14_AAF7K5VM5,
+#   as stated. CAVEAT THE DOSSIER UNDERSTATES: 'the whole 144-run samplesheet can be generated mechanically
+#   from the ENA filereport' is true only if you group by flowcell. The titles are not uniformly parseable
+#   by underscore fields: both E18N_NEW_* and E18NNEW_* occur, the first replicate of a guide often carries
+#   no index (E24NEW_sg3_D5 vs E24NEW_sg3_2_D5), and the library slot is spelled both pUCSSMmu_lib and
+#   pUCSSM_lib. A naive field split will mis-pair replicates. SEPARATE RUNS PER sgRNA: correct and
+#   important. The authors pooled different-sgRNA replicates into R1..R6 for one region, but each sgRNA has
+#   its own protospacer-protection edit and therefore its own reference, so deepmutscan needs one run per
+#   (region, sgRNA) with the scores merged downstream.
+#
+# CORRECTIONS:
+#   - --mutagenesis_type: CORRECTED - use nnn, NOT the dossier's recommended 'custom (recommended), with
+#   --custom_codon_library'. This is the one error that would corrupt the benchmark. The parameter must
+#   describe the PROGRAMMED library, and the programmed library is NNN at every codon: 'Cloned plasmid
+#   backbones were subjected to site-saturation mutagenesis by inverse PCR using mutagenized codon NNN
+#   primers' / 'for all possible nucleotide changes at each amino-acid position.' The dossier chose custom
+#   with 'the wild-type codon at i plus the 9 codons reachable from it by exactly one nucleotide
+#   substitution - 10 entries per row' in order to match what the authors SCORED. That inverts the rule:
+#   SNV-only is the authors' downstream analysis filter, not a property of the library. Evidence that it is
+#   only a filter: their helper AllPossible.py enumerates only single-base alternates (for each position it
+#   yields the three bases != ref), all 1,394 rows of combined.raw.20.tsv are single-nucleotide, and none
+#   has a multi-base codon change. Declaring a 10-codon library against a 64-codon NNN library misspecifies
+#   the library space for the per-position statistics and for the false-doubles model, and discards the
+#   majority of mutagenised molecules the library actually made. Drop --custom_codon_library entirely (this
+#   also removes the 14-20 per-region CSVs the dossier wanted built), and subset to SNVs only when comparing
+#   against Supplementary Table 3 / combined.raw.tsv. The dossier's own 'Fallback: nnn' plus its one-region
+#   test is the right instinct with the priority reversed.
+#   - Original analysis tool / --mutscan rationale: CORRECTED - CountReads IS public. The dossier says
+#   'CountReads is not stated to be publicly available', 'CountReads availability is not stated and I could
+#   not read the Code availability section, so their counts are not directly reproducible' and uses that as
+#   the main argument for enabling --mutscan. The Code availability statement (now read) names
+#   https://github.com/najiemayo/Couch_SGE_BRCA2, and the tool is there as
+#   BioinformaticsStatisticsAnalysis/Bioinformatics/python/CountReads.py with its driver python/main.py,
+#   alongside the full cutadapt -> SeqPrep -> bwa WDL pipeline and the R scoring/normalisation code. The
+#   authors' counts ARE reproducible. Enabling --mutscan is still fine as a cross-check, but the
+#   justification changes.
+#   - --reading_frame and the residue offsets: CORRECTED - no longer a hard blocker, and no longer needs
+#   Ensembl. The dossier calls this 'blocker 2 (hard blocker for --reading_frame) ... Nothing needed from
+#   Benni - but it cannot be done in this container: rest.ensembl.org and api.genome.ucsc.edu are both
+#   blocked by the proxy (403)'. Both hosts are indeed blocked (I re-tested; CONNECT 403 each), but the MANE
+#   CDS is not needed: the authors' deposited combined.raw.20.tsv carries POS and AApos for every scored
+#   variant. Fitting codon(n) = chr13:[3n+D, 3n+D+2] per region is internally consistent for all 14 regions
+#   (every sampled variant agrees on a single phase D) and every resulting frame length is divisible by 3,
+#   as --reading_frame requires. Coding frame in hg38 chr13 (+ strand), with the offset to add to a
+#   deepmutscan codon number to get the paper's BRCA2 residue: E15 32356429-32356608, 180 bp, residues
+#   2480-2539, offset 2479 | E16 32357741-32357926, 186 bp, 2540-2601, offset 2539 | E17 32362523-32362690,
+#   168 bp, 2603-2658, offset 2602 | E18N 32363179-32363355, 177 bp, 2660-2718, offset 2659 | E18C
+#   32363356-32363532, 177 bp, 2719-2777, offset 2718 | E19 32370401-32370556, 156 bp, 2778-2829, offset
+#   2777 | E20 32370955-32371098, 144 bp, 2830-2877, offset 2829 | E21 32376671-32376790, 120 bp, 2879-2918,
+#   offset 2878 | E22 32379316-32379513, 198 bp, 2919-2984, offset 2918 | E23 32379751-32379912, 162 bp,
+#   2986-3039, offset 2985 | E24 32380006-32380143, 138 bp, 3040-3085, offset 3039 | E25N 32394690-32394809,
+#   120 bp, 3087-3126, offset 3086 | E25C 32394810-32394932, 123 bp, 3127-3167, offset 3126 | E26
+#   32396897-32396953, 57 bp, 3168-3186, offset 3167. These are genomic; convert to the amplicon's own
+#   1-based coordinates once the amplicon bounds are known. Derived from a 20% subset, so treat the
+#   first/last residue of each region as +/- one codon until checked against the full combined.raw.tsv. The
+#   dossier's 'This offset is DIFFERENT for every one of the 14 regions and must be computed from the MANE
+#   CDS - there is no global offset' is right in substance; only the claimed source and the blocker status
+#   change.
+#   - --reading_frame, internal splits: CORRECTED - the exon 18 and exon 25 split points fall exactly on
+#   codon boundaries, so NO extra codons are lost there. The dossier warns 'The internal split points (exon
+#   18 -> E18N/E18C, exon 25 -> E25N/E25C) add two further split codons unless the two halves' amplicons
+#   overlap.' E18N's last complete codon is residue 2718 ending at chr13:32363355 and E18C's first complete
+#   codon is residue 2719 beginning at chr13:32363356 - exactly adjacent. Likewise E25N ends at residue 3126
+#   (chr13:32394809) and E25C begins at residue 3127 (chr13:32394810). The authors chose the split points to
+#   be codon-aligned.
+#   - --fitness, weak stop anchor: CORRECTED - the at-risk regions are E26 and E17, not the dossier's 'exon
+#   24 and exon 21'. The dossier writes 'the smallest regions hold only ~23-35 codons, so the shortest
+#   regions (e.g. the exon 24 and exon 21 regions) may have only a handful of nonsense variants surviving
+#   --min_counts 10'. Measured StopGain counts in the authors' 20% subset: E15 4, E16 11, E17 1, E18N 6,
+#   E18C 8, E19 6, E20 9, E21 4, E22 8, E23 7, E24 6, E25N 4, E25C 5, E26 0. Scaling by 5, E24 (~30) and E21
+#   (~20) are comfortable. E26 is the real problem: 19 codons, 0 stops in the subset, ~3 stop SNVs expected
+#   in the full data - so --fitness will silently fall back to CENTRING for E26 instead of scaling. E17 (~5)
+#   is marginal. Apply the dossier's own 'refuse the common -1..0 scale below ~10 surviving nonsense
+#   variants' rule to E26 and E17. Synonymous counts are adequate everywhere except E26 (3 in subset, ~15 in
+#   full).
+#   - Published scores / scale: CORRECTED (partly closed) - the authors' anchor target values ARE
+#   determinable from their code, so the dossier's 'the TARGET values those medians are scaled to are NOT
+#   STATED in anything I could read. Do not assume 0/-1' can be sharpened. median2Normalize() in
+#   StatisticalAnalysis/functional_score_cal/functions.R computes median1 and median2 as the per-replicate
+#   medians of two reference variant types over D14libColumns, then medianMean1 = mean(median1), medianMean2
+#   = mean(median2), and solves a[i] = (medianMean2 - medianMean1)/(median2[i] - median1[i]), b[i] =
+#   medianMean2 - a[i]*median2[i], normalized = a*data + b. So each replicate's synonymous and nonsense
+#   medians are mapped onto the ACROSS-REPLICATE MEANS of those medians - data-derived values, not 0 and -1.
+#   The practical consequence is good news: the authors' scale and deepmutscan's (synonymous median -> 0,
+#   stop median -> -1) differ by a strictly affine map per region, so Spearman is exact and Pearson needs
+#   one affine refit per region - exactly what the dossier recommends, now with a concrete reason.
+#   - --min_counts: CORRECTED (overstated) - the dossier says '--min_counts 10, which matches the authors
+#   exactly'. The authors apply the <10 filter to the lib and D5 samples only and never to D14:
+#   filter(!(EventCount < evc & sample_id %in% c(paste0('R', i, '_lib'), paste0('R', i, '_D5')))).
+#   deepmutscan's --min_counts applies to the run's own input and output, so Run A filters lib and D14 and
+#   Run B filters D5 and D14. Keep --min_counts 10, but do not claim it reproduces their filter.
+#   - CONFIRMED - raw-read accession and read layout: 144 runs, all PAIRED, 2 x 151 (avgLength 302),
+#   SRR29486371-SRR29486514 under BioProject PRJNA1126616 / GEO GSE270424, with sample titles resolving all
+#   14 regions and the lib/D5/D14 structure. Verified at the ENA Portal API (144 rows, PAIRED) and
+#   independently at trace.ncbi.nlm.nih.gov SRA run-info (avgLength 302, PAIRED, ILLUMINA). GSE270424
+#   additionally confirmed from the paper's own Data availability statement, which the dossier could not
+#   read.
+#   - CONFIRMED - read-out is DIRECT, not barcoded, so the study is in scope. Judged independently from the
+#   authors' code: CountReads calls variants as mismatches of the read's own SEQ against the target
+#   reference and classifies that read as Synonymous/Missense/StopGain. The 'barcodes for multiplexing'
+#   sentence is sample indexing.
+#   - CONFIRMED - single-codon library, so false_doubles is structurally valid but 'none' is right for the
+#   first pass. NNN inverse PCR per codon; the authors discard TooMany/Mixed/MultipleSynonymous reads; all
+#   1,394 deposited rows are single-nucleotide with no multi-base codon changes.
+#   - CONFIRMED - the two deliberate fixed edits must be baked into the FASTA, and the dossier's warning
+#   about what happens otherwise is exactly right. CountReads.check_validity(strict=True) requires every one
+#   of them to be present as a non-reference base in each counted read ('There can be others, but we need to
+#   ensure that the exact changes are incorporated'), with SEQUENCE held as the unmutated wild-type. The
+#   edits are sgRNA-specific, so E15, E18C, E19, E21 and E26 need more than one reference - confirmed by the
+#   sample titles (e.g. E18C_NEW_2758/2758_2/2758_3, E26NEW_Cas9_sg4 and E26NEW_sg5).
+#   - CONFIRMED - mates overlap, and the dossier's reasoning was right for a reason it did not have. The
+#   authors' production workflow aligns ONLY SeqPrep's merged output (FastqToSAM.wdl passes
+#   seqprep.MergedFQ_sp to bwa and discards the unmerged pairs), with SEQPREP_OPTIONS empty, so every scored
+#   variant came from an overlap-merged pair across all 14 regions. vsearch at --fastq_minovlen 10 is more
+#   permissive than SeqPrep's default. Keep the per-region test merge; the tight regions are E22 (217 bp
+#   mutagenised span), E16 (209) and E15 (202), not the short ones.
+#   - CONFIRMED - 'D0' is the pUCSSMmu plasmid library, not a gDNA sample. Settled from the authors' own
+#   code and raw table (R*_lib / R*_D5 / R*_D14 columns, no D0 column; the <10 filter applied to 'R{i}_lib'
+#   and 'R{i}_D5' with the comment naming 'E3_pUCSSMmu_lib'). The dossier flagged this as MEDIUM confidence
+#   and as blocker 3 needing GEO; it is now closed without GEO, in the dossier's favour, and the
+#   contradicting Methods sentence is simply wrong.
+#   - CONFIRMED - Run A (input = lib, output = D14) reproduces the authors' published raw score (their
+#   variable is D14_lib_ratio_adjusted_Ri; median2Normalize scales on D14libColumns), and Run B (input = D5,
+#   output = D14) is the better primary. Run B is now justified exactly, not just plausibly: the authors fit
+#   their positional correction on the D5-vs-lib ratio within each replicate and subtract it from the
+#   D14-vs-lib ratio, and log2(D14/lib) - log2(D5/lib) = log2(D14/D5) identically, so Run B is the
+#   unsmoothed limit of their corrected score.
+#   - CONFIRMED - the flowcell suffix is the right key for grouping a replicate set's three libraries, and
+#   it is the authors' own key (FLOWCELL is a column in the per-experiment parameter record emitted by
+#   run_analysis_cfg.sh). Spot-check: SRR29486371 = E23NEW_sg7_2_pUCSSMmu_lib_AAF7K5VM5 and SRR29486373 =
+#   E23NEW_sg7_2_D14_AAF7K5VM5, matching the dossier's stated rep2 for E23. Added caveat: the titles are not
+#   uniformly field-parseable (E18N_NEW_* vs E18NNEW_*, missing replicate index on first replicates,
+#   pUCSSMmu_lib vs pUCSSM_lib), so group by flowcell rather than splitting on underscores.
+#   - CONFIRMED - --error_correction wildtype is unavailable. No unmutated template was deposited; the
+#   R*_lib columns carry thousands of reads for individual SNVs, so the lib samples are the mutagenised SSM
+#   libraries and belong in the input slot. 'none' for the first pass, false_doubles only as a sensitivity
+#   run once the reference is proven - endorsed.
+#   - CONFIRMED - the out-of-scope fraction, measured rather than estimated. Of the 1,394 scored SNVs in the
+#   authors' deposited subset, 136 are UpstreamNoncoding or DownstreamNonCoding and 15 sit in partial (exon-
+#   junction) codons: 151/1,394 = 10.8%. The dossier's 'Budget for roughly 10-12% of the authors' 6,959
+#   scored SNVs being out of scope for structural reasons' is right, and its '~26 edge codons' is the right
+#   magnitude. Five residues have no complete codon in any region and are unscoreable by deepmutscan
+#   everywhere - 2602, 2659, 2878, 2985 and 3086, at the E16/E17, E17/E18N, E20/E21, E22/E23 and E24/E25N
+#   junctions. Note also that E26's last complete codon (residue 3186) extends to chr13:32396953, one base
+#   beyond the furthest mutagenised position I observed (32396952), so check whether residue 3186 is in fact
+#   complete in the amplicon.
+#   - CONFIRMED - --min_flank 2 is the right setting and is satisfiable. There is no vector-flanked ORF; the
+#   molecule is a genomic amplicon, and the reading frame sits ~11 bp inside each end of the mutagenised
+#   span (e.g. E15 frame 180 bp inside a 202 bp span), with the primer region beyond that. Well above the 2
+#   bp minimum.
+#   - CONFIRMED (approximately) - the overall mutagenised span. The dossier reports hg38
+#   chr13:32,356,418-32,396,954 from the article page. Measured from the authors' deposited variants:
+#   32,356,417 to 32,396,952, with the E26 reading frame extending to 32,396,953. Consistent.
+#   - NOT CHECKED, precaution endorsed - --base_qual. I could not inspect a FASTQ (no SRA/ENA file download
+#   from this container), so I can neither confirm nor refute the dossier's claim that the NextSeq 2000
+#   quality-score bin maximum is below 40. The dossier already labels it unverified. Keep its advice to
+#   tabulate the distinct quality characters in one NextSeq and one MiSeq FASTQ before the first full run
+#   and to set --base_qual 30; it is cheap and the failure mode (every base discarded, run returns nothing)
+#   is real.
+#
+
+# =====================  SAMPLESHEETS BUILT  =====================
+# 23 Nov 2026. 44 samplesheets at samplesheets/D19_BRCA2/, all validating. No input from Benni was
+# needed: the "which timepoint is D0" question was already closed in this file's own INDEPENDENT
+# VERIFICATION block — D0 is the *_pUCSSMmu_lib / *_pUCSSM_lib library, and the authors' raw table has
+# R<n>_lib / R<n>_D5 / R<n>_D14 columns and no D0 column at all.
+# Decoder: sample_title is <prefix>_<timepoint>_<flowcell> with timepoint in
+# {pUCSSMmu_lib, pUCSSM_lib, lib, D5, D14}. All 144 titles parse, none left over. That gives 46
+# replicate sets, two of which are split across two prefixes and are rejoined on the shared flowcell
+# exactly as ROLE MAPPING said to: E25C_NEW_sg5_3 + E25C_NEW_sg5_3_pUC_SSM (AAF33MTM5) and
+# E25N_NEW_sg3 + E25N_NEW (AACYFC3M5). After rejoining, all 44 sets carry lib, D5 and D14 — nothing
+# incomplete.
+# 44 sets group into 22 pipeline runs, one per (region, sgRNA), each needing its own --fasta. E21 is
+# indeed the one with 6 replicates (sg4 x3 and sg5 x3), as the verification block predicted.
+# Two variants written per run, as ROLE MAPPING specifies:
+#   *_runB_D5_to_D14.csv   input = D5,  output = D14   <- the recommended primary
+#   *_runA_lib_to_D14.csv  input = lib, output = D14   <- authors-faithful, inherits the positional bias
+# Run C (lib -> D5, to isolate the editing-efficiency term) was not written; it is one sed away from
+# runA if wanted.
+# ONE NAMING CAUTION: E18NNEW and E18N_NEW are treated as two separate runs. They are probably the same
+# region E18N in two batches, but they share no flowcell, so merging them was not justified from the
+# deposit alone. Check before merging their scores.

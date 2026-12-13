@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X52_Ex14_T0_vs_T3_Mere,input,2,${READS}/SRR29860923_1.fastq.gz,${READS}/SRR29860923_2.fastq.gz
+X52_Ex14_T0_vs_T3_Mere,input,1,${READS}/SRR29861099_1.fastq.gz,${READS}/SRR29861099_2.fastq.gz
+X52_Ex14_T0_vs_T3_Mere,input,3,${READS}/SRR29861028_1.fastq.gz,${READS}/SRR29861028_2.fastq.gz
+X52_Ex14_T0_vs_T3_Mere,output,2,${READS}/SRR29860972_1.fastq.gz,${READS}/SRR29860972_2.fastq.gz
+X52_Ex14_T0_vs_T3_Mere,output,3,${READS}/SRR29860954_1.fastq.gz,${READS}/SRR29860954_2.fastq.gz
+X52_Ex14_T0_vs_T3_Mere,output,1,${READS}/SRR29860984_1.fastq.gz,${READS}/SRR29860984_2.fastq.gz

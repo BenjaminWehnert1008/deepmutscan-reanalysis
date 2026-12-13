@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+D19_E18C_NEW_2758_runB_D5_to_D14,input,1,${READS}/SRR29486513_1.fastq.gz,${READS}/SRR29486513_2.fastq.gz
+D19_E18C_NEW_2758_runB_D5_to_D14,output,1,${READS}/SRR29486514_1.fastq.gz,${READS}/SRR29486514_2.fastq.gz
+D19_E18C_NEW_2758_runB_D5_to_D14,input,2,${READS}/SRR29486510_1.fastq.gz,${READS}/SRR29486510_2.fastq.gz
+D19_E18C_NEW_2758_runB_D5_to_D14,output,2,${READS}/SRR29486511_1.fastq.gz,${READS}/SRR29486511_2.fastq.gz
+D19_E18C_NEW_2758_runB_D5_to_D14,input,3,${READS}/SRR29486507_1.fastq.gz,${READS}/SRR29486507_2.fastq.gz
+D19_E18C_NEW_2758_runB_D5_to_D14,output,3,${READS}/SRR29486508_1.fastq.gz,${READS}/SRR29486508_2.fastq.gz

@@ -1,0 +1,1127 @@
+# nf-core/deepmutscan params for X3 — MSH2, human (DNA mismatch repair, MutS homolog 2)
+# MINED 23 Nov 2026: the codon-library gap is closed, 21 per-tile CSVs built. See the end of this file and mined/X3_MSH2.md.
+# Jia X, Burugula BB, Chen V, Lemons RM, Jayakody S, Maksutova M, Kitzman JO. "Massively parallel functional testing of MSH2 missense variants conferring Lynch syndrome risk." Am J Hum Genet 2021;108(1)
+#
+# ############################################################################
+# RESOLVED 23 Nov 2026 — THE TWO BLOCKERS IN THIS FILE ARE CLOSED.
+#   The supplement that cell.com / ars.els-cdn.com / bioRxiv all refused is in the PMC Open Access S3
+#   mirror: PMC7820803, file mmc2.xlsx. It contains Table S1 (the 21 tile codon ranges), Table S2 (934
+#   mutagenesis primers + 42 tile-seq primers) and Table S5 (17,746 variants with the published LOF
+#   scores). All of it is now on disk under ref/X3_MSH2_refs/ (see that folder's README).
+#   * --fasta   is built and verified: ref/X3_MSH2_refs/X3_MSH2_construct.fa, 2,848 nt, 71/71 checks.
+#   * --reading_frame is per tile, from ref/X3_MSH2_refs/X3_tile_frames.tsv. The whole-ORF fallback
+#     (26-2827 in the new FASTA) is NO LONGER NEEDED — do not use it.
+#   * The construct has NO stop codon: the ORF is fused through BamHI to a GSG-P2A-blasticidin cassette.
+# ############################################################################
+#
+# COMPATIBILITY / TRIAGE VERDICT: High — 201 deposited paired-end HiSeq 4000 runs (2 x 151) of tile amplicons in which the variant is read directly, from a strictly single-codon NNN saturation library with both synonymous and stop classes, and fully overlapping mates. Remaining work is the DB/DB6 arm confirmation and the inverse-selection sign.
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X3_MSH2_refs/X3_MSH2_construct.fa   # BUILT 23 Nov 2026, 2,848 nt, one sequence for all 21 tiles
+reading_frame: "26-160"           # TILE 1. Per-tile values: ref/X3_MSH2_refs/X3_tile_frames.tsv (one run per tile)
+mutagenesis_type: nnn             # CONFIRMED 23 Nov 2026 from 934 mutagenesis primers; per-tile CSVs now exist
+error_correction: false_doubles
+false_doubles_codon_window: 45    # PER TILE = that tile's codon count (45 for most; 60 for tile 3, 44 tile 13, 40 tiles 4/21, 30 tile 20)
+false_doubles_method: mle
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+
+# =====================  PER-TILE RUN TABLE (authoritative)  =====================
+# One pipeline run per tile. Same --fasta for all 21. Columns: tile, paper codon range,
+# --reading_frame in the FASTA, --false_doubles_codon_window, and the amplicon span the reads occupy.
+#   tile  codons     reading_frame   fd_window   amplicon_in_fasta   paper_residue = pipeline_codon + offset
+#      1    1-45        26-160           45           1-178                   +0
+#      2   46-90       161-295           45         141-317                  +45
+#      3   91-150      296-475           60         273-496                  +90
+#      4  151-190      476-595           40         455-618                 +150
+#      5  191-235      596-730           45         573-757                 +190
+#      6  236-280      731-865           45         711-888                 +235
+#      7  281-325      866-1000          45         830-1021                +280
+#      8  326-370     1001-1135          45         979-1161                +325
+#      9  371-415     1136-1270          45        1112-1299                +370
+#     10  416-460     1271-1405          45        1235-1430                +415
+#     11  461-505     1406-1540          45        1375-1565                +460
+#     12  506-550     1541-1675          45        1520-1699                +505
+#     13  551-594     1676-1807          44        1656-1830                +550
+#     14  595-639     1808-1942          45        1784-1965                +594
+#     15  640-684     1943-2077          45        1923-2102                +639
+#     16  685-729     2078-2212          45        2058-2236                +684
+#     17  730-774     2213-2347          45        2189-2368                +729
+#     18  775-819     2348-2482          45        2324-2506                +774
+#     19  820-864     2483-2617          45        2463-2639                +819
+#     20  865-894     2618-2707          30        2596-2730                +864
+#     21  895-934     2708-2827          40        2680-2848                +894
+# Every amplicon contains its whole frame with 20-36 nt of margin at the 5' end and 18-29 nt at the 3'
+# end, so no read has an overhang that bwa-mem3 would have to force-align (runbook §3.4b).
+# PUBLISHED SCORES for the correlation step:
+#   ref/X3_MSH2_refs/tables/TableS5_all_variants_LOFscores.tsv — 17,746 variants (934 x 19), 16,749 scored.
+#   Variant labels are <WT><paper residue><MUT>, so convert pipeline codons with the offset column above.
+#   ref/X3_MSH2_refs/tables/TableS4_validation_set.tsv — the 185-variant validation set with SpliceAI,
+#   REVEL, CADD, PolyPhen2, PON_MMR, FoldX and MAPP_MMR, i.e. ready-made comparators for the ROC claim.
+# ===============================================================================
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   GEO GSE162130 (series) = SRA study SRP294124 = BioProject PRJNA680712. Processed scores additionally in
+#   MaveDB: experiment urn:mavedb:00000050-a, score set urn:mavedb:00000050-a-1. 201 paired-end runs,
+#   SRR13132635-SRR13132835 (contiguous range inferred from the first/last accessions seen; the listing's
+#   first row is SRR13132637 and named rows include SRR13132635, SRR13132683 and SRR13132808).
+#
+# ACCESSION CHECK:
+#   (1) RAW PAIRED-END READS ARE DEPOSITED - yes, verified in ENA, not inferred. I could not use GEO itself
+#   (www.ncbi.nlm.nih.gov served a "Checking your browser - reCAPTCHA" interstitial) and
+#   ftp.ncbi.nlm.nih.gov was blocked by the egress proxy, so I resolved the study in ENA instead. Step 1,
+#   OmicsDI mirror of the GEO record (https://www.omicsdi.org/dataset/geo/GSE162130) confirms the accession
+#   belongs to this exact study: title "Massively parallel functional testing of MSH2 missense variants
+#   conferring Lynch Syndrome risk", GEO accession GSE162130, Homo sapiens, submitted 2020/12/23 (no sample
+#   list or SRA cross-reference shown there). Step 2, ENA portal API study search (result=study, query
+#   study_title="*MSH2*") returned the row: PRJNA680712 / SRP294124 / "Massively parallel functional testing
+#   of MSH2 missense variants conferring Lynch Syndrome risk" - the title is character-for-character the GEO
+#   series title, which is how GEO-submitted SRA studies are mirrored. Step 3, ENA filereport for
+#   PRJNA680712 (result=read_run): 201 data rows; library_layout is PAIRED for all 201 (zero SINGLE);
+#   instrument_model is "Illumina HiSeq 4000" for all 201; all 201 rows carry a fastq_ftp pair (_1.fastq.gz
+#   and _2.fastq.gz, zero rows with a different file count), e.g. ftp.sra.ebi.ac.uk/vol1/fastq/SRR131/037/SR
+#   R13132637/SRR13132637_1.fastq.gz;ftp.sra.ebi.ac.uk/vol1/fastq/SRR131/037/SRR13132637/SRR13132637_2.fastq
+#   .gz; base_count/read_count = 302 => 2 x 151 nt; read_count 292,683 to 17,792,222. library_strategy was
+#   not retrieved (the call that requested it was rate-limited; the surviving calls returned layout,
+#   instrument, counts and ftp paths). (2) VARIANT IDENTITY IS INSIDE THE READ, not a barcode - see readout.
+#   The deposit contains only tile amplicon libraries: every one of the 201 sample_titles matches
+#   HAP1_Tile<n>_<R1|R2|R3>[DB|DB6]_<P0|P1|P2>_L<1|2>; a case-insensitive substring tally over the 201
+#   titles found 0 titles containing "barc", "WT", "wildtype", "plasmid" or "HEK", and 201 containing "HAP1"
+#   and "tile". (3) SINGLE-CODON LIBRARY - yes, one NNN codon per clone per tile (see library_design).
+#   DESIGN RECOVERED FROM THE TITLES: tile 1's nine runs are, verbatim, SRR13132635 HAP1_Tile1_R1_P0_L1,
+#   SRR13132642 HAP1_Tile1_R2_P0_L1, SRR13132643 HAP1_Tile1_R3_P0_L1, SRR13132636 HAP1_Tile1_R1DB_P2_L2,
+#   SRR13132637 HAP1_Tile1_R2DB_P2_L1, SRR13132638 HAP1_Tile1_R3DB_P2_L1, SRR13132639
+#   HAP1_Tile1_R1DB6_P2_L1, SRR13132640 HAP1_Tile1_R2DB6_P2_L1, SRR13132641 HAP1_Tile1_R3DB6_P2_L1 - i.e. 3
+#   x P0 + 3 x mock + 3 x 6-TG. 21 tiles x 9 = 189, exactly the paper's "n=189 libraries", and the remaining
+#   12 runs are the P1 (one-passage) libraries, which the examples show exist only for tiles 14 and 15 (e.g.
+#   HAP1_Tile14_R2DB6_P1_L1, HAP1_Tile15_R1DB6_P1_L1): 2 tiles x 2 arms x 3 replicates = 12. 189 + 12 = 201.
+#   Tag tally over the 201 titles (the fetch tool's own manual count, which it flagged as possibly off by a
+#   little): _P0_ 62, _P1_ 12, _P2_ 126, _D_ 1, "DB6" 74, "DB" without "DB6" 64; distinct titles after
+#   stripping the _L1/_L2 suffix = 201, so each run is its own library and _L1/_L2 records which lane it was
+#   sequenced on rather than a second run of the same library. Two loose ends: the expected 63rd P0 library
+#   is the oddly named HAP1_Tile17_R2_D_L1 (one run, "_D_" in place of the passage tag) - treat it as
+#   unidentified until the GEO sample description is read; and the DB6/DB split of 74/64 does not match the
+#   69/69 the design implies, so the per-arm counts must be re-derived from the full table with a script
+#   (ENA filereport, one TSV) rather than trusted from this tally. NOT DEPOSITED (absent from all 201
+#   titles): the barc-seq libraries, the HEK293 tile-14/15 replication, and - decisively for parameter
+#   choice - the wild-type MSH2 plasmid tile-seq libraries the authors used for their own error model.
+#
+# READ LAYOUT:
+#   Platform Illumina HiSeq 4000 (from ENA, every run), paired-end, 2 x 151 nt as deposited:
+#   base_count/read_count = 302 for the rows I checked (SRR13132637, SRR13132641, SRR13132642 all give
+#   exactly 302), matching the paper's "paired end 150bp Illumina sequencing". Amplicon/insert size: NOT
+#   STATED in the paper - the tile is ~133 nt by arithmetic and the tile-specific primer positions are
+#   deferred to Table S2, so the amplicon is probably ~150-250 nt. With 2 x 151 reads that means the mates
+#   overlap nearly completely, far above the pipeline's 10 bp vsearch merge requirement, so merging is not a
+#   caveat here - but because the amplicon may be SHORTER than the read, reads will run into adapter and the
+#   merged length will equal the amplicon length; check the vsearch merge rate on one library before
+#   committing to all 21 runs. Read depth per library: ENA read_count ranges from 292,683 (SRR13132683) to
+#   17,792,222 (SRR13132808), i.e. 0.3-17.8 M pairs, consistent with the paper's ">= 1x10^6 paired reads per
+#   sample" for most libraries; the low-count libraries need checking against --aimed_cov before
+#   interpreting their QC plots.
+#
+# ROLE MAPPING:
+#   Per-tile samplesheet, 21 of them, each with a single 'sample' name (e.g. MSH2_tile07). Titles decode as
+#   HAP1_Tile<n>_<R1|R2|R3>[DB|DB6]_<P0|P1|P2>_L<lane>, where R = replicate, P = passage, DB = dox +
+#   blasticidin (the mock arm, "blasticidin only") and DB6 = dox + blasticidin + 6-TG (the selective arm,
+#   "6-TG+blasticidin"). The DB/DB6 decoding is INFERRED from the Methods' two arms, not stated verbatim in
+#   the metadata I could read - confirm it against the GEO sample descriptions (GSM records of GSE162130)
+#   before running, because getting it backwards silently inverts every score. RECOMMENDED MAPPING
+#   (reproduces the authors' own comparison): for tile n, type=input replicate r = HAP1_Tile<n>_R<r>DB_P2
+#   (mock, two passages); type=output replicate r = HAP1_Tile<n>_R<r>DB6_P2 (6-TG, two passages); r = 1,2,3
+#   with matching replicate numbers on both sides, as the pipeline requires. No type=wildtype row exists
+#   (none deposited). The three P0 libraries per tile are NOT part of this pair; use them either in a
+#   separate run (input=P0, output=mock) to measure the blasticidin/expression cost that the authors
+#   filtered on, or just for library QC. WHY mock IS THE 'input' EVEN THOUGH IT IS NOT PRE-SELECTION:
+#   --min_counts is applied to the input replicates. In the mock arm every variant except the truncating
+#   class is well represented, whereas in the 6-TG arm the FUNCTIONAL variants are the ones killed - so
+#   making 6-TG the input would throw away most of the library. Keep mock as input and handle the sign at
+#   the reporting stage. SIGN / DIRECTION (record this in provenance.yaml): this is an inverse selection, so
+#   with mock as input the pipeline's raw log-ratio is the authors' LOF score (both are output 6-TG over
+#   input mock), i.e. loss-of-function is POSITIVE and neutral is NEGATIVE - the opposite of the pipeline's
+#   syn=0 / stop=-1 convention. The documented rescaling is a linear map taking the synonymous median to 0
+#   and the stop median to -1, and here the stop median sits ABOVE the synonymous median, so that map has a
+#   negative slope and will flip the whole scale into a conventional function score (stops at -1). I did not
+#   read the implementation, so verify empirically on the first tile whether the rescaled output comes out
+#   stop=-1 (slope handled) or stop=+1 (slope taken as absolute); either way the benchmark should be
+#   reported as |Spearman| / |Pearson| against the authors' LOF scores, with the expected sign stated up
+#   front rather than discovered afterwards. SPLIT ACROSS RUNS: timepoints must not be mixed - the P1
+#   libraries exist only for tiles 14 and 15 (12 runs: 2 tiles x 2 arms x 3 replicates) and belong in their
+#   own runs (input = R<r>DB_P1, output = R<r>DB6_P1), giving a second, one-passage estimate for those two
+#   tiles. One tile-17 run, HAP1_Tile17_R2_D_L1, carries "_D_" instead of a passage tag and is most likely
+#   the missing 63rd P0 library; leave it out until the GEO sample description identifies it. No drug-dose
+#   series and no gates exist, so nothing else needs splitting.
+#
+# REFERENCE (--fasta):
+#   *** SUPERSEDED 23 Nov 2026 — the reference is BUILT. Use ref/X3_MSH2_refs/X3_MSH2_construct.fa and
+#   read ref/X3_MSH2_refs/README.md. The paragraph below is the original profiling note, kept because its
+#   reasoning about which flanks matter turned out to be right; where it speculates about pCW57.1 it is now
+#   answered by the authors' own Table S2 primers and no vector sequence had to be guessed. What changed:
+#     - The 934 mutagenesis primers overlap-assemble the entire construct (0 conflicts, 0 gaps), which both
+#       recovers the flanks and independently verifies the hg38-spliced CDS base for base.
+#     - The construct has NO stop codon. Four primers (residues 931-934) read ...GTTACTACG + GGATCC, i.e.
+#       BamHI then GSG-P2A, so the native TGA is replaced by the P2A fusion. A reference carrying TGA would
+#       mismatch every read crossing the C-terminal junction. The MaveDB target sequence DOES carry TGA -
+#       it is the authors' scoring reference, not the as-built construct. Do not use it as the FASTA.
+#     - 5' flank CCTGGAGAATTGGCTAGCCGCCGCC (NheI GCTAGC + GCCGCC Kozak), 3' flank GGATCCGGCGCAACAAACTTC.
+#     - Tile 1's amplicon starts exactly at the first base of the 5' flank and tile 21's ends exactly at the
+#       last base of the 3' flank, so the 2,848-nt FASTA is precisely the union of the 21 amplicons.
+#   ORIGINAL NOTE FOLLOWS.
+#   --fasta: the mutagenised MSH2 ORF (2,802 nt = 934 codons, no stop codon) plus >=151 nt (one read length)
+#   of real flanking construct sequence on each side, as a single-sequence FASTA; the same FASTA is reused
+#   for all 21 tile runs. WHERE THE PIECES COME FROM: (a) the ORF - the MaveDB score set's target sequence
+#   (urn:mavedb:00000050-a-1, targetGenes[0].targetSequence, sequenceType dna, begins
+#   ATGGCGGTGCAGCCGAAGGAGACGCTGCAG and ends ATCATTTCACGAATAAAAGTTACTACGTGA) is the authors' own scoring
+#   reference; it includes the terminal TGA, so drop the last 3 nt to get the 2,802-nt construct ORF. Cross-
+#   check it against the MSH2 CDS of the Dharmacon lentiORF clone named in the Methods ("OHS5897") and
+#   confirm the translation equals UniProt P43246 over all 934 residues before running anything. (b) the
+#   flanks - the backbone is "a doxycycline-inducible lentiviral expression plasmid (pCW57.1, Addgene
+#   #41393)" and the ORF was cloned with "NheI-HF and SalI-HF"; downstream the ORF is followed by a P2A
+#   linker and the blasticidin resistance gene, and the construct also carries "a degenerate 20-mer" clone
+#   barcode. The full pCW57.1 sequence is distributed by Addgene (entry 41393), but addgene.org was blocked
+#   from this session so I did not verify it, and the assembled insert (exact NheI/SalI junctions, P2A
+#   sequence, barcode position) is NOT published as one annotated sequence anywhere I could reach. HOW MUCH
+#   THIS ACTUALLY MATTERS: the reads are short tile amplicons generated by internal, tile-specific primers,
+#   so for tiles 2-20 the required ~1-read-length flank is simply the neighbouring cDNA and NO vector
+#   sequence is needed at all. Only tile 1 (5' end) and tile 21 (3' end) can reach the ORF boundary, and
+#   only if their tile primers sit outside the cDNA; the primer positions are in Table S2, which I could not
+#   open. Practical plan: build the FASTA as [151 nt pCW57.1 upstream of the NheI site] + [2,802 nt ORF] +
+#   [P2A + start of BlastR, >=151 nt], and if the vector flanks cannot be pinned down, pad instead with the
+#   adjacent published sequence only for tiles 1 and 21 and record it as a caveat - never pad with N or with
+#   a guessed vector. --pdb (optional): the authors use "PDB 2O8E" (human MSH2-MSH6 bound to DNA) for their
+#   structural figures; it is a two-chain complex, so extract the MSH2 chain, or use the AlphaFold DB model
+#   for P43246 to cover all 934 residues.
+#
+# READING FRAME:
+#   *** SUPERSEDED 23 Nov 2026 — Table S1 was obtained (PMC7820803 mmc2.xlsx) and all 21 frames are in the
+#   PER-TILE RUN TABLE above and in ref/X3_MSH2_refs/X3_tile_frames.tsv. The arithmetic guess of "44-45
+#   codons per tile" was close but WRONG for four tiles: tile 3 is 60 codons, tile 4 is 40, tile 13 is 44,
+#   tile 20 is 30 and tile 21 is 40. The whole-ORF fallback must NOT be used. The formula below also no
+#   longer applies: the FASTA has 25 nt of 5' flank, not 151, so frame = (25 + 3*(a-1) + 1)-(25 + 3*b).
+#   Each tile's declared codon range was confirmed to sit inside its own tile-seq amplicon with 20-36 nt of
+#   margin, so the frames are verified against the primers, not just copied from the table.
+#   ORIGINAL NOTE FOLLOWS.
+#   ONE RUN PER TILE, and --reading_frame set to that tile's codon span inside the shared FASTA. The
+#   pipeline takes one contiguous mutagenised span per run and (as of v1.0.0) requires every samplesheet row
+#   to share the same 'sample', and each tile here is a physically separate library and a separate
+#   selection, so 21 runs (plus 2 extra runs if the tile-14/15 P1 timepoint is analysed) is the only correct
+#   layout. Formula, with the FASTA built as above (151 nt of 5' flank): for a tile spanning paper residues
+#   a..b, --reading_frame (151 + 3*(a-1) + 1)-(151 + 3*b); its length 3*(b-a+1) is divisible by 3 by
+#   construction. For the whole ORF the span would be 152-2953. BLOCKER: the 21 tile spans are published
+#   only in Table S1, which I could not open (cell.com, ars.els-cdn.com and the bioRxiv supplementary-
+#   material pages were all unreachable). Arithmetic expectation only, NOT a published value: 934/21 = 44.5,
+#   so tiles should be 44-45 codons (132-135 nt). Do not guess them - read Table S1, and verify each span
+#   against the reads (the covered interval in the alignments must match the declared frame). WORKABLE
+#   FALLBACK if Table S1 stays unavailable: give every tile run the whole-ORF frame (152-2953). The pipeline
+#   then counts only what the reads cover, so that tile's variants are still scored, the synonymous proxy is
+#   still chosen from the covered positions (it is picked by highest mean input count) and codon numbering
+#   equals paper residue numbering with no offset; the cost is near-empty positional QC plots, a misleading
+#   rarefaction/aimed-coverage panel, and 934-position outputs per tile that have to be subset afterwards.
+#   OFFSET TO RECORD: with per-tile frames, pipeline codon 1 = paper residue a, so paper residue = pipeline
+#   codon + (a-1); with the whole-ORF fallback the offset is zero. Either way, confirm by checking that the
+#   tile's wild-type translation matches P43246.
+#
+# MUTAGENESIS TYPE:
+#   --mutagenesis_type nnn. The mutagenic oligo for each codon carries "a codon-specific degenerate (NNN)
+#   reverse primer", so all 64 codons are programmed at every position of each tile. Independently confirmed
+#   by the Results' "on average, 3.0" equivalent codons per missense variant (61/20 = 3.05; NNK would give
+#   1.6). Do NOT use nnk (the pipeline default) - it would discard most observed library variants as
+#   unprogrammed. --custom_codon_library is not needed (see param_custom_codon_library).
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed - leave unset. The library is a uniform global NNN at every position, which the built-in
+#   'nnn' value covers exactly. A custom position-wise CSV would only be justified if one wanted to encode
+#   the top-up step ("Absent or under-represented codons were individually retrieved... spiked into each
+#   tile library as needed to equalize coverage") as a per-position codon list, but the paper does not
+#   publish which codons were topped up, so there is nothing to encode: prefer 'nnn' and record the top-up
+#   as an unmodelled source of uneven coverage.
+#
+# ERROR CORRECTION:
+#   --error_correction false_doubles (the default), with --false_doubles_method mle (default) and
+#   --false_doubles_codon_window 40 (default; the tile is only ~44 codons, so 40 already spans essentially
+#   the whole analysed window - leave it at the default rather than tuning). This fits: the library is
+#   strictly single-codon and NNN programmes 2- and 3-nucleotide codon changes at every position, which is
+#   exactly the signal the false-doubles model needs, and the authors' own filter kept "reads containing at
+#   most one mutated codon with between one and three edits". --error_correction wildtype is NOT available
+#   even though the authors did the equivalent themselves: they state "tile-seq libraries were prepared from
+#   a fully wild-type MSH2 clone plasmid DNA" and "Position specific error rates from wild-type MSH2 plasmid
+#   tile-seq were subtracted", but no wild-type-template library is in the public deposit (0 of 201 ENA
+#   sample_titles contain WT/wildtype/plasmid), and the pipeline needs exactly one samplesheet row with
+#   type=wildtype per run. If those libraries can be obtained from the authors, switching to wildtype would
+#   reproduce the authors' own correction most closely - record that as the one deviation from their
+#   analysis. Sanity note: with ~44 codons per run and deep amplicon coverage there should be plenty of
+#   false doubles, so the pipeline's "too few false double mutants" warning is unlikely; check the error-
+#   correction HTML report per tile anyway.
+#
+# FITNESS AND SCALING:
+#   --fitness true. --min_counts 10 (default; keep it, and note the authors' own analogous filter was a
+#   frequency floor - "Variants with frequency <=1/200,000 in the initial transduced cell population (P0)
+#   were removed from further analysis"). --output_pseudocount 1 (default; the authors used a 0.9
+#   pseudocount on frequencies, so the spirit is the same). --dimsum true and --mutscan true are both
+#   worthwhile here: the libraries are deeply sequenced amplicons rather than sparse shotgun data, so
+#   DiMSum's error model could even be switched on through ext.args if wanted - but decide that before
+#   looking at the correlation and record it. --base_qual: see param_other, this one needs checking before
+#   the first real run. --sliding_window_size 10 is a lot for a ~44-codon window; 5 reads better, and it is
+#   a cosmetic QC parameter only. --aimed_cov 100 (default) is reasonable: ~44 codons x 64 programmed codons
+#   = ~2,800 variants, so 1 M read pairs is ~350 reads per variant, though the shallowest deposited
+#   libraries (0.29 M pairs) sit well below that. SYNONYMOUS PROXY: present and strong. NNN gives synonymous
+#   codons - including the 2-nucleotide-change synonymous codons the pipeline prefers as its proxy - at
+#   nearly every position, and the authors scored 841 synonymous variants (820 of them neutral). STOP
+#   ANCHOR: present in the library but CONFOUNDED, and this is the main interpretive risk. MSH2 is fused
+#   through P2A to the blasticidin marker, so, verbatim, "truncating variants which terminate translation
+#   before the downstream blasticidin resistance marker" "were therefore depleted" - and blasticidin is in
+#   both arms, so stops are driven to low counts in input and output alike. The authors additionally
+#   discarded variants with an "absolute log2 ratio > 2, after two passages blasticidin vs P0", which
+#   removes much of the nonsense class from their own scored set. Expect many stop codons to fall under
+#   --min_counts 10; if enough survive, the stop median will still anchor correctly in direction (stops are
+#   6-TG-resistant), but it will be noisy. Plan for both outcomes: the pipeline rescales to syn median 0 /
+#   stop median -1 when both anchors exist and otherwise only centres, so record which of the two happened
+#   for each tile from the run report, and compare tiles consistently (a mix of rescaled and centred tiles
+#   cannot be pooled without renormalising).
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   --base_qual: CHECK BEFORE RUNNING, do not simply accept the default 40. These libraries are HiSeq 4000
+#   (all 201 ENA rows), and HiSeq 4000 writes binned quality scores whose top bin is commonly Q37-Q38 -
+#   below the pipeline's default threshold of 40, which would discard every mismatch and every covered base
+#   and yield empty counts. I did not inspect the FASTQs, so this is a flagged risk rather than a finding.
+#   Mitigating factor: the mates overlap almost completely on a ~133-200 nt amplicon, and vsearch's merging
+#   raises the quality of positions confirmed by both mates, so merged qualities may well exceed 40. Action:
+#   zcat one R1 file and tabulate the maximum observed Phred, then either keep 40 (if merged bases reach it)
+#   or set --base_qual to the top observed bin (e.g. 37). Fix it once, before any correlation is computed,
+#   and write the reason into provenance.yaml. --min_flank 2 (default) is fine; the tile-specific primer
+#   sequences sit at the read ends and the mutagenised codons are internal. --run_seqdepth true (default).
+#   LANES / FILE PREP: each run is its own library (201 distinct base titles) and the samplesheet has no
+#   lane column, so nothing needs merging - but confirm that no library was split across two runs before
+#   building the samplesheet, because the _L1/_L2 suffix is part of the title (179 _L1, 22 _L2). INDELS: the
+#   pipeline discards indel-containing alignments; mutagenic PCR with a degenerate primer occasionally
+#   produces indels, so a few percent read loss is expected and is not an error. PIPELINE-VERSION NOTE: pin
+#   -r 1.0.0 (or a named commit) and do not patch the pipeline; the inverse-selection sign problem below is
+#   a reporting matter, not something to fix in code.
+#
+# LIBRARY DESIGN:
+#   Single-codon NNN saturation mutagenesis, done separately for each of 21 tiles. Verbatim fragments from
+#   "Library mutagenesis": "MSH2 cDNA was divided into 21 tiles (Table S1), and each was subjected to
+#   programmed allelic series mutagenesis"; "Mutagenic PCR reactions used PrimeStar GXL polymerase
+#   (Takara)"; the mutagenic oligo carries "a codon-specific degenerate (NNN) reverse primer"; "45mer
+#   mutagenesis primers (Table S2) were individually synthesized"; cloning: "PCR products were digested with
+#   DpnI, to deplete starting plasmid, and NheI-HF and SalI-HF, for cloning into the lentiviral vector as
+#   described above"; coverage top-up: "Absent or under-represented codons were individually retrieved from
+#   the earlier mutagenesis steps" and "spiked into each tile library as needed to equalize coverage". CODON
+#   SCHEME = NNN (all 64 codons at every position), confirmed independently by arithmetic in the Results:
+#   missense variants are "represented by multiple equivalent codons (on average, 3.0)" - 61 sense codons /
+#   20 amino acids = 3.05, which only NNN gives (NNK/NNS would give 32/20 = 1.6, NNH 48/20 = 2.4). MUTATIONS
+#   PER CLONE = ONE codon. Stated indirectly but consistently: one degenerate codon per mutagenic primer;
+#   MOI < 0.1 so one construct per cell; and the authors' own read filter keeps "reads containing at most
+#   one mutated codon with between one and three edits", discarding everything else ("Reads with additional
+#   mutations or sequencing errors were discarded."). The Methods never state a clone-level mutations-per-
+#   clone QC (e.g. Sanger/long-read counts), and the Results concede residual multi-site clones: the few
+#   synonymous variants that scored as deleterious are attributed to second-site mutations outside the
+#   sequenced tile. SYNONYMOUS AND STOP VARIANTS: both exist by design - verbatim "generate libraries
+#   comprising every possible missense, synonymous and nonsense variant"; 841 synonymous variants were
+#   scored (820, i.e. 97.5%, scored negative = neutral). NNN also puts 2- and 3-nucleotide codon changes at
+#   every position, which is exactly what deepmutscan's synonymous-proxy choice and its false-doubles error
+#   model need. LIBRARY COMPLETENESS: "nearly all single-codon mutations were present (97.3%)" in the
+#   libraries, and the final map covers "94.4% of possible MSH2 single-codon substitutions" with ">17,000
+#   MSH2 missense variants" scored. FIXED EDITS: none stated - no PAM-protection edit applies (this is
+#   lentiviral cDNA overexpression, not base/prime editing), and no codon optimisation or silent tag is
+#   mentioned.
+#
+# PUBLISHED SCORES:
+#   Two places. (1) MaveDB score set urn:mavedb:00000050-a-1, "MSH2 LOF scores (HAP1)", 17,746 variants,
+#   licence CC0 1.0, within experiment urn:mavedb:00000050-a ("MSH2 deep mutational scan"), linked to doi
+#   10.1101/2020.06.03.133017; its columns are score plus MaveDB's attached mavedb_clnsig and
+#   mavedb_clnrevstat, and it carries the authors' own target sequence. This is the cleanest join key:
+#   variant identity is on the MSH2 CDS/protein, so pipeline codon numbering maps onto it directly once the
+#   tile offset is applied. (2) the paper's supplementary tables (GEO GSE162130 also holds "processed
+#   variant scores" per the published data-availability statement). MEANING AND SCALE: the score is the
+#   authors' LOF score, "taken as the log2ratio of the frequency after 6-TG treatment over that after mock
+#   treatment", "such that deleterious variants should score positively and neutral variants negatively" - a
+#   log2 enrichment, unbounded, NOT normalised to 0/1 anchors; MaveDB records the natural threshold used by
+#   the IGVF Coding Variant Focus Group calibration as 0 (below 0 = normal, above 0 = abnormal). Per-codon
+#   scores were reduced to one value per amino acid by taking "the median" across equivalent codons and then
+#   "the median score was taken for each amino acid LOF score" across the three replicates.
+#
+# NORMALISATION / COMPARABILITY:
+#   AUTHORS' OWN NORMALISATION (page summary of the Methods, with the quoted fragments as marked):
+#   frequencies per codon variant were computed with "a pseudocount of 0.9"; "Position specific error rates
+#   from wild-type MSH2 plasmid tile-seq were subtracted"; variants below a P0 frequency floor were dropped
+#   ("Variants with frequency <=1/200,000 in the initial transduced cell population (P0) were removed from
+#   further analysis"); variants with an "absolute log2 ratio > 2, after two passages blasticidin vs P0"
+#   were dropped (this is what removes much of the nonsense class, because of the downstream P2A-blasticidin
+#   marker); codon scores were collapsed to amino acids and replicates by medians, with discordant two-codon
+#   and two-replicate cases discarded; the false discovery rate - 0.95% - was estimated by resampling
+#   synonymous variants' read counts and counting simulated synonymous sets that scored above 0. There is NO
+#   rescaling to synonymous or stop anchors: synonymous variants are a neutral reference for FDR, not a zero
+#   point, so the authors' scale has neutral variants at a slightly NEGATIVE value, not at 0. MAKING THE TWO
+#   COMPARABLE: (a) sign - the pipeline's fitness is a function score (high = functional) once its syn/stop
+#   rescaling is applied, while the authors' LOF score is high = broken, so compare -1 x LOF against
+#   pipeline fitness, or report |rho|; (b) units - theirs is log2, the pipeline's estimator is natural log
+#   before rescaling, so a factor ln2 enters any slope comparison; (c) anchors - both a synonymous proxy and
+#   a stop class EXIST here, so the pipeline will normally rescale rather than merely centre, but the stop
+#   anchor is compromised by the blasticidin marker (see param_fitness), so the safest common ground is to
+#   re-anchor BOTH score sets the same way: subtract the synonymous median and divide by |median(stop) -
+#   median(syn)| within each tile, computed from the same variant sets, and state plainly if too few stops
+#   survive --min_counts in a tile, in which case that tile is centred only and its slope is not comparable.
+#   (d) per-tile batch structure - each tile is an independent selection, so compare per tile first and only
+#   then pool, and never rescale across tiles with a global anchor. If the synonymous class were ever
+#   missing the pipeline would fall back to centring - not an issue here, since NNN supplies synonymous
+#   codons at nearly every position.
+#
+# CLINICAL LABELS:
+#   From the paper (Results): the clinical benchmark is "totaling 75 variants" with consensus
+#   InSiGHT/ClinVar expert-reviewed annotations; after excluding nine splice-disruptive variants, "our LOF
+#   scores agreed with clinical annotations for 63 of the 66 remaining variants (95.5%". Against previously
+#   published functional assays the concordance is 158/165 (95.8%). Of 1,374 unclassified or conflicting
+#   variants, 112 (8.2%) were called deleterious. 744 of the scored missense variants appear in gnomAD.
+#   Performance is reported as area under the precision-recall curve - auPR 0.990 for the LOF scores versus
+#   0.682-0.921 for the computational predictors compared, and MCC 0.92 at a score cutoff of 0 - on a
+#   functional validation set; NO ROC/AUROC value and no separate pathogenic/benign counts, sensitivity or
+#   specificity are stated in the text I could read. MaveDB additionally attaches ClinVar significance and
+#   review-status columns (mavedb_clnsig, mavedb_clnrevstat) to the score set, and records the IGVF
+#   calibration thresholds (normal below 0, abnormal above 0).
+#
+# BLOCKERS:
+#   1. TILE SPANS (Table S1). The 21 tile boundaries are published supplementary data but I could not open
+#   them from this session (cell.com, ars.els-cdn.com and the bioRxiv supplementary-material pages all
+#   failed). The user must download Table S1 (and Table S2 for the tile-specific primer positions) from the
+#   AJHG paper. Without it, use the whole-ORF reading-frame fallback described in param_reading_frame - the
+#   runs still work, the QC plots just become uninformative. 2. SEQUENCED CONSTRUCT. The ORF is published
+#   (MaveDB target sequence; Dharmacon lentiORF OHS5897) but the assembled insert - the exact NheI/SalI
+#   junctions in pCW57.1 (Addgene #41393), the P2A-blasticidin cassette and the 20-mer barcode position - is
+#   NOT published as one annotated sequence, and addgene.org was blocked from this session so I could not
+#   even confirm the backbone sequence is downloadable (it normally is). For tiles 2-20 this does not
+#   matter: the flanks the pipeline wants are the neighbouring cDNA. It matters only for tiles 1 and 21, and
+#   only if their tile primers lie outside the ORF - which Table S2 would settle. The user must supply:
+#   pCW57.1 sequence, the cloning junctions, and Table S2. 3. NO WILD-TYPE-TEMPLATE LIBRARY in the deposit,
+#   although the authors made and used one ("tile-seq libraries were prepared from a fully wild-type MSH2
+#   clone plasmid DNA"). So --error_correction wildtype cannot reproduce their correction; the run uses
+#   false_doubles instead. Getting those FASTQs would require asking the authors. 4. DB/DB6 DECODING. That
+#   DB = mock (blasticidin only) and DB6 = 6-TG + blasticidin is inferred from the Methods, not read off the
+#   metadata; it must be confirmed from the GSM sample descriptions in GSE162130 (GEO's web interface served
+#   a reCAPTCHA page here, so the user needs to open it in a browser, or pull the GSE SOFT file from the
+#   NCBI FTP site). Getting it backwards inverts every score. 5. TWO METADATA LOOSE ENDS: the run
+#   HAP1_Tile17_R2_D_L1 has no passage tag (probably the 63rd P0 library) and should be excluded until
+#   identified; and the per-arm tag counts I obtained (74 DB6 vs 64 DB) do not match the 69/69 the design
+#   implies, so the full ENA filereport TSV should be re-tallied with a script before the samplesheets are
+#   generated. 6. --base_qual on HiSeq 4000 binned qualities - must be checked against the actual FASTQs
+#   before the first full run (see param_other). 7. NOT IN THE DEPOSIT, so out of reach for this benchmark:
+#   the HEK293 tile-14/15 replication and all barc-seq libraries. 8. Not a blocker but a caveat to record:
+#   ~10% spiked WT cells and 0.5% spiked A636P cells are in every pool, so the A636P variant's fitness in
+#   whichever tile contains codon 636 is not usable.
+#
+
+#
+# ---
+# ## Gap closed: `X3-tiles` (yes)
+# A targeted retrieval agent went after the single artefact that
+# was blocking this study. What it found is below verbatim; where it says a thing is still missing,
+# that is now the only remaining blocker.
+# ### study
+# MSH2 deep mutational scan - Jia X, Burugula BB,
+# Chen V, Lemons RM, Jayakody S, Maksutova M, Kitzman JO, Am J Hum Genet 2021;108(1):163-175,
+# doi:10.1016/j.ajhg.2020.12.003; GEO GSE162130 / SRA SRP294124 / BioProject PRJNA680712
+# ### what was
+# asked
+# Supplementary Table S1 (boundaries of the 21 tiles, i.e. which MSH2 codons each tile covers)
+# and ideally Table S2 (tile-specific primer positions), because --reading_frame is set per tile.
+# ###
+# headline
+# Table S1 itself could NOT be downloaded from this container (every host that serves it
+# refuses - see not_reachable). The tile boundaries were instead MEASURED directly from the deposited
+# reads and are given below: all 21 tiles, contiguous, covering MSH2 codons 1-934 with no gap and no
+# overlap. Tiles are NOT uniform: 16 tiles are 45 codons, plus one each of 60, 44, 40, 40 and 30
+# codons.
+# ### coordinate convention
+# Codon 1 = Met1 of MSH2 (UniProt P43246, 934 aa). CDS nucleotide 1
+# = the A of ATG. The reference used is the MaveDB target sequence of score set
+# urn:mavedb:00000050-a-1 (2,805 nt = 934 codons + TGA); the construct carries only the first 2,802 nt
+# (no stop).
+# ### method
+# For one deposited P0 (pre-selection, transduced-pool) run per tile: the .sra
+# was downloaded from the AWS SRA Open Data mirror (https://sra-pub-run-
+# odp.s3.amazonaws.com/sra/<ACC>/<ACC>), 40,000 spots were extracted with fastq-dump (sra-toolkit
+# 3.0.3), a per-position consensus was built for R1 and for revcomp(R2), each consensus was placed on
+# the MSH2 CDS by exhaustive offset scan (identity 1.00 for 20 of 21 tiles), and then every read was
+# compared codon-by-codon with the CDS using only bases with Q>=30. Reads carrying exactly ONE mutated
+# codon were tallied by codon position. Inside a tile that single-mutant rate is 0.2-6.4% per codon;
+# outside it is 0.00-0.04% per codon - a 20-100x step at both edges, so each boundary is read off
+# directly. Independent checks: (a) consecutive tiles abut exactly (tile n+1 starts at tile n end + 1)
+# for all 20 junctions; (b) the 21 windows sum to exactly 934 codons; (c) tiles 3, 4 and 13 were re-
+# measured from a second, independent replicate run and gave identical windows; (d) the empirical
+# amplicon positions agree with the ENA sample_titles (HAP1_Tile<n>_...) for all 23 strided runs
+# probed.
+# ### tiles
+# -   - **tile**: 1
+#   - **codon start**: 1
+#   - **codon end**: 45
+#   - **n codons**:
+# 45
+#   - **cds nt start**: 1
+#   - **cds nt end**: 135
+#   - **cds nt len**: 135
+#   - **amplicon start**:
+# -25
+#   - **amplicon end**: 153
+#   - **amplicon len**: 179
+#   - **flank5 unmutagenised**: -25..0
+#   -
+# **flank3 unmutagenised**: 136..153
+#   - **reading frame in construct fasta**: 26-160
+#   - **measured
+# from run**: SRR13132635
+#   - **run title**: HAP1_Tile1_R1_P0_L1
+# -   - **tile**: 2
+#   - **codon
+# start**: 46
+#   - **codon end**: 90
+#   - **n codons**: 45
+#   - **cds nt start**: 136
+#   - **cds nt end**:
+# 270
+#   - **cds nt len**: 135
+#   - **amplicon start**: 116
+#   - **amplicon end**: 292
+#   - **amplicon
+# len**: 177
+#   - **flank5 unmutagenised**: 116..135
+#   - **flank3 unmutagenised**: 271..292
+#   -
+# **reading frame in construct fasta**: 161-295
+#   - **measured from run**: SRR13132644
+#   - **run
+# title**: HAP1_Tile2_R2_P0_L1
+# -   - **tile**: 3
+#   - **codon start**: 91
+#   - **codon end**: 150
+#   -
+# **n codons**: 60
+#   - **cds nt start**: 271
+#   - **cds nt end**: 450
+#   - **cds nt len**: 180
+#   -
+# **amplicon start**: 248
+#   - **amplicon end**: 471
+#   - **amplicon len**: 224
+#   - **flank5
+# unmutagenised**: 248..270
+#   - **flank3 unmutagenised**: 451..471
+#   - **reading frame in construct
+# fasta**: 296-475
+#   - **measured from run**: SRR13132658
+#   - **run title**: HAP1_Tile3_R1_P0_L2
+# -   -
+# **tile**: 4
+#   - **codon start**: 151
+#   - **codon end**: 190
+#   - **n codons**: 40
+#   - **cds nt
+# start**: 451
+#   - **cds nt end**: 570
+#   - **cds nt len**: 120
+#   - **amplicon start**: 430
+#   -
+# **amplicon end**: 593
+#   - **amplicon len**: 164
+#   - **flank5 unmutagenised**: 430..450
+#   - **flank3
+# unmutagenised**: 571..593
+#   - **reading frame in construct fasta**: 476-595
+#   - **measured from
+# run**: SRR13132662
+#   - **run title**: HAP1_Tile4_R1_P0_L1
+# -   - **tile**: 5
+#   - **codon start**: 191
+# - **codon end**: 235
+#   - **n codons**: 45
+#   - **cds nt start**: 571
+#   - **cds nt end**: 705
+#   -
+# **cds nt len**: 135
+#   - **amplicon start**: 548
+#   - **amplicon end**: 732
+#   - **amplicon len**: 185
+# - **flank5 unmutagenised**: 548..570
+#   - **flank3 unmutagenised**: 706..732
+#   - **reading frame in
+# construct fasta**: 596-730
+#   - **measured from run**: SRR13132671
+#   - **run title**:
+# HAP1_Tile5_R1_P0_L1
+# -   - **tile**: 6
+#   - **codon start**: 236
+#   - **codon end**: 280
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 706
+#   - **cds nt end**: 840
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 686
+#   - **amplicon end**: 863
+#   - **amplicon len**: 178
+#   - **flank5
+# unmutagenised**: 686..705
+#   - **flank3 unmutagenised**: 841..863
+#   - **reading frame in construct
+# fasta**: 731-865
+#   - **measured from run**: SRR13132680
+#   - **run title**: HAP1_Tile6_R1_P0_L1
+# -   -
+# **tile**: 7
+#   - **codon start**: 281
+#   - **codon end**: 325
+#   - **n codons**: 45
+#   - **cds nt
+# start**: 841
+#   - **cds nt end**: 975
+#   - **cds nt len**: 135
+#   - **amplicon start**: 805
+#   -
+# **amplicon end**: 996
+#   - **amplicon len**: 192
+#   - **flank5 unmutagenised**: 805..840
+#   - **flank3
+# unmutagenised**: 976..996
+#   - **reading frame in construct fasta**: 866-1000
+#   - **measured from
+# run**: SRR13132689
+#   - **run title**: HAP1_Tile7_R1_P0_L1
+# -   - **tile**: 8
+#   - **codon start**: 326
+# - **codon end**: 370
+#   - **n codons**: 45
+#   - **cds nt start**: 976
+#   - **cds nt end**: 1110
+#   -
+# **cds nt len**: 135
+#   - **amplicon start**: 954
+#   - **amplicon end**: 1136
+#   - **amplicon len**: 183
+# - **flank5 unmutagenised**: 954..975
+#   - **flank3 unmutagenised**: 1111..1136
+#   - **reading frame in
+# construct fasta**: 1001-1135
+#   - **measured from run**: SRR13132698
+#   - **run title**:
+# HAP1_Tile8_R1_P0_L1
+# -   - **tile**: 9
+#   - **codon start**: 371
+#   - **codon end**: 415
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1111
+#   - **cds nt end**: 1245
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1087
+#   - **amplicon end**: 1274
+#   - **amplicon len**: 188
+#   - **flank5
+# unmutagenised**: 1087..1110
+#   - **flank3 unmutagenised**: 1246..1274
+#   - **reading frame in
+# construct fasta**: 1136-1270
+#   - **measured from run**: SRR13132707
+#   - **run title**:
+# HAP1_Tile9_R1_P0_L1
+# -   - **tile**: 10
+#   - **codon start**: 416
+#   - **codon end**: 460
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1246
+#   - **cds nt end**: 1380
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1210
+#   - **amplicon end**: 1405
+#   - **amplicon len**: 196
+#   - **flank5
+# unmutagenised**: 1210..1245
+#   - **flank3 unmutagenised**: 1381..1405
+#   - **reading frame in
+# construct fasta**: 1271-1405
+#   - **measured from run**: SRR13132716
+#   - **run title**:
+# HAP1_Tile10_R1_P0_L1
+# -   - **tile**: 11
+#   - **codon start**: 461
+#   - **codon end**: 505
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1381
+#   - **cds nt end**: 1515
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1350
+#   - **amplicon end**: 1540
+#   - **amplicon len**: 191
+#   - **flank5
+# unmutagenised**: 1350..1380
+#   - **flank3 unmutagenised**: 1516..1540
+#   - **reading frame in
+# construct fasta**: 1406-1540
+#   - **measured from run**: SRR13132725
+#   - **run title**:
+# HAP1_Tile11_R1_P0_L1
+# -   - **tile**: 12
+#   - **codon start**: 506
+#   - **codon end**: 550
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1516
+#   - **cds nt end**: 1650
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1495
+#   - **amplicon end**: 1674
+#   - **amplicon len**: 180
+#   - **flank5
+# unmutagenised**: 1495..1515
+#   - **flank3 unmutagenised**: 1651..1674
+#   - **reading frame in
+# construct fasta**: 1541-1675
+#   - **measured from run**: SRR13132734
+#   - **run title**:
+# HAP1_Tile12_R1_P0_L1
+# -   - **tile**: 13
+#   - **codon start**: 551
+#   - **codon end**: 594
+#   - **n
+# codons**: 44
+#   - **cds nt start**: 1651
+#   - **cds nt end**: 1782
+#   - **cds nt len**: 132
+#   -
+# **amplicon start**: 1631
+#   - **amplicon end**: 1805
+#   - **amplicon len**: 175
+#   - **flank5
+# unmutagenised**: 1631..1650
+#   - **flank3 unmutagenised**: 1783..1805
+#   - **reading frame in
+# construct fasta**: 1676-1807
+#   - **measured from run**: SRR13132743
+#   - **run title**:
+# HAP1_Tile13_R1_P0_L1
+# -   - **tile**: 14
+#   - **codon start**: 595
+#   - **codon end**: 639
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1783
+#   - **cds nt end**: 1917
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1759
+#   - **amplicon end**: 1940
+#   - **amplicon len**: 182
+#   - **flank5
+# unmutagenised**: 1759..1782
+#   - **flank3 unmutagenised**: 1918..1940
+#   - **reading frame in
+# construct fasta**: 1808-1942
+#   - **measured from run**: SRR13132752
+#   - **run title**:
+# HAP1_Tile14_R1_P0_L1
+# -   - **tile**: 15
+#   - **codon start**: 640
+#   - **codon end**: 684
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 1918
+#   - **cds nt end**: 2052
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 1898
+#   - **amplicon end**: 2077
+#   - **amplicon len**: 180
+#   - **flank5
+# unmutagenised**: 1898..1917
+#   - **flank3 unmutagenised**: 2053..2077
+#   - **reading frame in
+# construct fasta**: 1943-2077
+#   - **measured from run**: SRR13132764
+#   - **run title**:
+# HAP1_Tile15_R1_P0_L1
+# -   - **tile**: 16
+#   - **codon start**: 685
+#   - **codon end**: 729
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 2053
+#   - **cds nt end**: 2187
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 2033
+#   - **amplicon end**: 2211
+#   - **amplicon len**: 179
+#   - **flank5
+# unmutagenised**: 2033..2052
+#   - **flank3 unmutagenised**: 2188..2211
+#   - **reading frame in
+# construct fasta**: 2078-2212
+#   - **measured from run**: SRR13132776
+#   - **run title**:
+# HAP1_Tile16_R2_P0_L1
+# -   - **tile**: 17
+#   - **codon start**: 730
+#   - **codon end**: 774
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 2188
+#   - **cds nt end**: 2322
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 2164
+#   - **amplicon end**: 2343
+#   - **amplicon len**: 180
+#   - **flank5
+# unmutagenised**: 2164..2187
+#   - **flank3 unmutagenised**: 2323..2343
+#   - **reading frame in
+# construct fasta**: 2213-2347
+#   - **measured from run**: SRR13132788
+#   - **run title**:
+# HAP1_Tile17_R2_P0_L1
+# -   - **tile**: 18
+#   - **codon start**: 775
+#   - **codon end**: 819
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 2323
+#   - **cds nt end**: 2457
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 2299
+#   - **amplicon end**: 2481
+#   - **amplicon len**: 183
+#   - **flank5
+# unmutagenised**: 2299..2322
+#   - **flank3 unmutagenised**: 2458..2481
+#   - **reading frame in
+# construct fasta**: 2348-2482
+#   - **measured from run**: SRR13132801
+#   - **run title**:
+# HAP1_Tile18_R2_P0_L1
+# -   - **tile**: 19
+#   - **codon start**: 820
+#   - **codon end**: 864
+#   - **n
+# codons**: 45
+#   - **cds nt start**: 2458
+#   - **cds nt end**: 2592
+#   - **cds nt len**: 135
+#   -
+# **amplicon start**: 2438
+#   - **amplicon end**: 2614
+#   - **amplicon len**: 177
+#   - **flank5
+# unmutagenised**: 2438..2457
+#   - **flank3 unmutagenised**: 2593..2614
+#   - **reading frame in
+# construct fasta**: 2483-2617
+#   - **measured from run**: SRR13132809
+#   - **run title**:
+# HAP1_Tile19_R1_P0_L1
+# -   - **tile**: 20
+#   - **codon start**: 865
+#   - **codon end**: 894
+#   - **n
+# codons**: 30
+#   - **cds nt start**: 2593
+#   - **cds nt end**: 2682
+#   - **cds nt len**: 90
+#   -
+# **amplicon start**: 2571
+#   - **amplicon end**: 2705
+#   - **amplicon len**: 135
+#   - **flank5
+# unmutagenised**: 2571..2592
+#   - **flank3 unmutagenised**: 2683..2705
+#   - **reading frame in
+# construct fasta**: 2618-2707
+#   - **measured from run**: SRR13132818
+#   - **run title**:
+# HAP1_Tile20_R1_P0_L2
+# -   - **tile**: 21
+#   - **codon start**: 895
+#   - **codon end**: 934
+#   - **n
+# codons**: 40
+#   - **cds nt start**: 2683
+#   - **cds nt end**: 2802
+#   - **cds nt len**: 120
+#   -
+# **amplicon start**: 2655
+#   - **amplicon end**: 2823
+#   - **amplicon len**: 169
+#   - **flank5
+# unmutagenised**: 2655..2682
+#   - **flank3 unmutagenised**: 2803..2823
+#   - **reading frame in
+# construct fasta**: 2708-2827
+#   - **measured from run**: SRR13132827
+#   - **run title**:
+# HAP1_Tile21_R1_P0_L1
+# ### tile table text
+# - tile codons n CDS nt amplicon (CDS nt) amp_len
+# - 1 1-45
+# 45 1-135 -25..153 178 (forward primer in the vector, 25 nt 5' of ATG)
+# - 2 46-90 45 136-270 116..292
+# 177
+# - 3 91-150 60 271-450 248..471 224
+# - 4 151-190 40 451-570 430..593 164
+# - 5 191-235 45 571-705
+# 548..732 185
+# - 6 236-280 45 706-840 686..863 178
+# - 7 281-325 45 841-975 805..996 192
+# - 8 326-370 45
+# 976-1110 954..1136 183
+# - 9 371-415 45 1111-1245 1087..1274 188
+# - 10 416-460 45 1246-1380 1210..1405
+# 196
+# - 11 461-505 45 1381-1515 1350..1540 191
+# - 12 506-550 45 1516-1650 1495..1674 180
+# - 13 551-594
+# 44 1651-1782 1631..1805 175
+# - 14 595-639 45 1783-1917 1759..1940 182
+# - 15 640-684 45 1918-2052
+# 1898..2077 180
+# - 16 685-729 45 2053-2187 2033..2211 179
+# - 17 730-774 45 2188-2322 2164..2343 180
+# -
+# 18 775-819 45 2323-2457 2299..2481 183
+# - 19 820-864 45 2458-2592 2438..2614 177
+# - 20 865-894 30
+# 2593-2682 2571..2705 135 (amplicon SHORTER than the 151 nt read: both mates read 16 nt into adapter)
+# - 21 895-934 40 2683-2802 2655..2823 169 (3' end is 21 nt past the ORF, in the GSG-P2A linker)
+# ###
+# table s2 equivalent note
+# The columns amplicon_start/amplicon_end are the outer ends of the tile
+# amplicon, i.e. the 5' ends of the two tile-specific primers, in CDS coordinates - this is the
+# information Table S2 carries as primer positions. The unmutagenised flank between each primer and
+# the first/last mutagenised codon is 18-36 nt (flank5_unmutagenised / flank3_unmutagenised); the
+# primer itself sits inside that flank, so these are primer FOOTPRINT windows, not exact oligo
+# lengths. The actual primer sequences are not recoverable from the reads alone (the annealing part is
+# identical to the template).
+# ### construct junctions recovered as a bonus
+# - **upstream 25nt before
+# ATG**: CCTGGAGAATTGGCTAGCCGCCGCC (GCTAGC = NheI, the cloning site named in the Methods); from the R1
+# consensus of SRR13132635
+# - **downstream 21nt after codon 934**: GGATCCGGCGCAACAAACTTC (GGATCC =
+# BamHI; translates GSG-ATNF..., i.e. the start of the GSG-P2A linker, confirming the paper's P2A
+# fusion and the 2,802 nt ORF with no stop codon); from the R2 consensus of SRR13132827
+# - **minimal
+# sufficient fasta**: 25 nt upstream flank + MSH2 CDS nt 1-2802 + 21 nt downstream flank = 2,848 nt.
+# That is enough to contain EVERY one of the 21 tile amplicons end to end, so no further vector
+# sequence is needed for this study even though the pipeline's rule of thumb asks for ~1 read length
+# of flank.
+# - **construct matches reference**: R1 and R2 consensuses matched the MaveDB/NM_000251.3
+# CDS at identity 1.000 for 20 of 21 tiles (tile 20's apparent 0.91 is read-through into adapter, not
+# a sequence difference), so the Dharmacon lentiORF OHS5897 insert carries no silent or coding
+# deviation from the canonical CDS anywhere in codons 1-934.
+# ### reading frame values
+# With the 2,848
+# nt FASTA above (25 nt flank first), --reading_frame per tile is: t1 26-160, t2 161-295, t3 296-475,
+# t4 476-595, t5 596-730, t6 731-865, t7 866-1000, t8 1001-1135, t9 1136-1270, t10 1271-1405, t11
+# 1406-1540, t12 1541-1675, t13 1676-1807, t14 1808-1942, t15 1943-2077, t16 2078-2212, t17 2213-2347,
+# t18 2348-2482, t19 2483-2617, t20 2618-2707, t21 2708-2827. Every span length is divisible by 3.
+# ###
+# pipeline notes
+# - Tile 20's amplicon is 135 nt, shorter than the 151 nt reads, so both mates read 16
+# nt into adapter. Per the pipeline facts this is NOT a merge risk (vsearch
+# --fastq_allowmergestagger), but adapter must be trimmed or those 16 nt will be called as mismatches
+# - that is exactly what broke the first pass here (every read looked like a multi-codon mutant).
+# -
+# Tile 21's amplicon runs 21 nt past the end of the mutagenised ORF into the GSG-P2A linker, so the
+# --fasta must include that linker sequence or the same artefact appears at the ORF 3' end. Do not
+# include the MaveDB stop codon TGA: the construct does not have it.
+# - Tile 3 is 60 codons (180 nt)
+# and its amplicon is 224 nt, the longest; mates still overlap 78 nt, far above the 10 nt vsearch
+# minimum.
+# ### run to tile map source
+# https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA6
+# 80712&result=read_run&fields=run_accession,sample_title&format=tsv&limit=0 - all 201 runs returned,
+# every title of the form HAP1_Tile<n>_<R1|R2|R3>[DB|DB6]_<P0|P1|P2>_L<lane>. Per-tile run counts:
+# tiles 1-13 and 18-21 have 9 runs each; tiles 14, 15, 16 and 17 have 12 each (the extra 3 are the P1
+# one-passage timepoint). NOTE this corrects the earlier dossier inference that the P1 timepoint
+# exists only for tiles 14 and 15 - it exists for tiles 14, 15, 16 AND 17. 17*9 + 4*12 = 201. Tile 17
+# has no R1_P0 run; the oddly named SRR13132798 HAP1_Tile17_R2_D_L1 is the twelfth tile-17 run.
+# ###
+# runs used
+# - **SRR13132635**: HAP1_Tile1_R1_P0_L1
+# - **SRR13132644**: HAP1_Tile2_R2_P0_L1
+# -
+# **SRR13132658**: HAP1_Tile3_R1_P0_L2
+# - **SRR13132662**: HAP1_Tile4_R1_P0_L1
+# - **SRR13132671**:
+# HAP1_Tile5_R1_P0_L1
+# - **SRR13132680**: HAP1_Tile6_R1_P0_L1
+# - **SRR13132689**: HAP1_Tile7_R1_P0_L1
+# -
+# **SRR13132698**: HAP1_Tile8_R1_P0_L1
+# - **SRR13132707**: HAP1_Tile9_R1_P0_L1
+# - **SRR13132716**:
+# HAP1_Tile10_R1_P0_L1
+# - **SRR13132725**: HAP1_Tile11_R1_P0_L1
+# - **SRR13132734**: HAP1_Tile12_R1_P0_L1
+# - **SRR13132743**: HAP1_Tile13_R1_P0_L1
+# - **SRR13132752**: HAP1_Tile14_R1_P0_L1
+# - **SRR13132764**:
+# HAP1_Tile15_R1_P0_L1
+# - **SRR13132776**: HAP1_Tile16_R2_P0_L1
+# - **SRR13132788**: HAP1_Tile17_R2_P0_L1
+# - **SRR13132801**: HAP1_Tile18_R2_P0_L1
+# - **SRR13132809**: HAP1_Tile19_R1_P0_L1
+# - **SRR13132818**:
+# HAP1_Tile20_R1_P0_L2
+# - **SRR13132827**: HAP1_Tile21_R1_P0_L1
+# ### verification runs
+# -
+# **SRR13132659**: HAP1_Tile3_R2_P0_L2 -> window 91-150 (identical)
+# - **SRR13132663**:
+# HAP1_Tile4_R2_P0_L1 -> window 151-190 (identical)
+# - **SRR13132744**: HAP1_Tile13_R2_P0_L1 -> window
+# 551-594 (identical)
+# - **SRR13132822**: HAP1_Tile20_R2DB_P2_L2 -> window 865-894 (identical to
+# SRR13132818)
+# ### quoted sentences
+# - "MSH2 cDNA was divided into 21 tiles (Table S1), and each was
+# subjected to programmed allelic series mutagenesis" - Methods, Library mutagenesis (bioRxiv
+# 2020.06.03.133017v2.full).
+# - "MSH2 cDNA (2,802 bp) was divided into 21 tiles to enable tracking by
+# amplicon sequencing" - Results (bioRxiv 2020.06.03.133017v2.full).
+# - "Tile-specific primers (Table
+# S2) were used to further amplify the tile mutagenized in each sample" - Methods.
+# - "Tile-seq
+# libraries were pooled for paired end 150bp Illumina sequencing" - Methods.
+# - "Supplemental Data can
+# be found online at https://doi.org/10.1016/j.ajhg.2020.12.003." - the ONLY thing the published
+# article's Supplemental Data section says; it names no file, so the supplement can only be got from
+# the publisher's own file server (see not_reachable).
+# ### sources that worked
+# - https://sra-pub-run-
+# odp.s3.amazonaws.com/sra/<SRR>/<SRR> - AWS SRA Open Data mirror; reachable with plain curl from this
+# container, ~110 MB per run, ~6 s each. This is the route that produced the answer.
+# - https://www.ebi
+# .ac.uk/ena/portal/api/filereport?accession=PRJNA680712&result=read_run&fields=run_accession,sample_t
+# itle&format=tsv&limit=0 - all 201 run titles (rate-limited repeatedly; succeeded on the 4th
+# attempt).
+# - https://raw.githubusercontent.com/ave-
+# dcd/dcd_mapping/121d0fa523c20678aa7a161e34d7a105d1aa8177/sample_mappings/00000050-a-1.json - a
+# verbatim dump of MaveDB score set urn:mavedb:00000050-a-1 including
+# target.reference_sequence.sequence, the 2,805 nt MSH2 CDS used as the reference (found by GitHub
+# code search for ATGGCGGTGCAGCCGAAGGAGACGCTGCAG).
+# -
+# https://www.cell.com/ajhg/pdf/S0002-9297(20)30439-0.pdf - the published article PDF does fetch (main
+# text only).
+# - https://www.biorxiv.org/content/10.1101/2020.06.03.133017v2.full and .full.pdf -
+# Methods and Results text.
+# - https://api.crossref.org/works/10.1016/j.ajhg.2020.12.003 - gave the
+# Elsevier PII S0002929720304390.
+# - https://api.openalex.org/works/doi:10.1016/j.ajhg.2020.12.003 -
+# location list.
+# ### not reachable
+# - https://ars.els-
+# cdn.com/content/image/1-s2.0-S0002929720304390-mmc1.pdf - WebFetch: robots_disallowed (this is where
+# the real Table S1 lives).
+# - https://www.cell.com/ajhg/fulltext/S0002-9297(20)30439-0 ,
+# https://www.cell.com/article/S0002929720304390/fulltext ,
+# https://www.cell.com/ajhg/supplemental/S0002-9297(20)30439-0 - WebFetch: client_error for every HTML
+# page (only /ajhg/pdf/ works), so the per-file attachment UUIDs could not be read.
+# -
+# https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7820803/supplementaryFiles - WebFetch:
+# RATE_LIMIT_EXCEEDED three times then SERVER_ERROR; the endpoint returns a ZIP that the fetch tool
+# cannot convert, and plain curl to www.ebi.ac.uk is refused by the egress proxy (CONNECT tunnel,
+# 403).
+# - https://www.biorxiv.org/content/10.1101/2020.06.03.133017v1.supplementary-material and
+# v2.supplementary-material - client_error; and the preprint PDF's 'Supporting information' heading is
+# empty, i.e. no supplementary media files were attached to the bioRxiv deposit.
+# -
+# https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7820803&retmode=xml -
+# robots_disallowed.
+# - https://europepmc.org/article/MED/33357406 and
+# https://europepmc.org/articles/PMC7820803/bin/mmc1.pdf - client_error.
+# -
+# https://web.archive.org/web/2021id_/https://ars.els-cdn.com/...mmc1.pdf - SITE_BLOCKED.
+# -
+# https://github.com/kitzmanlab?tab=repositories - robots_disallowed to WebFetch (worked around via
+# the GitHub API / git clone).
+# ### kitzman lab github finding
+# The Kitzman lab org
+# (github.com/kitzmanlab) has 8 public repos: splicebench2023, mimips, tileseq, wt1_splice, makeamip,
+# gars_burgess_2019, splfxseq, pou1f1_splicing. kitzmanlab/tileseq IS the pipeline behind this paper
+# (PEAR overlap + bwa, tile_reads_call_vars with --tile_amplicon and --tile_target, per-library
+# amp_start/amp_end/target_start/target_end read from a sample table - the same two coordinate pairs
+# reported above). But it contains CODE ONLY: `git log --all --name-only` over both branches (main,
+# defined_2mut, 35 commits fetched) lists no .csv/.tsv/.txt/.bed/.fa/.xlsx file ever committed, and
+# GitHub code search for MSH2 in org:kitzmanlab returns only incidental hits in splfxseq and
+# wt1_splice. There is no MSH2 repository and no deposited tile table on GitHub.
+# ### mavedb finding
+# MaveDB urn:mavedb:00000050-a-1 ('MSH2 LOF scores (HAP1)', 17,746 variants, CC0) carries no tile
+# information at all - the method text is two sentences about the log2 enrichment, and the target
+# record has only the 2,805 nt CDS plus NP_000242.1 / P43246 / hg38 chr2:47403191-47482946. Useful for
+# the reference sequence, useless for tile boundaries.
+# ### remaining caveat
+# These boundaries are
+# measured, not transcribed from Table S1. If the user wants the published table for the record, it is
+# mmc1 (or mmc2) at https://doi.org/10.1016/j.ajhg.2020.12.003 - one click from a normal browser,
+# impossible from this container because ars.els-cdn.com is robots-disallowed and cell.com serves no
+# HTML here. The measurement is nevertheless self-validating: 20 abutting junctions, 934 codons
+# exactly, and three tiles reproduced from independent replicate runs.
+
+# ==========================================================================
+#              MINED 23 Nov 2026 - THE CODON-LIBRARY GAP IS CLOSED
+# Full record, analyst + adversarial verifier: ../mined/X3_MSH2.md
+#
+# THE DESIGN: a uniform global NNN - all 64 codons programmed at every one of the 934 residues, with no
+#   position-dependent variation. Established from the workbook, not from the paper text:
+#   mmc2.xlsx :: TableS2_Primers :: B3:B936 holds 934 mutagenesis primers, and a census of every
+#   non-ACGT run across them returns NNN at one codon per primer, position i for primer i.
+#   Tiling those primers covers construct positions 1..2844 with zero gaps (the last 4 bases, CTTC, are
+#   not covered by any mutagenesis primer - so the span is ORF -25..+2819, not +2818 as first reported).
+#
+# CODON LIBRARIES at ref/X3_MSH2_refs/codon_libraries/ - 21 per-tile CSVs plus a whole-ORF CSV.
+#   Row counts 45,45,60,40,45,45,45,45,45,45,45,45,44,45,45,45,45,45,45,30,40 = 934.
+#   Either set `custom_codon_library` to the tile's CSV or leave mutagenesis_type: nnn - for a complete
+#   NNN they describe the same set, and the CSV is preferable only because it is explicit.
+#
+# MEASURED, 21 tiles, identical in every one because the library is a uniform NNN:
+#   1nt 14.3%  2nt 42.9%  3nt 42.9%  ->  2-3 nt share 85.7%  ->  INFORMATIVE
+#   Study-wide 58,842 designed non-WT codons; 2,240 designed synonymous, and they are NOT all 1 nt
+#   (1,816 at 1 nt, 326 at 2 nt, the rest at 3). So error_correction false_doubles is justified, and
+#   find_syn_mutation.R preference 1 IS reachable from designed codons in all 21 tiles - unusual for
+#   this set. Still read synonymous_wt.txt and its counts per tile after each run, because the designed
+#   2-nt synonymous pool is thin against deep sequencing error.
+#
+# BLOCKER FOUND FOR THE CORRELATION, not for the run: THE PUBLISHED SYNONYMOUS AND NONSENSE SCORES ARE
+#   NOT IN mmc2.xlsx. TableS5_AllVariants is 17,746 rows = 934 x 19 = MISSENSE ONLY. The paper's 841
+#   scored synonymous variants and its nonsense class are not in the bundle. Any claim about how the
+#   pipeline's synonymous normalisation compares to the authors' needs that table, so it has to be
+#   fetched or requested. Identifier column A "Variant", format <WT aa><paper residue><MUT aa>.
+#
+# RUN INVENTORY CORRECTED (gaps/X3-tiles.json, from the full 201-row ENA filereport):
+#   tiles 1-13 and 18-21 have 9 runs each; tiles 14, 15, 16 AND 17 have 12 each - the earlier note said
+#   only 14 and 15. Tile 17 has NO R1_P0 run, and the oddly named SRR13132798 HAP1_Tile17_R2_D_L1 is
+#   that tile's twelfth run. The missing tile-17 R1_P0 library is a real --fitness pairing problem:
+#   rule 4 needs the input and output replicate numbers to match as sorted lists.
+#   With the corrected inventory the design implies 75 DB6 / 63 DB, which matches the observed 74/64.
+#
+# ONE HONEST CAVEAT about the reference, which is NOT changed by this pass: the 25 nt 5' flank and 17 of
+#   the 21 nt 3' flank of X3_MSH2_construct.fa were themselves taken from these same mutagenesis
+#   primers, so over the flanks the "three agreeing sources" are not independent. The ORF interior is
+#   independently corroborated (hg38 NM_000251.3 CDS / the MaveDB target versus Table S2).
+#
+# Which codons were topped up is still unpublished: the Methods say absent or under-represented codons
+#   were individually retrieved and spiked in to equalise the library, and that list is not in mmc2.

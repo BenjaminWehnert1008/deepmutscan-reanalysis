@@ -1,0 +1,409 @@
+# nf-core/deepmutscan params for X17 — blaVIM-2 - VIM-2 metallo-beta-lactamase (Ambler class B, subclass B1 carbapenema
+# Chen JZ, Fowler DM, Tokuriki N. "Comprehensive exploration of the translocation, stability and substrate recognition requirements in VIM-2 lactamase." eLife 2020;9:e56707. doi:10.7554/eLife.56707 (PMI
+#
+# COMPATIBILITY / TRIAGE VERDICT: High - a near-ideal fit, and the strongest-fitting study of its kind for this pipeline. Reason in one line: NNN single-codon saturation of the whole ORF, variant identity read directly out of a 117 bp amplicon by fully-overlapping 2x150 nt paired-end reads, 168 paired runs deposited, a matched non-selected input for every selected library, deep-sequenced unmutated-template libraries that satisfy -
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X17_blaVIM2_refs/X17_blaVIM2_ORF.fa   # RESOLVED 23 Nov 2026 - the AUTHORS' OWN wild-type ORF,
+                                  # 804 nt, lifted from vim_wt_dna in identify_variants.py of their companion
+                                  # repo github.com/johnchen93/DMS-FastQ-processing. Not a reconstruction: it
+                                  # is the exact string their own variant caller compared every read against.
+reading_frame: "1-117"            # RESOLVED - library group 1. ONE RUN PER GROUP, seven groups:
+                                  #   G1 "1-117"    39 codons  VIM-2 res   1-39    pipeline codon +0
+                                  #   G2 "118-234"  39 codons  VIM-2 res  40-78    pipeline codon +39
+                                  #   G3 "235-351"  39 codons  VIM-2 res  79-117   pipeline codon +78
+                                  #   G4 "352-468"  39 codons  VIM-2 res 118-156   pipeline codon +117
+                                  #   G5 "469-585"  39 codons  VIM-2 res 157-195   pipeline codon +156
+                                  #   G6 "586-702"  39 codons  VIM-2 res 196-234   pipeline codon +195
+                                  #   G7 "703-804"  34 codons  VIM-2 res 235-268   pipeline codon +234 (last codon = stop)
+                                  # The seven offsets/lengths come from sheet 'trim_info' of the repo's
+                                  # sample_reference.xlsx and match the seven string literals of vim_wt_dna
+                                  # exactly: they tile all 804 nt with NO gap and NO overlap.
+                                  # Verified 23 Nov 2026: 804 nt divisible by 3, 268 codons, 0 internal stops,
+                                  # terminal stop present, protein starts MGFKLLSKLLVYLTASIMAIASPLAFS (the
+                                  # signal peptide the translocation analysis is about) and carries the B1
+                                  # metallo-beta-lactamase motifs STHFHDDRVGG and YGGCAIYELSRT.
+                                  # DO NOT TRIM THE PRIMERS. trim_info's fwd/rev trim columns are for the
+                                  # authors' own counter. Against the whole-ORF reference, groups 2-7 have
+                                  # their forward primer inside the ORF so it aligns; only G1's 5' end and
+                                  # G7's 3' end reach vector, and BWA-MEM soft-clips those overhangs. Keeping
+                                  # the whole ORF as the reference is also what satisfies --min_flank 2 at
+                                  # every internal tile boundary. See ref/X17_blaVIM2_refs/README.md.
+mutagenesis_type: nnn
+error_correction: wildtype
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   FOUND AND VERIFIED: NCBI SRA BioProject PRJNA606894. Verbatim data-availability sentence (Methods): "The
+#   raw sequencing data can be found on the NCBI Sequencing Read Archive (SRA) (BioProject accession:
+#   PRJNA606894)." The seed lead was correct. 168 read runs, every one PAIRED with two FASTQ files
+#   (SRR*_1.fastq.gz and SRR*_2.fastq.gz = 336 files) mirrored on the ENA FTP. Run accessions are in the
+#   SRR110922xx-SRR110924xx block; the first fifteen I read off the file report are SRR11092220,
+#   SRR11092227, SRR11092232, SRR11092233, SRR11092234, SRR11092235, SRR11092237, SRR11092238, SRR11092240,
+#   SRR11092244, SRR11092245, SRR11092257, SRR11092266, SRR11092282, SRR11092284. Gzipped FASTQ sizes run
+#   ~25-65 MB per mate, consistent with 0.4-1.0 M read pairs of 150 nt. THE RUN COUNT IS FULLY EXPLAINED:
+#   168 = 12 library conditions x 7 groups x 2 replicates, where the 12 conditions are wt (unmutated
+#   template), nosel_37C, nosel_25C, AMP 128/16/2.0 at 37 C, CTX 4.0/0.5 at 37 C, MEM 0.031 at 37 C, and AMP
+#   128/16/2.0 at 25 C. This arithmetic is exact and is itself the strongest evidence that the wild-type-
+#   template libraries are in the deposit.
+#
+# ACCESSION CHECK:
+#   Exactly what I opened and what each returned. (1) ENA PORTAL FILE REPORT,
+#   https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA606894&result=read_run&format=tsv -
+#   opened twice, both times returned a populated report. I counted 168 run rows, each with exactly two
+#   fastq_ftp entries (<run>_1.fastq.gz and <run>_2.fastq.gz) plus fastq_bytes and fastq_md5; bam_ftp,
+#   submitted_ftp and sra_ftp were empty on every row. So: RUN COUNT 168, LAYOUT paired (two mates per run
+#   on every row), md5s available for download verification. CAVEAT, stated plainly: the `fields=` query
+#   parameter was silently dropped by the fetch path in this container on every attempt, so ENA served its
+#   default file-oriented column set and I could NOT read library_layout, read_count, base_count,
+#   instrument_model or sample_title as columns from the bulk report. I did not guess them. (2) ENA RUN XML,
+#   https://www.ebi.ac.uk/ena/browser/api/xml/SRR11092220 - this is the call that settled the layout and the
+#   read length from the repository itself rather than from the paper. It returned: alias
+#   "AMP_LOW_25_G2_rep1_S33_R1_001.fastq.gz", TITLE "NextSeq 550 paired end sequencing; Illumina amplicon
+#   sequencing of Escherichia coli: VIM-2 plasmid library", EXPERIMENT SRX7731196, ENA-SPOT-COUNT 989,700,
+#   ENA-BASE-COUNT 296,910,000. Two things fall out of that one record: READ LENGTH = 296,910,000/989,700 =
+#   300 bases per spot = 2 x 150 nt, and - the find that makes this study buildable - THE SRA RUN ALIAS IS
+#   THE ORIGINAL FASTQ FILENAME, in precisely the naming convention used by the authors' own repository
+#   (compare parsed_samples.txt, which lists e.g. AMP_HIGH_37_G1_rep1_S4_R1_001.fastq.gz). The alias also
+#   independently confirms that ampicillin selections were run at 25 C ("AMP_LOW_25"), matching the Methods
+#   sentence. (3) WHAT I COULD NOT FINISH: www.ebi.ac.uk rate-limited me (HTTP 429 via the fetch proxy) on
+#   six further attempts, so I pulled only ONE of the 168 run XMLs and could not retrieve the full
+#   run_accession -> run_alias table, nor directly eyeball a WT_* or NOSEL_* alias. That is the single
+#   outstanding verification step, it is mechanical, and it is not a blocker. (4) NOT USED:
+#   pmc.ncbi.nlm.nih.gov and ncbi.nlm.nih.gov were avoided per instructions; api.elifesciences.org,
+#   elifesciences.org, github.com/<dir listings> and omicsdi.org all refused the fetcher (robots_disallowed
+#   or a JS bot challenge); plain curl is restricted in this container to raw.githubusercontent.com, which
+#   is how I read the repository but is why I could not download any binary supplement.
+#
+# READ LAYOUT:
+#   Illumina NextSeq 550, PAIRED, 2 x 150 nt, and the mates overlap almost completely - this is close to an
+#   ideal case for the pipeline's vsearch merge step. Paper (Methods): amplicons were "sequenced using a
+#   NextSeq 550 sequencing system (Illumina, Inc)" with "150 bp forward and reverse deep sequencing reads to
+#   generate full overlap of each group". DEPOSIT CONFIRMS IT: the ENA RUN XML for SRR11092220 gives TITLE
+#   "NextSeq 550 paired end sequencing; Illumina amplicon sequencing of Escherichia coli: VIM-2 plasmid
+#   library", ENA-SPOT-COUNT 989,700 and ENA-BASE-COUNT 296,910,000 -> 296,910,000 / 989,700 = 300.0 bases
+#   per spot = 2 x 150 nt exactly. Depth matches the paper's "Each group under each condition received
+#   between 400,000 to 1,000,000 reads" and "at least 160 reads per variant on average". AMPLICON / INSERT
+#   LENGTHS are not stated in the paper, but are DERIVABLE from the repository's trim_info sheet, whose `fwd
+#   trim`/`rev trim` are the non-window (primer-binding) prefixes of each read: insert = fwd_trim + window +
+#   rev_trim. That gives G1 24+117+20 = 161 bp, G2 23+117+23 = 163, G3 20+117+14 = 151, G4 21+117+19 = 157,
+#   G5 19+117+22 = 158, G6 16+117+17 = 150, G7 18+102+18 = 138. Mate overlap at 2x150 is therefore 139, 137,
+#   149, 143, 142, 150 and 162 bp respectively - every group is far above the pipeline's 10 bp vsearch floor
+#   (`--fastq_minovlen 10`), and group 7's 138 bp insert is shorter than the read, which is the staggered
+#   case that `--fastq_allowmergestagger` handles. NO mate-overlap caveat for this study. Full overlap is
+#   also why `--base_qual 40` is attainable here: vsearch's posterior quality on a doubly-read base
+#   routinely exceeds Q40.
+#
+# ROLE MAPPING:
+#   Mechanical, because the SRA run alias is the original FASTQ filename and the authors publish the
+#   filename grammar. STEP ONE OF SETUP: pull run_accession + run_alias for all 168 runs (https://www.ebi.ac
+#   .uk/ena/portal/api/filereport?accession=PRJNA606894&result=read_run&fields=run_accession,run_alias&forma
+#   t=tsv - note the fields parameter was dropped in my container, so use plain curl or the ENA browser
+#   outside it) and parse each alias as <LABEL>_<TEMP>_G<group>_rep<rep>_S<n>_R<1|2>_001.fastq.gz. The
+#   authors' own loader does exactly this (samples_to_csv.py -> the 'samples' sheet with columns
+#   path/label/conc/temp/group/rep/read), and merge_reads.py shows the canonical ids:
+#   `{label}{conc}_{temp}C_G{group}_rep{rep}` for amp/ctx/mem, `nosel_{temp}C_G{group}_rep{rep}`, and
+#   `wt_G{group}_rep{rep}` (no temperature on the wt libraries - their sheet carries conc 'na', temp 'na').
+#   ROLES: label 'nosel' at the matching temperature -> deepmutscan type=input; label amp/ctx/mem ->
+#   type=output; label 'wt' (the unmutated pIDR2-wtVIM-2 template, deep-sequenced per group) ->
+#   type=wildtype. Replicate = the rep field, 1 or 2, and because every condition including nosel has both
+#   reps, input and output replicate numbers match naturally as the pipeline requires. HOW TO SPLIT ACROSS
+#   RUNS - three axes, and only one of them is forced: (a) GROUP is forced - the seven groups are seven
+#   different --reading_frame spans and the pipeline takes one contiguous span per run, so never mix groups;
+#   (b) TEMPERATURE must not be crossed - a 37 C selection must be paired with nosel_37C and a 25 C
+#   selection with nosel_25C, because the authors grew, sequenced and noise-filtered the two non-selected
+#   libraries separately (paper Table 2 note: "Non-selected libraries were grown, sequenced and filtered
+#   separately at 37 C and 25 C"); (c) ANTIBIOTIC/CONCENTRATION is free - it is a different `sample`, not a
+#   different run. RECOMMENDATION: 63 runs, one per (group x selected condition) = 7 x 9, each a single
+#   input/output pair plus that group's two wildtype rows. That is the conservative, runbook-consistent
+#   choice and each run is tiny (<=1 M read pairs of a 117 bp amplicon). The legitimate optimisation, since
+#   --fasta and --reading_frame are identical across conditions of one group, is to bundle a group's
+#   conditions as separate `sample` values in one run - 14 runs (group x temperature) or even 7 (group),
+#   with the 25 C and 37 C samples carrying their own inputs. Do not bundle groups. CONDITION-PREFIX
+#   MAPPING: AMP_HIGH = ampicillin 128 ug/mL is CONFIRMED (the repository release ships directory
+#   vim2_library_128amp_37c containing AMP_HIGH_37_* files). AMP_LOW is observed in a real alias
+#   (AMP_LOW_25_G2_rep1); that AMP_LOW = 2.0 ug/mL and that a middle prefix maps to 16 ug/mL, and the
+#   CTX/MEM prefixes, are INFERRED from the three published AMP concentrations and NOT verified - resolve
+#   them from the full alias list before writing samplesheets.
+#
+# REFERENCE (--fasta):
+#   --fasta = the pIDR2-wtVIM-2 construct: 5' flank + the 804 nt mutagenised ORF + 3' flank. Status:
+#   RECOVERABLE NOW, and 841 of the needed ~845 nt are already in hand - but it is NOT published as a single
+#   downloadable file, so read this carefully. (1) THE 804 nt ORF IS PUBLISHED VERBATIM IN THE AUTHORS'
+#   CODE, not in the paper. It is hard-coded as the `vim_wt_dna` string in identify_variants.py,
+#   count_wt_errors.py and filter_nosel_library.py in github.com/johnchen93/DMS-FastQ-processing (master
+#   branch, raw.githubusercontent.com works even where other hosts are blocked). I pulled all three,
+#   confirmed the string is byte-identical in each, and verified it: 804 nt, divisible by 3, translates with
+#   no internal stop to the 267 aa construct protein, ends in TAA, and matches UniProt Q5U7L7 at 265/266
+#   positions once the inserted Gly2 is accounted for (sole difference Ile vs Val at residue 185, see
+#   `gene`). This is the authoritative reference because it is literally the string the authors compared
+#   their reads to. (2) THE 37 nt 5' FLANK IS PUBLISHED IN THE PAPER, in the Methods RNA-folding subsection,
+#   which prints the 841 nt wtVIM-2 transcript ("The DNA sequence of the wtVIM-2 transcript used to
+#   calculate the folding energies is shown below"). 841 - 804 = 37 nt of 5' UTR, and I read it out base by
+#   base: CTGATAAATGCTTCAATAATATTGAAAAAGGAAGCCC, immediately followed by ATGGGATTC. That covers group 1's
+#   requirement, which is only 24 nt (its fwd trim). (3) THE 3' FLANK IS THE ONE GAP. The printed transcript
+#   stops dead at the TAA (I checked: "Nothing follows the final TAA"), so no vector sequence downstream of
+#   the stop is in the paper. Group 7's reverse primer sits 18 nt past the stop, so 18 nt - not 150 - is the
+#   real requirement. Two ways to close it, neither needing the user: (a) eLife Supplementary file 1, which
+#   the Key resources table describes with "See Supplementary file 1 for full sequence" for pIDR2-wtVIM-2; I
+#   could not download it in this container (the CDN filenames elife-56707-supp1-v1.docx and -v2.docx both
+#   404, elifesciences.org serves a JS bot challenge, api.elifesciences.org is robots-disallowed, and curl
+#   is restricted to raw.githubusercontent.com) - but note that
+#   https://cdn.elifesciences.org/articles/56707/elife-56707-supp2-v2.xlsx DOES exist (it returned binary
+#   data), so the -supp<N>-v2.<ext> pattern is right and supp1 just has a different extension; a browser
+#   will get it in one click. (b) DERIVE IT FROM THE DEPOSITED DATA, which is clean here precisely because
+#   the wildtype libraries exist: the wt_G7 libraries are deep sequencing of the UNMUTATED template, so the
+#   modal merged read pair of wt_G7_rep1 IS the group-7 amplicon end to end, and its 102 nt ORF window must
+#   reproduce the hard-coded reference exactly before you trust the 18 nt tail. Record whichever route you
+#   used in provenance.yaml. (4) PRACTICAL NOTE ON FLANK LENGTH: the pipeline's "~1 read length of flanking
+#   vector on each side" is a rule of thumb for whole-ORF amplicons. This is a TILED design - the amplicons
+#   are 138-163 bp and internal groups take their flanks from the ORF itself - so what actually has to be in
+#   the FASTA is 24 nt upstream of ORF nt 1 (group 1's fwd trim) and 18 nt downstream of the stop (group 7's
+#   rev trim). Padding further is harmless but buys nothing. I wrote the 841 nt partial FASTA (37 nt UTR +
+#   804 nt ORF, 3' tail still missing) to /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/x17/VIM2_construct_partial.fa. Do NOT substitute
+#   a RefSeq/GenBank blaVIM-2: it would lack the Gly2 insertion and shift every codon number by one.
+#
+# READING FRAME:
+#   SEVEN values, one per group - one run each, because the pipeline takes one contiguous span per run.
+#   Coordinates depend on how much 5' flank you put in the FASTA; let U = the number of upstream flanking
+#   nucleotides before ORF nt 1 (U = 37 if you use the paper's printed 5' UTR as-is). Then --reading_frame
+#   start = U + (group-1)*117 + 1 and end = start + L - 1, with L = 117 for groups 1-6 and 99 for group 7.
+#   For U = 37 that is: G1 38-154, G2 155-271, G3 272-388, G4 389-505, G5 506-622, G6 623-739, G7 740-838.
+#   Every span is divisible by 3 (117 = 39 codons, 99 = 33 codons) and every start is in frame because
+#   (group-1)*117 is always a multiple of 3. I derived these from the authors' trim_info sheet (offset =
+#   (group-1)*117, verbatim in the spreadsheet as the formula =(B<row>-1)*117) and the slice `wt =
+#   vim_wt_dna[offset:offset+length]` in identify_variants.py, and wrote the table to /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/x17/reading_frames.tsv. GROUP 7 - DELIBERATE
+#   CHOICE: the authors' own window is 102 nt (ORF nt 703-804) and includes the natural TAA stop as a 34th
+#   codon. USE 99 nt (ORF 703-801, construct codons 235-267) INSTEAD, so the frame contains only the 33
+#   mutagenised positions. The reason is the fitness anchor: --fitness rescales each replicate so the STOP
+#   median sits at -1, and a position whose wild-type codon is itself a stop would pollute that anchor. Both
+#   lengths are divisible by 3, so this is a correctness choice, not an arithmetic one. NUMBERING OFFSET -
+#   the thing most likely to silently ruin the correlation: pipeline codon numbering runs over the CONSTRUCT
+#   (1-267), the paper numbers WILD-TYPE VIM-2 (1-266) and labels the inserted glycine 'G2'. The map is:
+#   construct codon 1 = paper residue 1 (Met1); construct codon 2 = the inserted Gly, which the paper calls
+#   G2 and which is NOT a wild-type position; construct codon n >= 3 = paper residue n-1. So PIPELINE CODON
+#   = PAPER RESIDUE + 1 for every residue from 2 onward, and the paper's G2 has no wild-type number at all.
+#   Per group, pipeline construct codons -> paper residues: G1 1-39 -> Met1 + G2(inserted) + residues 2-38;
+#   G2 40-78 -> 39-77; G3 79-117 -> 78-116; G4 118-156 -> 117-155; G5 157-195 -> 156-194; G6 196-234 ->
+#   195-233; G7 235-267 -> 234-266. Cross-check before scoring: the paper puts the signal peptide at
+#   residues 1-26, which is construct codons 1-27.
+#
+# MUTAGENESIS TYPE:
+#   nnn - settled, not inferred. The library is a true all-64-codon degenerate library: verbatim (Results)
+#   "where each codon position is mutated to an 'NNN' codon using restriction-free (RF) cloning", built from
+#   one degenerate NNN forward primer per codon position. 'nnn' is a valid enum value in the pipeline schema
+#   (I checked nextflow_schema.json on the dev branch: enum = [nnk, nns, nnh, nnn, nnk_nns, nnk_nns_nnh,
+#   custom]). No position-dependent scheme, so no nnk_nns variant is needed.
+#
+# CUSTOM CODON LIBRARY:
+#   Not needed - leave null. --custom_codon_library is only required when --mutagenesis_type is 'custom'.
+#   This library is a uniform NNN degenerate design at every one of the 267 positions, so the global 'nnn'
+#   keyword describes it exactly and a per-position CSV would add nothing.
+#
+# ERROR CORRECTION:
+#   wildtype - RECOMMENDED, and this study is one of the few where the parameter's precondition is genuinely
+#   met. --error_correction wildtype "needs a sequenced unmutated template library", and that is exactly
+#   what the authors generated: verbatim (Methods) "PCR amplicons of each library group and wtVIM-2 were
+#   generated" and "Using sequencing data from wtVIM-2, we calculated the error rates". Their repository
+#   confirms these are first-class libraries with their own label - merge_reads.py assigns them ids
+#   `wt_G{group}_rep{rep}`, and count_wt_errors.py selects exactly those files
+#   (`files[files['name'].str.startswith('wt')]`) and counts per-position mismatches against the same hard-
+#   coded reference. Those 7 groups x 2 replicates = 14 runs are inside the 168, and they become
+#   type=wildtype rows in the samplesheet. Choosing 'wildtype' also reproduces the authors' own noise model
+#   most closely: expected_sequencing_error.py turns the wt mismatches into a mean positional error rate and
+#   a per-base substitution spectrum, and filter_nosel_library.py then masks any non-selected variant whose
+#   count is not more than 2x that expected noise (`noise_threshold = 2`) and not more than 5 counts.
+#   ALTERNATIVE, equally defensible: false_doubles, the pipeline default. Its preconditions also hold - the
+#   library is single-codon ("Since we only intended for single codon mutants in the library") and each
+#   run's reading frame is only 39 codons (33 for group 7), comfortably inside the default
+#   --false_doubles_codon_window 40, so every programmed codon pair in a run is inside the window. Running
+#   both and comparing is cheap here and would be a genuinely informative cross-check, since one correction
+#   is calibrated on an external WT library and the other internally on read-linked false doubles. Do NOT
+#   use 'none'. If you run 'wildtype', keep --false_doubles_codon_window at its default; it is ignored.
+#
+# FITNESS AND SCALING:
+#   --fitness true. BOTH ANCHORS EXIST, so you get full rescaling rather than mere centring: NNN at every
+#   position programmes synonymous codons (the authors confirm they kept them - "synonymous variants were
+#   also considered as variants rather than wt during scoring") and all three stop codons (Figure 1: "5607
+#   amino acid variants, including stop codons"; 5607 = 267 x 21). So the pipeline can rescale each
+#   replicate so synonymous median = 0 and stop median = -1 as designed, and no 'centred only' caveat
+#   applies. --min_counts: SET 5, not the default 10, to match the authors - verbatim (Methods) "we also
+#   applied a count cut-off of 5 for all variants", and their filter_nosel_library.py hard-codes `min_count
+#   = 5` (alongside `noise_threshold = 2`, the 2x-expected-sequencing-noise mask that --error_correction
+#   wildtype plays the analogous role for). Keep 10 as a documented sensitivity check; with
+#   400,000-1,000,000 reads over only 819 variants per group (>1,000 reads per variant on average, and the
+#   paper claims "at least 160 reads per variant on average") the cut-off is not binding either way.
+#   --output_pseudocount: KEEP THE DEFAULT 1 - it matches the authors exactly. Verbatim (Methods): variants
+#   that "exist in the non-selected library but disappear in the selected library" were "given a dummy count
+#   of 1 to emulate the minimum frequency observable for that variant", and calculate_fitness_score.py
+#   implements it as `d['count_sel_filled'] = d['count_sel'].fillna(1)` - a pseudocount on the OUTPUT only,
+#   which is precisely what --output_pseudocount means. This is an unusually exact parameter match and is
+#   worth recording in provenance.yaml. --dimsum and --mutscan: both optional and both appropriate (single
+#   input/output pair, two replicates, counts-based); enabling them costs little and gives two more
+#   estimators for the comparison. --pdb: 5yd7 - verbatim "wtVIM-2 crystal structure (PDB: 5yd7, chain A
+#   only)", the structure the authors used for the hydrogen-bond analysis and for the structural figures
+#   (they also used 4bz3 for Rosetta calculations). Remember the +1 offset when mapping pipeline codon
+#   numbers onto 5yd7 residue numbers.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   --base_qual: KEEP 40. It looks aggressive next to the authors' own merge filter (merge_reads.py uses
+#   minQ = 10, max_mismatches = 20, max_expected_error = 1; the paper discards reads "that had more than 20
+#   base mismatches between the forward and reverse reads" or any base with posterior Q < 10), but 40 is
+#   attainable here precisely because the mates overlap by 137-162 bp: vsearch's posterior quality for a
+#   base read concordantly twice routinely exceeds Q40. This design is the best case in the set for the
+#   default. --min_flank: KEEP 2. Every amplicon carries 14-24 nt of primer-derived flank beyond the
+#   mutagenised window on each side (trim_info fwd/rev trim), so no mutagenised codon is ever near a read
+#   edge, including codon 1 of group 1 (24 nt in) and codon 267 of group 7 (18 nt in).
+#   --sliding_window_size: default 10 works but is coarse for a 39-codon frame (a quarter of it); 5 gives
+#   more readable positional QC plots. Cosmetic only - it affects no counts or fitness values, so changing
+#   it does not compromise the benchmark. --aimed_cov: KEEP 100. Each library has 819 variants (693 for
+#   group 7) and 400,000-1,000,000 read pairs, i.e. >1,000x per variant, so the coverage target is met with
+#   a large margin and the QC plot will show it. --run_seqdepth: KEEP true; saturation is expected to be
+#   essentially complete at this depth. --false_doubles_codon_window: leave at 40; it already spans a whole
+#   39-codon frame, and it is ignored under --error_correction wildtype. PIPELINE MECHANICS THAT ARE FINE
+#   HERE: reads merge with vsearch (no pair is anywhere near the 10 bp minimum overlap), BWA-MEM alignment
+#   is unambiguous because the seven windows are distinct sequences within one reference, and indel-
+#   containing alignments are discarded - which costs almost nothing, since the authors' Sanger QC found
+#   only 2 indel clones in 87. I confirmed every parameter name, default and enum against the pipeline
+#   itself (nextflow.config and nextflow_schema.json on the nf-core/deepmutscan dev branch) rather than from
+#   the task description alone.
+#
+# LIBRARY DESIGN:
+#   METHOD: site-by-site degenerate-codon mutagenesis by restriction-free (RF) cloning - NOT a synthetic
+#   oligo pool, NOT error-prone PCR. Verbatim (Results): "where each codon position is mutated to an 'NNN'
+#   codon using restriction-free (RF) cloning". A separate degenerate NNN forward primer was made for EACH
+#   of the 267 codon positions and paired with a single common reverse primer, so each reaction mutates
+#   exactly one codon; the 267 single-position libraries were then pooled. Primer sequences are in
+#   Supplementary file 2L ("See Supplementary file 2L for all primer sequences"). CODON SCHEME: NNN - all 64
+#   codons at the target position. This is the cleanest possible case for --mutagenesis_type, and it
+#   guarantees BOTH anchors the pipeline's fitness rescaling needs: synonymous codons and all three stop
+#   codons are programmed at every position. MUTATIONS PER CLONE: one codon. Verbatim (Methods): "Since we
+#   only intended for single codon mutants in the library". Quality control by Sanger sequencing of 87
+#   clones found only one off-codon nucleotide substitution and two clones with large indels - so the
+#   library is effectively a pure single-codon library (indel-containing reads are discarded by the pipeline
+#   anyway). SYNONYMOUS VARIANTS: present and explicitly used - verbatim (Methods, scoring) "synonymous
+#   variants were also considered as variants rather than wt during scoring". STOP VARIANTS: present -
+#   Figure 1 reports "(5607 amino acid variants, including stop codons)", and 5607 = 267 positions x 21
+#   outcomes (20 aa + stop), which I checked arithmetically. FIXED EDIT: one, and it matters for numbering -
+#   verbatim (Results) "an extra Gly was inserted at position two to facilitate cloning", labelled G2; the
+#   paper states it "was also further mutated and selected", i.e. G2 is itself one of the 267 mutagenised
+#   positions. No PAM-protection edits (this is not a CRISPR design). LIBRARY SIZE: at least 700 colonies
+#   per per-position library were required for full codon coverage. COVERAGE ACHIEVED (paper Table 2,
+#   "Variants observed in each library group"): 5483/5607 = 97.8% of variants in both replicates at 37 C and
+#   5501/5607 = 98.1% at 25 C.
+#
+# PUBLISHED SCORES:
+#   Supplementary file 2A of the eLife paper - verbatim pointer in the Results: "see Supplementary file 2A
+#   for all fitness scores". Supplementary file 2 is a multi-part workbook; I established that
+#   https://cdn.elifesciences.org/articles/56707/elife-56707-supp2-v2.xlsx RESOLVES AND RETURNS DATA (the
+#   fetcher reported binary content rather than a 404), so that is the download URL, but I could not parse
+#   it in this container because curl is restricted to raw.githubusercontent.com and the fetcher cannot read
+#   xlsx. Its other parts are catalogued in the paper: 2B individual EC50 measurements, 2C linear-model
+#   input data, 2D/2E codon-level data and signal-peptide RNA folding energies, 2F mutational-tolerance and
+#   temperature-dependence classifications, 2G hydrogen-bond pairs in the wtVIM-2 structure, 2H globally
+#   positive variants, 2I specificity-altering variants, 2J natural VIM-type sequences, 2K mutations in
+#   natural variants, 2L all primer sequences (needed to confirm amplicon boundaries); Supplementary files
+#   3A/3B are the CTX and MEM linear-model outputs. WHAT THE SCORE MEANS: a log2 fitness score, per
+#   antibiotic condition and per temperature, defined as the variant's selected/non-selected enrichment
+#   ratio divided by the wild type's, then centred on the synonymous mean of its group, then averaged over
+#   the two replicates. SCALE: 0 = wild-type-like/synonymous, negative = depleted, with the fully-dead floor
+#   set by the dummy count of 1 rather than by a stop-codon anchor; there is no fixed -1 point, which is the
+#   main thing to fix before correlating (see `normalisation`). NOT IN MaveDB: I queried
+#   https://api.mavedb.org/api/v1/publication-identifiers/PubMed/32510322 and got only mirrored PubMed
+#   metadata with no linked experiment or score set, and targeted searches for a VIM-2 score set found
+#   nothing. So the xlsx is the only score source. Granularity available for comparison: both amino-acid-
+#   level and codon-level tables, and both per-replicate and replicate-averaged files, are produced by the
+#   authors' calculate_fitness_score.py (`*_replicate_scores.txt` and `*_averaged_scores.txt`) - prefer the
+#   per-replicate, codon-level table if the workbook contains it, since that is what the pipeline emits.
+#
+# NORMALISATION / COMPARABILITY:
+#   The two scales are NOT directly comparable and the fix is a one-line rescaling, so do it before looking
+#   at any correlation. AUTHORS' DEFINITION, verbatim from calculate_fitness_score.py: "fitness score = [
+#   freq variant sel / freq variant nosel] / [freq wt sel / freq wt nosel]", which (the totals cancelling,
+#   as the code's own comment derives) reduces to (count_var_sel/count_var_nosel) /
+#   (count_wt_sel/count_wt_nosel); then `data['log2_score'] = np.log2(data['score'])`; then, with
+#   `center_syn = True`, `data['log2_score'] - data[data['identity']=='syn']['log2_score'].mean()`, applied
+#   per (group, replicate) - the paper's wording is "we subtracted the mean fitness scores of all synonymous
+#   variants in each group from all variants of that group"; then "we simply averaged the fitness scores
+#   across the two replicates". PIPELINE DEFINITION: log output/input relative to a SYNONYMOUS wild-type
+#   proxy, rescaled per replicate so synonymous median = 0 AND stop median = -1. THREE DIFFERENCES, in order
+#   of how much they matter. (1) THE STOP ANCHOR, which is the only one that breaks Pearson: the authors
+#   never rescale by the dead-variant level, so their scores are in raw log2 units while the pipeline's are
+#   in units of 'one stop-codon's worth of depletion'. Because stop variants are programmed at every
+#   position, you can put the authors' scores on the pipeline's scale yourself: within each (group,
+#   replicate, condition), after their synonymous centring, divide every score by the absolute value of the
+#   MEDIAN log2 score of that group's stop variants. Spearman/Kendall are unaffected by this and can be
+#   computed on the raw scores. (2) MEAN vs MEDIAN synonymous centring - the authors subtract the synonymous
+#   MEAN, the pipeline sets the synonymous MEDIAN to 0. Negligible in a healthy library but worth reporting,
+#   and easy to equalise by recomputing their centring with a median. (3) WILD TYPE vs SYNONYMOUS PROXY -
+#   the authors' ratio denominator is the actual unmutated WT sequence (the `_wt` row), and synonymous
+#   centring is applied afterwards as a second step; the pipeline anchors on a synonymous proxy directly.
+#   Both land synonymous at ~0, so this is a definitional rather than numerical difference. ONE GENUINE SET
+#   DIFFERENCE, not a scaling issue: the authors MASK variants rather than correct them -
+#   filter_nosel_library.py drops any non-selected variant whose count does not exceed both 5 and 2x its
+#   expected sequencing-error count (derived from the wt libraries), whereas --error_correction wildtype
+#   adjusts counts and lets --min_counts do the dropping. The two scored variant sets will therefore not be
+#   identical; restrict the comparison to the intersection and report how many variants each side scored.
+#   HELPFUL COINCIDENCE: the authors centre per GROUP and the pipeline will be run per group, so the
+#   normalisation units align run-for-run with no regrouping. Finally, keep the temperature arms separate
+#   throughout - the authors grew, sequenced, filtered and scored 37 C and 25 C independently.
+#
+# CLINICAL LABELS:
+#   None, and none are possible - blaVIM-2 is a bacterial plasmid-borne resistance gene with no human
+#   ortholog, so there is no ClinVar, no gnomAD, no patient variant set, and this study contributes nothing
+#   to a ClinVar ROC or dAUC figure. No ROC or AUC numbers are published in the paper. What it does have,
+#   and what is the right substitute if a labelled comparison is wanted: (a) a NATURAL-VARIANT set -
+#   Supplementary file 2J lists natural VIM-type sequences and 2K the mutations found in them, so DMS scores
+#   can be tested against which substitutions actually occur in clinical VIM alleles; (b) a LOW-THROUGHPUT
+#   VALIDATION set - Supplementary file 2B holds individually measured EC50 values for selected variants,
+#   which is the natural orthogonal check on any re-analysis and the better target for a quantitative
+#   accuracy claim; (c) ORTHOGONAL STRUCTURAL/BIOPHYSICAL labels - signal-peptide/translocation effects,
+#   Rosetta stability predictions (on 4bz3) and hydrogen-bond pairs (2G, on 5yd7), plus the 37 C vs 25 C
+#   temperature-dependence classification in 2F. Note that there is no single fitness score per variant:
+#   there are nine (three antibiotics, five concentrations, two temperatures), so any benchmark must name
+#   the condition it uses.
+#
+# BLOCKERS:
+#   Nothing has to come from the user, and nothing blocks a start. In order of what to do first. (1) RUN ->
+#   SAMPLE TABLE (required, mechanical, ~2 minutes outside this container). Pull run_accession + run_alias
+#   for all 168 runs of PRJNA606894 and parse <LABEL>_<TEMP>_G<group>_rep<rep>_S<n>_R<1|2>_001.fastq.gz. I
+#   verified the key on one run (SRR11092220 -> alias AMP_LOW_25_G2_rep1_S33_R1_001.fastq.gz) but
+#   www.ebi.ac.uk rate-limited me out of the bulk pull, and the ENA portal `fields=` parameter was being
+#   silently dropped by this container's fetch path - so use plain curl or the ENA browser, not the in-
+#   container fetcher. Until that table exists no samplesheet can be written. Two things to confirm as you
+#   do it: that 14 runs carry a WT_* alias (the 168 = 12 x 7 x 2 arithmetic says they must, and the authors'
+#   code names them wt_G{group}_rep{rep}, but I never saw one directly), and what AMP_LOW / the middle AMP
+#   prefix / the CTX and MEM prefixes map to in ug/mL - only AMP_HIGH = 128 is confirmed, by the
+#   repository's vim2_library_128amp_37c release directory. (2) THE 3' VECTOR FLANK, about 18 nt (required,
+#   two independent routes, neither needs the user). The ORF (804 nt, from the authors' code) and the 37 nt
+#   5' UTR (printed in the paper's Methods) are already in hand - I assembled them into an 841 nt partial
+#   FASTA at /tmp/claude-0/-home-
+#   claude/93e066e8-5393-5761-8ce2-d65d9867e035/scratchpad/x17/VIM2_construct_partial.fa - but the printed
+#   transcript stops at the TAA, and group 7's reverse primer sits 18 nt past it. Either download eLife
+#   Supplementary file 1 (the full pIDR2-wtVIM-2 sequence; the CDN pattern elife-56707-supp<N>-v2.<ext> is
+#   confirmed working for supp2's .xlsx, so supp1 is one browser click away - I could not get it here
+#   because curl is restricted to raw.githubusercontent.com and both .docx guesses 404'd), or read it
+#   straight off the data: the wt_G7 libraries are the unmutated template, so the modal merged read of
+#   wt_G7_rep1 is the group-7 amplicon end to end. Whichever route, require that its 102 nt ORF window
+#   reproduce the hard-coded reference byte for byte before trusting the tail, and record the route in
+#   provenance.yaml. (3) PUBLISHED SCORES for the comparison (required for the benchmark, not for the run):
+#   download elife-56707-supp2-v2.xlsx and extract part 2A; the URL resolves, but nothing in this container
+#   can parse xlsx. Also pull part 2L to confirm the amplicon boundaries I derived from trim_info. (4) TWO
+#   THINGS TO RECORD, NOT RESOLVE: the construct carries Ile at residue 185 where UniProt Q5U7L7 has Val -
+#   the authors' sequence is authoritative, just note it; and the paper prints antibiotic concentrations as
+#   "mg/mL" where it must mean ug/mL. (5) NOT A BLOCKER, EXPLICITLY: mate overlap (137-162 bp, vast), read
+#   layout (confirmed paired 2x150 from the deposit), barcodes (none), multi-mutant clones (none intended,
+#   85/87 clean by Sanger), and a missing wildtype library (present).
+#

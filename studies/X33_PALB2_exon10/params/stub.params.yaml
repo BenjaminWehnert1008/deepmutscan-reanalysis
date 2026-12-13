@@ -1,0 +1,447 @@
+# nf-core/deepmutscan params for X33 — PALB2 (human; partner and localizer of BRCA2)
+# MINED 23 Nov 2026: the MAIN SCREENS are amplicon-based and IN SCOPE - the compatibility verdict was wrong. See the end of this file and mined/X33_PALB2_main.md.
+# "Site-saturation functional screens identify PALB2 missense variants associated with increased breast cancer risk." Nature Communications 2026;17(1):775. doi 10.1038/s41467-025-67252-z; PMID 41554690;
+#
+# COMPATIBILITY / TRIAGE VERDICT: NEEDS-USER-INPUT - raw paired-end reads DO exist, but only for the small SGE validation sub-experiment (PALB2 exon 10, 38 codons, 6 runs, all PAIRED Illumina MiSeq, avgLength 302), and that part cannot be parameterised today because --fasta has no published source: the sequenced construct is a genomic amplicon of PALB2 exon 10 plus intronic flanks and neither the PCR primers, the amplicon length, 
+#
+# ================  RESOLVED 23 Nov 2026 — THE SGE --fasta BLOCKER IS CLOSED  ================
+# The verdict above says "--fasta has no published source: the sequenced construct is a genomic
+# amplicon of PALB2 exon 10 plus intronic flanks and neither the PCR primers, the amplicon length"
+# are given. The primers ARE given — Supplementary Data 6 — and they are enough to rebuild the region.
+#
+# WHAT WAS BUILT: ref/X33_PALB2/sge/X33_PALB2_exon10_SGE_asbuilt.fa (194 nt) and its wild-type twin.
+# The 48 forward and 48 reverse site-saturation primers step one codon at a time, so they
+# overlap-assemble into one contig. Full working: ref/X33_PALB2/sge/README.md.
+#
+# WHY IT CAN BE TRUSTED: three independent checks, not one.
+#   - all 96 primers are present in the joined contig, none left over, none forced;
+#   - in frame it translates to p.1000-p.1036 and 37 of 37 residues agree with the residues the MAIN
+#     screens' own tables name — and p.G1000 is where the paper says the SGE window starts;
+#   - against ref/X33_PALB2/X33_PALB2_known_refbases.tsv, which is built from gnomAD/ClinVar/SpliceAI
+#     tables and has no common ancestry with these primers: 94 of 95 coding positions match, and the
+#     ONE difference is c.3030, the engineered PAM-protection edit itself.
+#
+# STRUCTURE (1-based in the 194 nt): intron 9 = 1-40 (ends ...ttacAG, the splice acceptor);
+# exon 10 = 41-153 (113 nt: last base of p.999, p.1000-p.1036 complete, first base of p.1037);
+# intron 10 = 154-194. Position 74 is the PAM-protection edit c.3030 G>A, p.1010 GAG>GAA, SYNONYMOUS.
+# Position 168 is the HDR intronic marker.
+#
+# USE THE AS-BUILT FASTA. Every HDR-edited read carries the protection edit; a wild-type reference
+# scores it as a real variant in every read and pushes every single-codon variant into the two-codon
+# class. Same failure mode the CARD11 reconstruction documents for SGE donors generally.
+#
+# p.1037 IS SPLIT ACROSS THE EXON BOUNDARY — only its first base is in exon 10 — so of the window the
+# paper quotes (p.G1000-p.I1037) expect to recover p.1000-p.1036 cleanly and p.1037 at one base only.
+#
+# THE AMPLICON LENGTH IS STILL THE ONE OPEN ITEM, but it is now bounded and cheap to settle. The
+# locus-specific 3' part of E10_PU1L (TTTAGTGCAAAGTACTGAC) anneals at position 1 of this contig, so
+# the insert starts here; E10_PU1R is not inside the 194 nt, so the insert runs past position 194 by
+# an unknown amount. Consequences: READ 1 ALONE COVERS p.1000-p.1035 (the custom sequencing primer
+# PU1_SEQ_F_R1 sits immediately 5' of position 1), so the scored window is readable even if the mates
+# do not merge; whether they merge at 2x151 depends on an insert under ~292 nt, which one merge of a
+# few thousand pairs from SRR27881816 settles. That uses read data only, so it is legitimate before
+# unblinding — record the answer in provenance.yaml.
+#
+# --error_correction CORRECTED to `none`: this is an SNV-only library, so it has no genuine two-codon
+# alleles for the false_doubles estimator to fit (same reasoning as X42 MUTYH). --mutagenesis_type
+# custom stands; build the codon CSV as "WT codon plus every codon one base change away" over
+# positions 1-37 of the reading frame (frame-local indexing — see the trap in X42's stub).
+# NOTE the protection edit is itself synonymous, so the true synonymous count in the reads is one
+# higher than the paper's 68.
+#
+# THE MAIN SCREENS ARE A SEPARATE RUN AND A SEPARATE STUB: PRJNA1074372, 130 runs, six libraries.
+# See params_stubs/X33_PALB2_main_screens.params.yaml and ref/X33_PALB2/README.md.
+# ===================================================================================================
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X33_PALB2/sge/X33_PALB2_exon10_SGE_asbuilt.fa   # RESOLVED 23 Nov, see the block above
+reading_frame: "42-152"           # RESOLVED - codons p.1000-p.1036 (111 nt)
+mutagenesis_type: custom   # ok (read out of the triage prose, re-check the note)
+custom_codon_library: ./ref/X33_PALB2/sge/X33_PALB2_exon10_codons.csv   # BUILD: WT codon + every 1-base-change codon, frame-local positions 1-37
+error_correction: none            # CORRECTED - SNV-only library, see the block above
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PRJNA1073543 (= ENA secondary SRP488323 = GEO GSE255117), 6 runs: SRR27881815, SRR27881816, SRR27881817,
+#   SRR27881818, SRR27881819, SRR27881820 (experiments SRX23543630, SRX23543629, SRX23543628, SRX23543627,
+#   SRX23543626, SRX23543625; BioSamples SAMN39834307-SAMN39834312; GEO samples GSM8064450-GSM8064455). This
+#   accession covers ONLY the exon-10 SGE validation experiment. For the six cDNA site-saturation screens:
+#   none found - no second BioProject, GEO series, ENA study, Zenodo or figshare deposit is linked to this
+#   paper, and no MaveDB score set for it surfaced.
+#
+# ACCESSION CHECK:
+#   Repository views and searches actually opened, and what each showed.
+#   (1) EUROPE PMC DATA LINKS -
+#   https://www.ebi.ac.uk/europepmc/webservices/rest/MED/41554690/datalinks?format=json . Succeeded. Seven
+#   categories, all from PMID 41554690. The ONLY entry under "Nucleotide Sequences (ENA)" is "PRJNA1073543".
+#   The others are UniProt Q86YC2, RRID:Addgene_62988, a data citation DOI 10.15698/cst2017.12.114, PDB
+#   "2W18", Altmetric, and BioStudies S-EPMC12824253. No second BioProject, no GEO series, no Zenodo, no
+#   figshare, no MaveDB link. This is my strongest evidence that the six cDNA screens' reads were never
+#   deposited.
+#   (2) NCBI BIOPROJECT RECORD - https://www.ncbi.nlm.nih.gov/bioproject/PRJNA1073543 . Succeeded. Title
+#   "Multiplexed Assays of Variant Effects (MAVE) of PALB2 single nucleotide variants in exon 10. (human)";
+#   submitter "Mayo Clinic"; registered 5-Feb-2024; Project Data lists SRA experiments (7 Gbases, 3,828 MB)
+#   and GEO DataSets (1 MB supplementary); 6 SRA experiments, 6 BioSamples; Scope Multiisolate, Relevance
+#   Medical.
+#   (3) ENA BROWSER API XML - https://www.ebi.ac.uk/ena/browser/api/xml/PRJNA1073543 . Succeeded. Confirms
+#   the cross-links that tie the deposit to this paper and nothing else: primary "PRJNA1073543", secondary
+#   "SRP488323", GEO external ID "GSE255117", centre "Mayo Clinic", parent project "PRJNA9558", PubMed XREF
+#   "41554690". Description quotes: "we performed a high-throughput deep mutational scanning of single
+#   nucleotide changes in exon 10" / "encoding p.G1000 to p.I1037 of the WD40 domain of PALB2" / "We
+#   obtained MAVE scores for 276 single-nucleotide variants, leading to 9 nonsense and 68 synonymous
+#   changes" / "Overall design: Saturation genome editing was used to introduce variants" / "and the variant
+#   count on day 5 and day 20 were measured."
+#   (4) SRA RUN METADATA - https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/sra-db-
+#   be.cgi?rettype=runinfo&term=PRJNA1073543 and the same with term=SRP488323 . Both succeeded and are the
+#   decisive paired-end evidence. 6 data rows, every one LibraryLayout=PAIRED, Platform=ILLUMINA,
+#   Model="Illumina MiSeq", avgLength=302 (i.e. 2 x 151 bp), LibraryStrategy=OTHER, LibrarySelection=other,
+#   LibrarySource=GENOMIC, InsertSize=0 (not stated). Spots/bases: SRR27881820 2,159,981/652,314,262;
+#   SRR27881819 2,512,950/758,910,900; SRR27881818 3,473,241/1,048,918,782; SRR27881817
+#   4,429,545/1,337,722,590; SRR27881816 6,662,478/2,012,068,356; SRR27881815 5,364,996/1,620,228,792. The
+#   47-column header has no title field, so sample identities came from step (5).
+#   (5) NCBI BIOSAMPLE RECORDS - https://www.ncbi.nlm.nih.gov/biosample/SAMN39834307 through SAMN39834312,
+#   fetched individually (all six succeeded; SAMN39834310 needed a retry after a rate limit). Titles
+#   verbatim: SAMN39834307 "E10NEW_pUCSSMmu_lib" (GSM8064455); SAMN39834308 "E10NEW_D5" (GSM8064454);
+#   SAMN39834309 "E10NEW_D20" (GSM8064453); SAMN39834310 "E10NEW_Cis_pUCSSMmu_lib" (GSM8064452);
+#   SAMN39834311 "E10NEW_Cis_D5" (GSM8064451); SAMN39834312 "E10NEW_Cis_D20" (GSM8064450). Every record:
+#   cell line "HAP1(a near-haploid human cell line derived from the KBM-7 chronic myelogenous leukemia (CML)
+#   cell line)", genotype "WT", source name "blood". NOTE: the four cell samples reveal an untreated arm
+#   (D5/D20) AND a cisplatin arm (Cis_D5/Cis_D20) - the cisplatin arm is in the deposit but is not described
+#   in the article text I could read.
+#   (6) GEO - https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE255117 . Blocked: returned a reCAPTCHA
+#   interstitial ("Checking your browser before accessing www.ncbi.nlm.nih.gov"), exactly as the task
+#   warned. https://ftp.ncbi.nlm.nih.gov/geo/series/GSE255nnn/GSE255117/suppl/ was robots_disallowed. GEO
+#   sample titles were therefore recovered via BioSample in step (5) instead.
+#   (7) OMICSDI - https://www.omicsdi.org/dataset/geo/GSE255117 . Succeeded; mirrors the same GEO title and
+#   description, lists no sample names or run accessions, links only back to GEO. The omicsdi REST endpoint
+#   https://www.omicsdi.org/ws/dataset/search?query=PALB2&size=50 was robots_disallowed.
+#   (8) ENA PORTAL API - FAILED, repeatedly and never once succeeded.
+#   https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1073543&result=read_run&fields=... (6
+#   attempts over ~45 min with 60-260 s waits between them) and
+#   https://www.ebi.ac.uk/ena/browser/api/summary/PRJNA1073543 and
+#   https://www.ebi.ac.uk/ena/browser/api/xml/SRR27881815,...,SRR27881820 all returned RATE_LIMIT_EXCEEDED
+#   from the target. The ENA-by-study-title search
+#   (https://www.ebi.ac.uk/ena/portal/api/search?result=study&query=study_title="*PALB2*"...) could
+#   therefore NOT be run - it was rate-limited on the first attempt and the host stayed limited. Direct curl
+#   to www.ebi.ac.uk is refused by this session's egress proxy (403 connect_rejected), so WebFetch was the
+#   only route. The paired-end and run-count facts were obtained from the NCBI/SRA side instead, which is
+#   the same INSDC record.
+#   (9) MaveDB - no score set for this paper found. Web searches for "mavedb PALB2 ... Boonen / WD40 /
+#   coiled-coil / PARP inhibitor" returned no mavedb.org hit; api.mavedb.org is refused by the egress proxy;
+#   Europe PMC datalinks (step 1) lists no MaveDB link. The paper itself names no external database for its
+#   scores - per-variant depletion scores and classifications are in "Supplementary Data 1" with figure data
+#   in "a Source Data file".
+#   (10) DATA AVAILABILITY STATEMENT - NOT RETRIEVED, and I want to be explicit about why. Every full-text
+#   render I could reach is truncated by a fetch size cap of roughly 88-90k characters, which lands inside
+#   the Methods, before the Data availability section. Specifically:
+#   https://link.springer.com/article/10.1038/s41467-025-67252-z reports total text 87,346 chars and ends
+#   mid-sentence at "ChAM (c.1183 -" (offsets 0/55000/80000 all end at the same point);
+#   https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12824253/fullTextXML reports 88,592 chars and ends
+#   at "The librar"; https://pmc.ncbi.nlm.nih.gov/articles/PMC12824253/ reports 90,156 chars and ends mid-
+#   sentence in the "Pulldown assays" subsection. PDF routes all failed:
+#   https://www.nature.com/articles/s41467-025-67252-z.pdf (SERVER_ERROR x2),
+#   https://link.springer.com/content/pdf/10.1038/s41467-025-67252-z.pdf (client_error),
+#   https://pmc.ncbi.nlm.nih.gov/articles/PMC12824253/pdf/... (reCAPTCHA),
+#   https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12824253/fullTextPDF (RATE_LIMIT_EXCEEDED x4).
+#   https://www.nature.com/articles/s41467-025-67252-z itself returned client_error on 3 attempts. Also
+#   opened and ruled out: https://europepmc.org/article/MED/41554690 and /article/PMC/PMC12824253
+#   (client_error), eutils esearch (robots_disallowed), https://dev.nlk.cz/mdv/doc/pmid41554690 (metadata
+#   view, has affiliations and references but no Data availability), and three Leiden repository items
+#   (item:3590209/3590210 = Boonen's 2023 PhD thesis; item:4295695 = an unrelated SGE protocol paper;
+#   item:4310116 = Obolenski's 2026 telomere SGE thesis) - none is this paper. So the deposit facts above
+#   are repository-side only; I never read the authors' own availability sentence.
+#
+# READ LAYOUT:
+#   For the deposited SGE runs, from SRA runinfo (trace.ncbi.nlm.nih.gov, two independent queries): platform
+#   ILLUMINA, model "Illumina MiSeq", LibraryLayout PAIRED for all 6 runs, avgLength 302 = 2 x 151 bp,
+#   LibrarySource GENOMIC, LibraryStrategy OTHER, LibrarySelection other, InsertSize 0 (i.e. not stated by
+#   the submitter). Depth 2.2-6.7 M spots per run (652 Mb - 2.01 Gb bases). Amplicon / insert length: NOT
+#   STATED - neither the paper ("DNA was extracted and targeted sequencing of the exon 10 region was
+#   performed" gives no primers, no amplicon length, no platform) nor the SRA metadata (InsertSize 0) gives
+#   it. Consequence for the pipeline: 2 x 151 mates will overlap generously for any amplicon up to ~292 bp,
+#   which is the normal size for a ~114 nt exon window plus primers, but if the amplicon is longer the mates
+#   overlap <10 bp and vsearch discards the pairs. This is a recorded caveat, resolvable in one minute by
+#   merging a few thousand pairs from SRR27881816 and looking at the merged-length histogram, not by reading
+#   the paper.
+#   For the main cDNA screens: no platform, no read length, no amplicon design is stated anywhere I could
+#   read, and there are no reads to inspect.
+#
+# ROLE MAPPING:
+#   The 6 deposited runs map onto deepmutscan samplesheet roles as TWO separate pipeline runs, because the
+#   two arms are different selective pressures rather than replicates of one.
+#   RUN 1 - untreated survival arm (this is the arm the paper describes):
+#   input = SRR27881816 (SAMN39834308 / GSM8064454 / "E10NEW_D5", 6,662,478 pairs), replicate 1
+#   output = SRR27881817 (SAMN39834309 / GSM8064453 / "E10NEW_D20", 4,429,545 pairs), replicate 1
+#   RUN 2 - cisplatin arm (present in the deposit, absent from the text I could read):
+#   input = SRR27881819 (SAMN39834311 / GSM8064451 / "E10NEW_Cis_D5", 2,512,950 pairs), replicate 1
+#   output = SRR27881820 (SAMN39834312 / GSM8064450 / "E10NEW_Cis_D20", 2,159,981 pairs), replicate 1
+#   NOT usable as the wildtype role: SRR27881815 ("E10NEW_pUCSSMmu_lib") and SRR27881818
+#   ("E10NEW_Cis_pUCSSMmu_lib"). The name reads as pUC-vector Site-Saturation-Mutagenesis MUTANT donor pool
+#   - it is the HDR donor plasmid library, not a sequenced unmutated template, so it cannot support
+#   --error_correction wildtype. It is a legitimate extra "input" if you only want library-composition QC,
+#   but it is plasmid rather than genomic DNA and its amplicon may differ from the genomic one, so I would
+#   not mix it into a fitness run.
+#   Replication: exactly ONE replicate per arm. --fitness rescales per replicate, so each run gets a single
+#   scaling from its own synonymous/stop anchors; there is no between-replicate reproducibility to compute
+#   inside the pipeline. The authors' own replication (6 replicates CC, 3 WD40) belongs to the main screens,
+#   whose reads do not exist.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   These values are for the SGE sub-experiment only; the six cDNA screens have no FASTQs and cannot be
+#   parameterised at all.
+#   --fasta : CANNOT BE SET FROM PUBLISHED INFORMATION. This is the one hard blocker. The sequenced
+#   construct is a genomic PCR amplicon spanning PALB2 exon 10 plus intronic flanks; the paper gives no
+#   primers, no amplicon length and no coordinates, and SRA records InsertSize 0. What a user must supply:
+#   the GRCh38 PALB2 (chr16, minus strand) exon-10 interval from NM_024675.4 extended by at least one read
+#   length (>=151 nt) of genuine intronic sequence on each side, trimmed to the real amplicon. The honest
+#   short cut is empirical rather than bibliographic: merge a few thousand pairs from SRR27881816 with
+#   vsearch, take the consensus merged read, and use that as the construct - the amplicon then also reveals
+#   its own length and settles the mate-overlap question. I am deliberately not inventing a sequence here.
+#   --reading_frame : one contiguous 1-based span inside whatever FASTA is built, covering the in-frame
+#   exon-10 coding bases. The mutagenised window is 114 nt (38 codons, p.G1000-p.I1037, by my arithmetic
+#   c.2998-c.3111 of NM_024675.4) and 114 is divisible by 3, so a clean span exists - but its offset inside
+#   the construct depends entirely on where the amplicon starts, and whether exon 10 itself begins on a
+#   codon boundary is not stated. Must be computed after --fasta, not before.
+#   --mutagenesis_type : custom. None of nnk/nns/nnh/nnn/nnk_nns/nnk_nns_nnh describes an all-SNV
+#   saturation-genome-editing library.
+#   --custom_codon_library : a 38-row per-position codon CSV, one row per codon 1000-1037, each listing the
+#   wild-type codon plus its 9 single-nucleotide-neighbour codons (3 positions x 3 alternative bases). This
+#   is fully deterministic once --reading_frame is fixed, so it is buildable with a short script and needs
+#   no information from the authors. Two things must be handled by hand: (a) the designed "synonymous
+#   variants within the CRISPR target site to prevent re-cutting" ride on every edited allele and must be
+#   declared as wild-type-equivalent codons at their positions, or every read will score as a double; the
+#   paper does not say which codons these are. (b) 276 of 342 possible SNVs were actually scored by the
+#   authors, so expect ~19% of declared codons to be empty.
+#   --error_correction : false_doubles (the default). An SNV library changes one codon per allele, which is
+#   the assumption false_doubles needs. `wildtype` is NOT available: no unmutated-template library was
+#   deposited - the two *_pUCSSMmu_lib runs are the MUTANT donor plasmid pool, not a WT template.
+#   --fitness : works properly rather than only centring. Both anchors exist inside the 38-codon window: 68
+#   synonymous changes (synonymous proxy) and 9 nonsense changes (stop anchor), per the BioProject
+#   description. One replicate per arm, so one rescaling per run.
+#   Samplesheet : two separate runs, as set out in role_mapping. Run 1 input SRR27881816 / output
+#   SRR27881817 (untreated, replicate 1). Run 2 input SRR27881819 / output SRR27881820 (cisplatin, replicate
+#   1). SRR27881815 and SRR27881818 left out of fitness runs.
+#   Defaults I would keep : --base_qual 40 (2 x 151 MiSeq merged in the overlap easily supports Q40),
+#   --min_flank 2, --min_counts 10 (with 2.2-6.7 M pairs over at most 342 SNVs, per-variant depth is in the
+#   thousands, so min_counts is never the limiting factor). vsearch mate merging should be comfortable for a
+#   ~200-280 nt amplicon; indel-containing alignments are discarded, which is appropriate here since HDR-
+#   edited alleles are substitution-only.
+#   Optional : --pdb could take 2W18, the PALB2 WD40 structure the paper itself cites (confirmed as a PDB
+#   cross-reference on this PMID in Europe PMC datalinks), which covers the G1000-I1037 stretch. --dimsum
+#   and --mutscan are free to enable; with a single replicate per arm their replicate-based diagnostics will
+#   be thin.
+#   Non-default summary : mutagenesis_type=custom plus a generated custom_codon_library CSV, and a hand-
+#   built construct FASTA. Everything else default.
+#
+# LIBRARY DESIGN:
+#   MAIN SCREENS: six designed site-saturation cDNA libraries, NOT a degenerate-codon library. Coverage: the
+#   libraries "contained >95% of all possible missense and nonsense variants" plus 49 synonymous variants,
+#   and the final scored set holds "6,718 missense variants, which comprises 97% of all possible missense
+#   variants in the CC and WD40 domains", 339 nonsense and 49 synonymous (the classification step cites "42
+#   unique synonymous variants"). Method: the Europe PMC Methods text states the CC-region library was
+#   "generated by Ranomics" using "multiplex PCR assembly reactions"; the Springer render does not name
+#   Ranomics and no codon scheme (NNK/NNS/NNH or an explicit per-position codon set) is stated anywhere I
+#   could read. Mutations per clone: one variant per clone is implied by "Clones expressing the PALB2
+#   variants were selected, pooled and expanded" and by WT being "present in each library", but the text
+#   never states a per-clone mutation count. Synonymous variants exist (49) and stop variants exist (339),
+#   so both --fitness anchors would be available if reads existed. Because the per-position codon identities
+#   of a Ranomics designed library are not published, this library would NOT be faithfully declarable as any
+#   of nnk/nns/nnh/nnn and a custom_codon_library CSV could not be written from the paper - a second,
+#   independent reason the main screens are out of scope even before the missing FASTQs.
+#   SGE LIBRARY (the deposited one): an all-single-nucleotide-variant library over 38 codons. "SNVs ...
+#   within ~100 bp of genomic sequence", scores obtained "for 276 SNVs, leading to 9 nonsense and 68
+#   synonymous changes" (342 SNVs are possible in 114 nt, so ~81% recovered). Synonymous variants: yes, 68.
+#   Stop variants: yes, 9. Mutations per clone: SNV-level, i.e. a single nucleotide change and therefore a
+#   single affected codon per allele - compatible with the single-codon assumption behind --error_correction
+#   false_doubles - EXCEPT that the donor also carries "synonymous variants within the CRISPR target site to
+#   prevent re-cutting", which sit on every edited allele and will read as an additional codon change unless
+#   declared. Whether that PAM-blocking synonymous edit is inside the p.G1000-p.I1037 window, and which
+#   codon(s) it changes, is not stated.
+#
+# PUBLISHED SCORES:
+#   MAIN SCREENS: per-variant depletion scores and classifications are in Supplementary Data 1
+#   (Supplementary Data 2 = population frequencies, 3 = ClinVar VUS, 4 = SpliceAI); figure-level values in
+#   "Source data are provided as a Source Data file". No external database is named and no MaveDB score set
+#   was found. Score meaning: depletion under PARPi, from "the ratio of variant frequencies before and after
+#   PARPi treatment", computed with Enrich2. Normalisation: per library, wild-type PALB2 "set to '0'" and
+#   "the average score of all nonsense variants (of each library), which was set to '-1'" - i.e. exactly the
+#   two-anchor rescaling that --fitness performs, which makes the scales directly comparable if the reads
+#   ever appear. Quality filter: variants with "SE > 0.5" were dropped.
+#   SGE: scores for "276 SNVs" from "the frequency difference of reads between day 20 and 5". Normalisation
+#   not stated beyond that difference. Cross-assay agreement, from the BioProject description: "We observed
+#   a good and significant correlation between the outcomes from the MAVE and high-throughput screens" with
+#   "(n=179, r=-0,6439, p<0.0001)".
+#
+# CLINICAL LABELS:
+#   The functional classifier was calibrated on the assay's own internal anchors, not on ClinVar: the two-
+#   component mixture model was fitted to "depletion scores of 339 nonsense and 49 synonymous variants" and
+#   "thresholds were established to achieve 98% sensitivity and specificity" (cut-offs -0.0759 and -0.7037).
+#   That 98% is a threshold design target, not measured accuracy - the paper notes it "classified 270 out of
+#   339 nonsense variants (80%) as damaging". One named pathogenic control: "The previously reported
+#   damaging p.L35P variant was included as a control." Classification output: "3904 variants as functional
+#   (58%), 2422 as intermediate (36%), and 392 as damaging (6%)" of 6,718 missense. NO ROC/AUC is published
+#   for the assay itself; the only AUC values in the paper (0.846, 0.781, 0.645, 0.946) are for in-silico
+#   predictors. ClinVar VUS are tabulated in Supplementary Data 3 but I did not retrieve counts. Case-
+#   control risk association for assay-damaging missense variants: BRIDGES + CARRIERS + CZECANCA combined OR
+#   = 4.67 (95%CI 1.36-18.82, p = 0.009); UK Biobank OR = 4.94 (95%CI 1.07-20.68, p = 0.043); clinical
+#   cohort vs gnomAD OR = 3.25 (95%CI 1.58-7.51, p = 7.83e-4); vs All of Us OR = 2.73 (95%CI 1.16-6.53, p =
+#   0.013). Functional variants OR = 1.07, intermediate OR = 1.28 (p = 0.050). The text's statement that the
+#   UK Biobank intermediate result (OR 1.63, p = 0.013) was "not" associated with risk contradicts its own
+#   p-value - flagging it rather than resolving it.
+#
+# WHAT IT ADDS TO THE SET:
+#   Honest answer: as a pipeline re-analysis target it adds little, and the part that would have added a lot
+#   is not deposited.
+#   What the RUNNABLE part duplicates: it is HAP1 saturation genome editing, which the comparative set
+#   already contains. It covers 38 codons of one exon, 276 SNVs - a rounding error next to a tiled ORF - and
+#   it is one replicate per arm.
+#   The three things it does still add. (1) A second, independent HAP1 SGE locus from a different submitting
+#   centre (Mayo Clinic), which is a genuine cross-lab reproducibility probe for the SGE branch of the
+#   pipeline rather than a new assay class. (2) TWO selective pressures on the same library: the deposit
+#   holds an untreated survival arm (E10NEW_D5/D20) and a cisplatin arm (E10NEW_Cis_D5/D20). No other member
+#   of the set gives you the same variants read out under two pressures in one deposit, and that is a cheap,
+#   clean test of whether deepmutscan's per-replicate anchor rescaling makes two differently-selected arms
+#   comparable. It is also the one piece of this deposit the paper does not describe, so a re-analysis would
+#   be reporting something new rather than reproducing a figure. (3) Clinical calibration of unusual quality
+#   on the gene level - mixture-model thresholds tied to case-control burden in BRIDGES/CARRIERS/CZECANCA,
+#   UK Biobank, gnomAD and All of Us with ORs of 2.7-4.9 for assay-damaging missense - which makes the gene
+#   a good benchmark even though the clinical calibration was done on the non-deposited screen, not on the
+#   SGE runs.
+#   What it would have added and does not: a PARP-inhibitor-selected, RMCE single-copy cDNA complementation
+#   screen in mouse embryonic stem cells. That system - murine ES host, Cre-mediated single-copy
+#   integration, drug-sensitivity selection, 6,718 missense variants across a coiled-coil and a WD40 beta-
+#   propeller, Enrich2 scoring with WT=0 / mean-nonsense=-1 - is absent from the set and is not reducible to
+#   yeast PCA, TileSeq complementation, bacterial growth or mammalian FACS. Its FASTQs were never deposited,
+#   so none of it is recoverable. If the set needs a mouse-ES drug-selection DMS, this paper is the right
+#   target to request raw data for, not to re-analyse as deposited.
+#
+# BLOCKERS:
+#   1. HARD BLOCKER - the sequenced construct is not published. --fasta is mandatory and the amplicon (PALB2
+#   exon 10 plus intronic flanks) has no published sequence, primers, length or coordinates; SRA records
+#   InsertSize 0. The user must either reconstruct it from GRCh38 NM_024675.4 exon-10 coordinates plus >=151
+#   nt of intronic flank, or recover it empirically by merging reads from SRR27881816. Until that exists,
+#   --reading_frame cannot be written either.
+#   2. --custom_codon_library must be generated, not read. Deterministic (WT codon + 9 single-nucleotide
+#   neighbours per codon, 38 rows) once the frame is fixed - but the designed "synonymous variants within
+#   the CRISPR target site to prevent re-cutting" are on every edited allele and the paper never says which
+#   codons they touch. Get them wrong and every read scores as a double mutant. The user would have to find
+#   the recurrent synonymous change empirically in the D5 reads.
+#   3. The paper's main dataset is unrecoverable. No reads exist for the six cDNA site-saturation libraries
+#   (6,718 missense, 339 nonsense, 49 synonymous, 6 and 3 biological replicates). Only Supplementary Data 1
+#   scores and a Source Data file. Separately, even with reads, a Ranomics designed library whose per-
+#   position codon identities are unpublished could not be declared as nnk/nns/nnh/nnn and no custom CSV
+#   could be written from the paper - so requesting the FASTQs would also require the library design file.
+#   4. No wildtype-role library. --error_correction wildtype is unavailable; the *_pUCSSMmu_lib runs are the
+#   mutant donor plasmid pool.
+#   5. Single replicate per arm, and the two arms (untreated, cisplatin) are different selective pressures,
+#   so they must be split into separate runs and there is no within-arm reproducibility.
+#   6. Amplicon length unknown, so mate overlap is unverified. 2 x 151 is almost certainly fine for a ~114
+#   nt window plus primers, but it is not stated; a >292 nt amplicon would make vsearch discard the pairs.
+#   Recorded caveat, checkable from the FASTQs.
+#   7. The authors' own availability sentence was never read. Every full-text render is truncated by a
+#   ~88-90k character fetch cap before the Data availability section and all six PDF routes failed (see
+#   accession_check item 10). The deposit picture is repository-side only. If the statement names a second
+#   accession for the cDNA screens, I would have missed it - though Europe PMC datalinks lists exactly one
+#   nucleotide deposit for this PMID, which argues strongly against one existing.
+#   8. Internal inconsistency in the paper on SGE timing: text "harvested 5 and 20 days later" versus Fig.
+#   4f legend "Cells were collected 9 days after transfection". The deposited sample names support the text.
+#   The cisplatin arm in the deposit has no described dose or duration at all.
+#   What the user would have to supply: the exon-10 amplicon FASTA (or permission to derive it from the
+#   reads), the identity of the PAM-blocking synonymous codon change, and a decision on whether to run the
+#   cisplatin arm at all.
+#
+
+# ==========================================================================
+#              MINED 23 Nov 2026 - THE MAIN-SCREENS ARM, AND A CORRECTED VERDICT
+# Full record, analyst + adversarial verifier: ../mined/X33_PALB2_main.md
+# The SGE arm above is unchanged. Everything below is about the SIX MAIN SCREENS.
+#
+# *** THE COMPATIBILITY VERDICT ON THE MAIN SCREENS WAS WRONG. They are not barcoded. ***
+#   Methods: "The variant containing region of the integrated human PALB2 cDNA was amplified from 100 ng
+#   genomic DNA ... primers specific for" each region. So what was sequenced is SIX TARGETED AMPLICONS
+#   of the integrated cDNA - direct read-out, exactly what deepmutscan is for. The construct is the RMCE
+#   vector pRNA-251-MCS-RMCE (TaconicArtemis) carrying human PALB2 cDNA under an EF1alpha promoter,
+#   single-copy RMCE into Trp53-KO / Palb2-KO mouse ES cells (which is why the runs are registered under
+#   Mus musculus).
+#   The amplicon ends are now FIXED from the published primers - that was what blocked --reading_frame.
+#   Per-library primers and frames: ref/X33_PALB2/main_screens/X33_PALB2_main_amplicon_primers.tsv and
+#   X33_PALB2_main_amplicons_frames.tsv. Reference-base tables: *_refbases_enriched.tsv, my_refbases.tsv.
+#
+# --fasta IS NOW CLOSED - RESOLVED 23 Nov 2026, 12:50, by the genomic-references thread.
+#   NM_024675.4 was spliced from hg38 chr16 (minus strand, 13 exons): 3,561 nt = 1,186 codons + stop,
+#   exactly the length the amplicon-frames table predicted. The six per-library references are at
+#   ref/X33_PALB2/main_screens/ beside the full CDS and a README.
+#   I re-verified all six myself rather than taking them on report: the CDS translates MDEPP...YHYS*
+#   with no internal stop, and EVERY per-library frame translates to exactly the PALB2 residues its
+#   header claims - 0 mismatches over all six.
+#   The verification gate built from the partial reference bases passed on all three checks, and the
+#   third is the one worth knowing: each of the 10 locus-specific primer parts has exactly ONE
+#   zero-mismatch match in the CDS at precisely the predicted coordinate, and the two marked NA have
+#   no CDS match at all - so the "these ends are vector" call was right, not a guess. Plus 3,090/3,090
+#   enriched reference bases and 359/359 published wild-type residues.
+#
+#   PER-LIBRARY PARAMETERS - one pipeline run each, against that library's own FASTA:
+#     library   fasta                                    reading_frame   PALB2 residues   mutagenised
+#     CC        ref/X33_PALB2/main_screens/X33_PALB2_CC.fa        1-210      1-70        p.9-p.43
+#     WD40-1    .../X33_PALB2_WD40-1.fa                           2-301    837-936       p.856-p.921
+#     WD40-2    .../X33_PALB2_WD40-2.fa                           1-285    909-1003      p.922-p.987
+#     WD40-3    .../X33_PALB2_WD40-3.fa                           3-317    972-1076      p.988-p.1053
+#     WD40-4    .../X33_PALB2_WD40-4.fa                           1-342   1025-1138      p.1054-p.1119
+#     WD40-5    .../X33_PALB2_WD40-5.fa                           1-252   1104-1187      p.1120-p.1186
+#   The five WD40 mutagenised windows tile p.856-p.1186 with no gap and no overlap.
+#
+# *** READ-OVERHANG TRAP ON CC AND WD40-5 - handle before running those two. ***
+#   Both libraries' amplicons extend ~20-23 nt into pRNA-251-MCS-RMCE vector that is not published, so
+#   their references stop short of where the reads start and end (CC at the 5' MCS: SacI+BamHI+SpeI;
+#   WD40-5 past the stop codon). Since the pipeline moved to bwa-mem3 with
+#   `ext.args3 = '--fast -L 100 -O 12,12 -B 3'` it no longer soft-clips, so a ~20 nt overhang is
+#   force-aligned as mismatches and the read looks like a multi-codon mutant, which library filtering
+#   then drops. Either hard-trim those two libraries' reads to the reference ends, or recover the
+#   missing flank from the first few thousand reads and extend the two FASTAs.
+#   WD40-1 to WD40-4 are complete primer to primer and need nothing.
+#   Same trap, same cause, in D18 BAP1 (244 nt insert) and in four of F06 CARD11's references.
+#
+# *** THE ANSWER TO THE STANDING "X33 PALB2 DESIGN FILES" ASK: THE SUPPLEMENTS DO NOT CONTAIN THEM. ***
+#   Both supplement directories were enumerated sheet by sheet. There is no per-position codon design
+#   table for the main screens. The Ranomics design for the CC library and the equivalent for the five
+#   WD40 libraries still have to be requested from the authors. So `custom_codon_library` for the main
+#   screens cannot be built from anything available, and the 1/2/3-nt split cannot be measured.
+#
+# error_correction FOR THE MAIN SCREENS: the stub's REASONING was inverted and must not be reused.
+#   It read: "One variant per clone, so a genuine two-codon allele does not exist in these libraries and
+#   the false_doubles estimator has nothing to fit." That is backwards. error_correction_false_doubles.R
+#   RELIES on there being no genuine two-codon alleles - it treats every observed two-codon variant as
+#   one true variant plus a sequencing error. One-variant-per-clone is the condition that makes the
+#   estimator VALID, not the condition that starves it. (The mirror image is X4/N02 KRAS, where designed
+#   doubles break it - ../CRITIQUE.md section 1.)
+#   BUT the second precondition cannot be checked: without the design table we do not know how far the
+#   designed codons sit from wild type, and the only codon-level design information published for this
+#   arm is 49 explicit synonymous variants, EVERY ONE of them a single-nucleotide change (45 at codon
+#   position 3, 4 at codon position 1, 0 at position 2). So leave the main screens' error_correction
+#   UNDECIDED pending the design table, and do not copy the SGE arm's `none` across without saying why.
+#   For the SGE arm `none` is now MEASURED and correct: 333 designed, 1nt 98.2%, 2nt 1.8%, 3nt 0.0%,
+#   syn 72, verdict INERT.
+#
+# find_syn_mutation.R TRAP: APPLIES to the main screens - all 49 designed synonymous controls are 1 nt,
+#   so preference 1 can never select one. Read synonymous_wt.txt and its counts after every run.
+#
+# RUN CENSUS, enumerated: CC 36, WD40-1 18, WD40-2 16, WD40-3 18, WD40-4 11, WD40-5 2, plus 6 Plasmid
+#   = 107 of the 130 runs in PRJNA1074372. The remaining 23 (all WD40-library-4 and -5) are listed in
+#   ref/X33_PALB2/PRJNA1074372_runs_not_yet_read.txt and still need enumerating.
+#   --fitness pairing: WD40-2's integration-1 lacks replicate 2; the other 8 (integration, replicate)
+#   pairs have both arms, so pairing survives there. Check each library before writing its samplesheet.
+#   avgLength across the enumerated runs is 456-597 (32 distinct values), matching this stub's own
+#   456-597 figure.
+#
+# PUBLISHED SCORES: 41467_2025_67252_MOESM3_ESM.xlsx, also copied at ref/X33_PALB2/supp_main/.
+#   MOESM7 is Supplementary Data 5, the ClinVar middle-region table, 2,006 variants, header at row 14.

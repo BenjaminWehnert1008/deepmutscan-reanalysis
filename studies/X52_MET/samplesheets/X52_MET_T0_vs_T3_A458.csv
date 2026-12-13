@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X52_MET_T0_vs_T3_A458,input,1,${READS}/SRR29861112_1.fastq.gz,${READS}/SRR29861112_2.fastq.gz
+X52_MET_T0_vs_T3_A458,input,2,${READS}/SRR29861050_1.fastq.gz,${READS}/SRR29861050_2.fastq.gz
+X52_MET_T0_vs_T3_A458,input,3,${READS}/SRR29860932_1.fastq.gz,${READS}/SRR29860932_2.fastq.gz
+X52_MET_T0_vs_T3_A458,output,2,${READS}/SRR29860906_1.fastq.gz,${READS}/SRR29860906_2.fastq.gz
+X52_MET_T0_vs_T3_A458,output,1,${READS}/SRR29861014_1.fastq.gz,${READS}/SRR29861014_2.fastq.gz
+X52_MET_T0_vs_T3_A458,output,3,${READS}/SRR29860894_1.fastq.gz,${READS}/SRR29860894_2.fastq.gz

@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+X25_SUMO1_tile1,input,1,${READS}/SRR5680627_1.fastq.gz,${READS}/SRR5680627_2.fastq.gz
+X25_SUMO1_tile1,input,2,${READS}/SRR5680624_1.fastq.gz,${READS}/SRR5680624_2.fastq.gz
+X25_SUMO1_tile1,output,1,${READS}/SRR5680625_1.fastq.gz,${READS}/SRR5680625_2.fastq.gz
+X25_SUMO1_tile1,output,2,${READS}/SRR5680630_1.fastq.gz,${READS}/SRR5680630_2.fastq.gz
+X25_SUMO1_tile1,wildtype,1,${READS}/SRR5680631_1.fastq.gz,${READS}/SRR5680631_2.fastq.gz

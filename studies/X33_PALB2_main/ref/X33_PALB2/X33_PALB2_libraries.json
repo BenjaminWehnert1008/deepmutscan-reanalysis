@@ -1,0 +1,80 @@
+[
+ {
+  "library": "CC-library",
+  "aa_start": 9,
+  "aa_end": 43,
+  "c_start": 25,
+  "c_end": 129,
+  "codons": 35,
+  "nt": 105,
+  "runs_enumerated": 36,
+  "replicate_pairs": 18,
+  "plasmid_run": "SRR27913758",
+  "samplesheet": "X33_PALB2_CC-library.csv"
+ },
+ {
+  "library": "WD40-library-1",
+  "aa_start": 856,
+  "aa_end": 921,
+  "c_start": 2566,
+  "c_end": 2763,
+  "codons": 66,
+  "nt": 198,
+  "runs_enumerated": 18,
+  "replicate_pairs": 9,
+  "plasmid_run": "SRR27913757",
+  "samplesheet": "X33_PALB2_WD40-library-1.csv"
+ },
+ {
+  "library": "WD40-library-2",
+  "aa_start": 922,
+  "aa_end": 987,
+  "c_start": 2764,
+  "c_end": 2961,
+  "codons": 66,
+  "nt": 198,
+  "runs_enumerated": 16,
+  "replicate_pairs": 8,
+  "plasmid_run": "SRR27913756",
+  "samplesheet": "X33_PALB2_WD40-library-2.csv"
+ },
+ {
+  "library": "WD40-library-3",
+  "aa_start": 988,
+  "aa_end": 1053,
+  "c_start": 2962,
+  "c_end": 3159,
+  "codons": 66,
+  "nt": 198,
+  "runs_enumerated": 18,
+  "replicate_pairs": 9,
+  "plasmid_run": "SRR27913755",
+  "samplesheet": "X33_PALB2_WD40-library-3.csv"
+ },
+ {
+  "library": "WD40-library-4",
+  "aa_start": 1054,
+  "aa_end": 1119,
+  "c_start": 3160,
+  "c_end": 3357,
+  "codons": 66,
+  "nt": 198,
+  "runs_enumerated": 11,
+  "replicate_pairs": 4,
+  "plasmid_run": "SRR27913754",
+  "samplesheet": "X33_PALB2_WD40-library-4.csv"
+ },
+ {
+  "library": "WD40-library-5",
+  "aa_start": 1120,
+  "aa_end": 1186,
+  "c_start": 3358,
+  "c_end": 3558,
+  "codons": 67,
+  "nt": 201,
+  "runs_enumerated": 2,
+  "replicate_pairs": 0,
+  "plasmid_run": "SRR27913753",
+  "samplesheet": "X33_PALB2_WD40-library-5.csv"
+ }
+]

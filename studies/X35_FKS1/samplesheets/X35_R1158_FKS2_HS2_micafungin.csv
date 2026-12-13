@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X35_R1158_FKS2_HS2_micafungin,input,1,${READS}/SRR29468667_1.fastq.gz,${READS}/SRR29468667_2.fastq.gz
+X35_R1158_FKS2_HS2_micafungin,output,1,${READS}/SRR29468701_1.fastq.gz,${READS}/SRR29468701_2.fastq.gz
+X35_R1158_FKS2_HS2_micafungin,input,2,${READS}/SRR29468666_1.fastq.gz,${READS}/SRR29468666_2.fastq.gz
+X35_R1158_FKS2_HS2_micafungin,output,2,${READS}/SRR29468700_1.fastq.gz,${READS}/SRR29468700_2.fastq.gz
+X35_R1158_FKS2_HS2_micafungin,input,3,${READS}/SRR29468665_1.fastq.gz,${READS}/SRR29468665_2.fastq.gz
+X35_R1158_FKS2_HS2_micafungin,output,3,${READS}/SRR29468699_1.fastq.gz,${READS}/SRR29468699_2.fastq.gz

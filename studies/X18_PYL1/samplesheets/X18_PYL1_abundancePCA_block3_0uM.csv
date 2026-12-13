@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X18_PYL1_abundancePCA_block3_0uM,input,3,${READS}/ERR15107447_1.fastq.gz,${READS}/ERR15107447_2.fastq.gz
+X18_PYL1_abundancePCA_block3_0uM,input,1,${READS}/ERR15107445_1.fastq.gz,${READS}/ERR15107445_2.fastq.gz
+X18_PYL1_abundancePCA_block3_0uM,input,2,${READS}/ERR15107446_1.fastq.gz,${READS}/ERR15107446_2.fastq.gz
+X18_PYL1_abundancePCA_block3_0uM,output,1,${READS}/ERR15107448_1.fastq.gz,${READS}/ERR15107448_2.fastq.gz
+X18_PYL1_abundancePCA_block3_0uM,output,3,${READS}/ERR15107450_1.fastq.gz,${READS}/ERR15107450_2.fastq.gz
+X18_PYL1_abundancePCA_block3_0uM,output,2,${READS}/ERR15107449_1.fastq.gz,${READS}/ERR15107449_2.fastq.gz

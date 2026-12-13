@@ -1,0 +1,7 @@
+type	replicate	original_sample_label	file1
+input	1	F3_T0_R1	SRR25930197_1.fastq.gz
+input	2	F3_T0_R2	SRR25930192_1.fastq.gz
+input	3	F3_T0_R3	SRR25930188_1.fastq.gz
+output	1	F3_DMSO_R1	SRR25930200_1.fastq.gz
+output	2	F3_DMSO_R2	SRR25930196_1.fastq.gz
+output	3	F3_DMSO_R3	SRR25930191_1.fastq.gz

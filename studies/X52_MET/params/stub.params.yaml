@@ -1,0 +1,321 @@
+# nf-core/deepmutscan params for X52 — Human MET receptor tyrosine kinase (UniProt P08581; MET cDNA RefSeq NM_000245 ci
+# MINED 23 Nov 2026: the --fasta blocker is CLOSED. See the block at the end of this file and mined/X52_MET.md.
+# Estevam GO, Linossi EM, Macdonald CB, Espinoza CA, Michaud JM, Coyote-Maestas W, Collisson EA, Jura N, Fraser JS. "Conserved regulatory motifs in the juxtamembrane domain and kinase N-lobe revealed th
+#
+# COMPATIBILITY / TRIAGE VERDICT: MEDIUM, and HIGH the moment one sentence is read. Gate 2 passes on a quoted sentence (861 bp amplicon, transposome-cleaved ~300 bp fragments, GATK AnalyzeSaturationMutagenesis - no barcodes). Gate 3 passes verified (ex14_scores.csv and met_scores.csv in the Fraser lab repository). Gate 1 passes for the LIBRARIES and the PLATFORM but is not yet pinned to THIS paper: PRJNA1136906 holds 105 PAIRED 2x
+#
+# Values below marked FILL_ME could not be set from published information.
+# Read the notes at the bottom before changing anything, and record every
+# change in the study's provenance.yaml.
+
+# =====================  ACCESSION CORRECTED 23 Nov 2026  =====================
+# An earlier pass recorded PRJNA1136906 for this study, taken from a companion paper's XML. That is a
+# real deposit but it is a DIFFERENT experiment. Both were checked directly against the NCBI SRA
+# runinfo service and DDBJ on 23 Nov 2026:
+#
+#   PRJNA993160 / SRP448315  <-- THIS PAPER. Released 2023-08-04. 46 runs, SRR25213301-SRR25213346,
+#     every one PAIRED + AMPLICON + PCR on Illumina NovaSeq 6000, avgLength 302 (= 2 x 151).
+#     Centre "UNIVERSITY OF CALIFORNIA, SAN FRANCISCO". One BioSample for all 46 (SAMN36381035,
+#     SampleName "Met kinase"), so LibraryName is the ONLY metadata that distinguishes libraries.
+#     This is the accession the paper's own data-availability statement cites.
+#
+#   PRJNA1136906 / SRP520508 - "Inhibitor-based deep mutational scanning of MET kinase", created
+#     2024-07-17, >=72 runs, LibraryNames (MET|Ex14)_R#T#_<drug>_S###_L003 across 11 inhibitors plus
+#     DMSO. Same lab, same platform, but a drug-resistance panel. Worth its own record in the set -
+#     it would be the only inhibitor-panel study - but it is not this one.
+#
+# ROLE MAPPING, now determined by the LibraryNames rather than guessed:
+#   pattern (MET|Ex|EX)[-_]IL3_R{1,2,3}T{1,2,3,4}
+#     MET = MET wild-type background; Ex / EX = MET deltaEx14 background  -> separate pipeline runs
+#     R1-R3 = replicate  -> `replicate` 1, 2, 3
+#     T1 = the true T0   -> type=input
+#     T2, T3, T4         -> type=output, each paired to the SAME replicate's T1
+#   type=wildtype: not available.
+#   46 of an expected 48 runs are present; MET_IL3_R3T3 and Ex_IL3_R2T3 are absent, so those two
+#   background x replicate arms are short one timepoint. Drop them rather than re-pairing across
+#   replicates.
+#
+# SETTLE THIS BEFORE BUILDING THE SAMPLESHEET: every R#T# occurs TWICE, once with an underscore
+# (MET_IL3_R2T4, 56.4 M spots) and once with a hyphen (MET-IL3_R2T4, 26.9 M spots). The amplicon is
+# 861 bp and the reads are 2 x 151, so two amplicons or two tiles is the likelier reading than a
+# resequencing pair - but depth alone cannot tell them apart. Align one `_` run and one `-` run to the
+# reference and compare the covered intervals. If they are tiles, they are separate samples with
+# their own references; if they are resequencing, concatenate the R1s and the R2s. Concatenating two
+# tiles would silently merge non-overlapping windows, and calling one tile a replicate would be worse.
+#
+# Note the LibraryName prefixes are inconsistent in the deposit itself (Ex, EX, Ex-, MET, MET-, and
+# one "MET-IL3R2T3" with no underscore at all), so parse them case-insensitively and tolerate the
+# missing separator.
+# ============================================================================
+
+input: ./samplesheet.csv          # build from the ROLE MAPPING note
+outdir: ./results
+fasta: ./ref/X52_MET_refs/X52_MET_construct.fa   # RESOLVED 23 Nov 2026 - 1,190 nt, see the MINED block
+reading_frame: "122-982"          # RESOLVED - 861 nt, 287 codons = MET 1059-1345; add 1058 to a codon index
+mutagenesis_type: custom
+custom_codon_library: ./ref/X52_MET_refs/codon_libraries/X52_MET_codons.csv   # 287 positions; provenance caveat in the MINED block
+error_correction: false_doubles   # CHANGED 23 Nov 2026 - measured INFORMATIVE on the real reference, see the MINED block
+fitness: true
+min_counts: 10
+dimsum: true                      # estimator comparison; drop if not wanted
+mutscan: true
+# pdb: ./ref/structure.pdb        # only with a structure matching the ORF
+
+# =====================  NOTES FROM THE PROFILING PASS  =====================
+# RAW DATA:
+#   PARTIALLY RESOLVED, and the distinction matters. FOUND: NCBI SRA BioProject PRJNA1136906 (SRA study
+#   SRP520508, submission SRA1926243, center UNIVERSITY OF CALIFORNIA SAN FRANCISCO, loaded 2024-07-17,
+#   released 2025-02-01) - 105 runs, all PAIRED, all NovaSeq 6000, all avgLength 302, SampleName
+#   'MET_inhibitors'. It is cited inside the COMPANION paper's (eLife RP101882) Enrich2 scoring methods, not
+#   in X52's own text. Its library names are exactly this study's design:
+#   {MET|Ex14}_R{1,2,3}T{0,1,2,3}_{arm}, e.g. MET_R3T0_S101_L003 and Ex14_R2T0_S175 (the T0 pre-selection
+#   libraries) and MET_R2T3_DMSO_S89_L003, Ex14_R1T3_Crizo_S164 etc. NOT RESOLVED: whether the specific
+#   IL-3-withdrawal-vs-IL-3-control runs behind X52's own figures are in this BioProject. No library name
+#   contains an IL3 token; every named arm is DMSO or one of 11 inhibitors (Crizo, Cabo, Camp, Tepo, Tiv,
+#   Savo, Glu, Gle, Mere, NVP, A458), and the sample name for the whole project is 'MET_inhibitors'. So
+#   X52's reads are either the DMSO arm of this deposit (plausible: the companion selections are also run
+#   without IL-3, and the companion methods state the 2024 libraries were reused) or a separate, possibly
+#   undeposited set.
+#
+# ACCESSION CHECK:
+#   What I queried and what came back.
+#   (1) https://trace.ncbi.nlm.nih.gov/Traces/sra-db-be/runinfo?acc=PRJNA1136906 - THE decisive call. 105
+#   run rows, SRR29860893-SRR29860997, every row LibraryLayout=PAIRED, avgLength=302, Platform=ILLUMINA,
+#   Model=Illumina NovaSeq 6000, SampleName=MET_inhibitors, ScientificName=Homo sapiens, center UCSF,
+#   SRAStudy SRP520508, release 2025-02-01. Spots per run 4.3M-231M (median ~20M). Library names decode to
+#   construct x replicate x timepoint x arm as quoted in `accession`, including the T0 libraries
+#   MET_R3T0_S101_L003 and Ex14_R2T0_S175.
+#   (2) Where PRJNA1136906 came from: https://cdn.elifesciences.org/articles/101882/elife-101882-v1.xml (the
+#   companion paper's JATS XML), Methods 4-6-1 (Enrich2 scoring), verbatim "NCBI SRA BioProject
+#   PRJNA1136906". The XML's text is truncated at 100,054 characters, before the Data availability section,
+#   so I could not read the statement that would say which runs the accession covers.
+#   (3) X52's own data availability statement could NOT be read from this container.
+#   https://elifesciences.org/articles/91619 and .../91619.pdf both return the eLife JavaScript challenge;
+#   https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11398868/fullTextXML returned server_error twice;
+#   https://europepmc.org/article/MED/39268701 client_error;
+#   https://cdn.elifesciences.org/preprints/91619/elife-preprint-91619-v1.xml came back as binary;
+#   https://cdn.elifesciences.org/articles/91619/elife-91619-v1.xml does fetch but its text is 95,334
+#   characters and ends mid-sentence inside Methods 4-7, i.e. before the back matter; elife-91619-v2.xml
+#   does not exist. The bioRxiv v2 full text (read in full) has no data-availability statement and names no
+#   accession at all.
+#   (4) ENA portal API: unusable in this pass. Seven free-text study searches (study_title containing GPR68,
+#   lamin, TPR-MET, MET receptor, in several URL forms) all returned RATE_LIMIT_EXCEEDED from the target
+#   over ~25 minutes. Per the brief that is 'not fetchable from here', never 'absent'. The query to re-run
+#   from outside: https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1136906&result=read_run&fie
+#   lds=run_accession,library_name,sample_title,library_layout,read_count,fastq_ftp,instrument_model&format=
+#   tsv - sample_title there should say whether any run is an IL-3 arm.
+#   (5) Score tables: https://raw.githubusercontent.com/fraser-lab/MET_KinaseDomain_DMS/main/README.md -
+#   read; it deposits ex14_scores.csv (WT MET ICD scores) and met_scores.csv (exon-14-skipped scores) plus
+#   Met_V2.Rmd, MET_DMS_analysis_plots.R, dms_analysis_utilities.R. I grepped all three scripts for
+#   SRA/PRJNA/fastq/BioProject - nothing; the scripts read only the two CSVs. No other MET repository exists
+#   under fraser-lab or the platform account (probed MET_TKI_DMS, MET_DMS, odcambc/MET_processing and
+#   others; all 404).
+#   (6) https://www.biorxiv.org/content/10.1101/2024.07.16.603579v2.full - the companion study's preprint,
+#   read directly. It too cites PRJNA1136906 ONLY inside the Enrich2 scoring section, with no data-
+#   availability statement, and it never names Estevam et al. 2024 / eLife 91619 as the source of the
+#   deposited reads (it calls it only "our previously published library" / ref [32]). So no text anywhere
+#   states what PRJNA1136906 covers; the only positive evidence is the deposit's own library names, which DO
+#   include T0 pre-selection libraries for both constructs (MET_R3T0_S101_L003, Ex14_R2T0_S175) and DMSO
+#   arms, and contain no IL-3 token.
+#
+# READ LAYOUT:
+#   PAIRED, 2 x 151 bp, NovaSeq 6000. The paper says only "paired-end sequenced (SP300) on two lanes of a
+#   NovaSeq6000" and never states a read length; I settled it arithmetically against the repository: SRA
+#   runinfo for the companion deposit PRJNA1136906 reports avgLength = 302 on all 105 runs, and per the
+#   brief's rule avgLength is the summed spot length, so 302 = 2 x 151. Merge geometry: ~300 bp tagmented
+#   fragments against 2 x 151 cycles is the staggered case that conf/modules.config's
+#   --fastq_allowmergestagger --fastq_minovlen 10 handles, so it is explicitly NOT a risk; but because the
+#   amplicon is tagmented rather than read end-to-end, per-position depth is set by the fragment-size
+#   distribution, as for X22 OCT1.
+#
+# ROLE MAPPING:
+#   Clean, and this is X52's best feature: it has a true T0, which X40 EGFR - the set's only other Ba/F3
+#   kinase selection - does not. One pipeline run per (construct, arm), replicates matched by number:
+#   RUN 1, TPR-MET: input = MET_R1T0 / MET_R2T0 / MET_R3T0 (SRR29860932 is MET_R3T0_S101_L003; the R1 and R2
+#   T0 runs are in the same BioProject), output = the matched T3 of the arm being scored, e.g.
+#   MET_R2T3_DMSO_S89 (SRR29860902).
+#   RUN 2, TPR-MET(delta-Ex14): input = Ex14_R*T0 (SRR29860923 is Ex14_R2T0_S175), output = the matched Ex14
+#   T3 of that arm.
+#   There is no `wildtype` role - no unmutagenised template library was sequenced. Treat one timepoint pair
+#   per run (runbook 3.7): T0 vs T1, T0 vs T2, T0 vs T3 as separate runs, not three outputs in one. If the
+#   IL-3-control-arm runs turn out to be deposited, the IL-3 arm is the better `output` denominator for a
+#   MET-function map and the DMSO/no-IL-3 arm for the selection map.
+#
+# REFERENCE (--fasta):
+#   DERIVABLE BUT NOT YET IN HAND. The sequenced construct is the 861 bp MluI-MfeI insert (MET codons
+#   1059-1345) inside the TPR-MET MSCV vector (MSCV = Addgene #68469; pUC19 #50005 was the cloning
+#   intermediate), so the flanks are TPR-fusion and vector sequence, not MET sequence - which means the
+#   canonical MET CDS alone is NOT a valid reference. Routes, in the brief's order: (1) the authors'
+#   repository holds only score CSVs and plotting code, so route 1 fails for X52 - but the companion study
+#   (eLife RP101882) was processed with the same pipeline and its config may carry the reference FASTA; ask
+#   for it. (2) No MaveDB record found. (3) Addgene #68469 is the empty MSCV backbone and needs an account
+#   for the sequence (brief rule 5: do not read a map PNG). Concretely: ask Fraser/Estevam for the reference
+#   FASTA + ORF coordinates used in their snakemake config. Note that for a tagmented amplicon the flanks
+#   need only cover the amplification primers' footprints, not a full read length, because no read extends
+#   past the amplicon.
+#
+# READING FRAME:
+#   The 861 nt window corresponding to MET codons 1059-1345, stated as 1-based inclusive coordinates WITHIN
+#   the construct FASTA above; 861 is divisible by 3 and 861/3 = 287 positions, which matches the design
+#   exactly. The numeric start cannot be given until the construct FASTA exists. Record the offset: pipeline
+#   codon 1 = MET residue 1059, so add 1058 to every pipeline position before joining to the published
+#   scores (and note the delta-Ex14 construct deletes residues 963-1009, which is outside the mutagenised
+#   window, so the numbering of the window is the same in both constructs).
+#
+# MUTAGENESIS TYPE:
+#   custom (+ --custom_codon_library). A Twist designed-oligo library with one chosen codon per amino acid;
+#   NNK/NNS/NNN are all wrong. The fill-in sublibraries (positions 1194 and 1278, and the 24 stops) were
+#   made by inverse PCR with one primer per variant, which is still a designed, enumerable set.
+#
+# CUSTOM CODON LIBRARY:
+#   MUST BE GENERATED - no designed-variant table is deposited. Build it as a per-position CSV for positions
+#   1059-1345 from the Twist design: one mammalian high-usage codon per amino acid, plus the WT codon
+#   (synonymous control) at each position, plus a stop codon at the 24 stop positions. The authors' codon
+#   table is the missing artefact; without it the codon choices would have to be reverse-engineered from the
+#   variant names in met_scores.csv / ex14_scores.csv, which gives amino acids and not codons. Ask for the
+#   Twist design file.
+#
+# ERROR CORRECTION:
+#   none. There is no sequenced unmutagenised template library, so `wildtype` is unavailable; the library is
+#   programmed rather than degenerate, so `false_doubles` cannot engage (CRITIQUE.md section 1: the
+#   estimator needs candidates with varying_bases >= 3 and varying_codons == 2, which only a degenerate-
+#   codon design produces). Note the authors did their own merge-based error reduction with BBMerge, so a
+#   `none` run is not naive by comparison.
+#
+# FITNESS AND SCALING:
+#   --fitness on. Synonymous WT controls exist at every position and 24 premature stops exist, so both
+#   anchors of the rescaling are present - better anchored than most of the set. The published quantity is
+#   an Enrich2 weighted-least-squares score with wild-type normalisation over the T0-T3 series, so a
+#   deepmutscan two-sample run is a timepoint-pair slice of it, not the same statistic; say so when
+#   correlating.
+#
+# OTHER PARAMETERS / CONCRETE VALUES:
+#   No indel arm, so nothing is lost to indel discarding (unlike X53/X54/X55). --min_counts default 10 is
+#   comfortable at 4-231 M spots per run (median ~20 M for a 287 x 20 = ~5,700-variant library). --dimsum
+#   and --mutscan can both be added for the estimator comparison. --pdb is available and unusually well
+#   supported (the paper maps onto 3R7O, 2G15, 5HTI, 3DKC, 3Q6W, 4IWD, 3PLS, 5U6B, 4XLV, 4IBM, 1PKG, 1T45,
+#   2QO9, 2IVT, 2IVS, 5UAB), but per runbook 3.12 the structure must be renumbered by the +1058 offset or
+#   --pdb must be dropped.
+#
+# LIBRARY DESIGN:
+#   Programmed designed-oligo library (NOT degenerate). Twist Bioscience synthesised one 96-well array per
+#   position - each well holding all variants for that position - using one mammalian high-usage codon per
+#   amino acid; 50 ng lyophilised per well. Twist did not make positions 1194 and 1278 or the premature
+#   stops, so those were built as separate inverse-PCR "fill-in" sublibraries (one forward primer per
+#   variant, single reverse primer) and pooled equimolarly. Content: all missense at 1059-1345 (>99%
+#   recovered), one WT-synonymous control per position, and premature stops every eleventh position (24 in
+#   total). Cloned into MSCV by MluI-HF/MfeI-HF excision and ligation. Synonymous controls exist at every
+#   position, so deepmutscan's synonymous wild-type proxy is available, and the 24 stops give a lower
+#   anchor.
+#
+# PUBLISHED SCORES:
+#   YES - gate 3 passes, verified in the repository rather than the paper. https://github.com/fraser-
+#   lab/MET_KinaseDomain_DMS deposits ex14_scores.csv (described in the README as "Wild type MET ICD
+#   scores") and met_scores.csv ("Exon 14 skipped MET ICD scores") - note the README's labels are crossed
+#   relative to the file names, so check which is which before joining - together with the analysis code
+#   that produced the paper's heatmaps (Met_V2.Rmd, MET_DMS_analysis_plots.R, dms_analysis_utilities.R). The
+#   companion TKI paper adds per-inhibitor scores.
+#
+# NORMALISATION / COMPARABILITY:
+#   Enrich2, weighted least squares over the timepoint series, wild-type normalised; the per-position
+#   synonymous WT controls are the neutral reference and the 24 premature stops the dead reference.
+#   Upstream: FastQC/MultiQC, BBDuk adapter+contaminant removal, BBMerge overlap-based error correction,
+#   BBMap alignment, GATK AnalyzeSaturationMutagenesis counting - all in a snakemake pipeline.
+#
+# CLINICAL LABELS:
+#   No ClinVar-style labelled set and no ROC/AUROC. The clinical anchor is oncology-somatic: exon-14
+#   skipping is a recurrent lung-adenocarcinoma driver, the window contains the kinase hinge and activation
+#   loop, and the companion study maps resistance to 11 clinical MET inhibitors. So X52 cannot test
+#   manuscript claim 3, but it is strong evidence for claims 1 and 2.
+#
+# WHAT IT ADDS TO THE SET:
+#   This one genuinely adds breadth, on two axes that CRITIQUE.md calls scarce.
+#   1. LAB: the Fraser lab (with Jura) is a new senior lab for the set. Caveat stated honestly: it is the
+#   same institution and the same method family (Nextera XT tagmentation -> GATK ASM -> Enrich2) as the
+#   Coyote-Maestas/Manglik platform, and Macdonald and Coyote-Maestas are co-authors here, so it adds a lab
+#   but not a method.
+#   2. THE X40 COMPARISON, which is the real argument. The set has no receptor tyrosine kinase other than
+#   X40 EGFR, and X52 is the matched partner: the SAME selection platform (Ba/F3, IL-3 withdrawal, MOI ~0.1,
+#   pooled proliferation) applied to a different RTK, with a DIFFERENT library chemistry (Twist designed
+#   oligos + tagmentation here vs Bloom-lab NNN codon-tiling primers + UMI subamplicons there) and a
+#   DIFFERENT analysis stack (Enrich2 vs none published). That makes the pair a clean test of whether the
+#   pipeline's answer depends on library chemistry rather than on biology, which is exactly manuscript claim
+#   2's honest, v1-compatible form.
+#   3. It FIXES X40's blocker at the platform level: X40's dossier records that no pre-selection library was
+#   deposited, so its only usable `input` is the DMSO arm after 14 days of IL-3 withdrawal. X52 has true T0
+#   libraries (MET_R*T0, Ex14_R*T0) in the same BioProject as its selected arms, so the Ba/F3 platform can
+#   be run properly at least once in the set.
+#   4. Two constructs of one gene (TPR-MET vs TPR-MET delta-Ex14) differing by a 47-residue juxtamembrane
+#   deletion, screened in parallel with the same library - an isogenic background comparison nothing else in
+#   the set offers.
+#   5. It is a mammalian growth selection with a true T0 and no indel arm, no barcodes and both fitness
+#   anchors present; structurally it is one of the cleanest fits to deepmutscan v1 in the whole set.
+#
+# BLOCKERS:
+#   1. WHICH RUNS BELONG TO X52. One action: read the Data availability statement of eLife 13:RP91619
+#   (elifesciences.org/articles/91619, JavaScript-gated from this container; PMC11398868 is also an option
+#   outside it) - or run https://www.ebi.ac.uk/ena/portal/api/filereport?accession=PRJNA1136906&result=read_
+#   run&fields=run_accession,library_name,sample_title,library_layout,read_count,instrument_model&format=tsv
+#   and read sample_title for an IL-3 arm. If X52's own arms are absent, email Gabriella O. Estevam / James
+#   S. Fraser (UCSF) for the IL-3-withdrawal and IL-3-control FASTQs.
+#   2. THE CONSTRUCT FASTA. Specifically: the TPR-MET and TPR-MET(delta-Ex14) MSCV construct sequences, or
+#   just the 861 bp insert plus its vector flanks, with ORF coordinates - i.e. the reference FASTA from the
+#   authors' snakemake config. Not in the deposited repository (which holds only score CSVs and plotting
+#   code) and not derivable from MET's CDS, because the flanks are TPR/vector.
+#   3. THE TWIST CODON TABLE for --custom_codon_library: the per-position designed-codon list for positions
+#   1059-1345 (one mammalian high-usage codon per amino acid), plus the fill-in designs for positions 1194
+#   and 1278 and the 24 stop positions.
+#   4. WHICH SCORE FILE IS WHICH: the repository README labels ex14_scores.csv as "Wild type MET ICD scores"
+#   and met_scores.csv as "Exon 14 skipped MET ICD scores" - the labels and the file names contradict each
+#   other, so confirm the mapping before correlating.
+#
+
+# ==========================================================================
+#            MINED FROM THE SUPPLEMENT BUNDLE + CONTAINER SWEEP, 23 Nov 2026
+# Two-stage pass: one analyst mined the six eLife 91619 zips, then an adversarial verifier
+# re-opened every file. Full record, both halves: ../mined/X52_MET.md
+#
+# THE REFERENCE BLOCKER IS CLOSED, AND NOT FROM THE SUPPLEMENT.
+#   The six supplement zips contain no sequence at all - that part of the analyst's report held up.
+#   The verifier then found the construct already on this container: the Fraser-lab repo clone's
+#   refs.fasta carries six records, and `Met_ref` is 1,190 nt. I re-checked it myself end to end:
+#     - nt 122-982 = 861 nt, divisible by 3, 287 codons, no internal stop
+#     - its translation is BYTE-IDENTICAL to the authors' own Met_wt.fasta `Met_WT` (287 aa),
+#       0 mismatches - so the frame, the strand and the offset are all fixed by the authors' own file
+#     - md5 of the 1,190 nt: d98a39a4c34f6e27bcafa3781514f00d
+#   Placed at ref/X52_MET_refs/X52_MET_construct.fa with the provenance in its header.
+#   5' flank 121 nt (29 fusion codons + native MET 1048-1058), 3' flank 208 nt - ample for --min_flank.
+#   *** The standing ask to Benni for "MET reference FASTA + ORF coordinates" is therefore WITHDRAWN. ***
+#
+# OFFSET: pipeline codon index + 1058 = MET residue. Pipeline codon 1 = MET 1059; codon 287 = MET 1345.
+#
+# CODON LIBRARY, with a provenance caveat the verifier is right about.
+#   The CSV at ref/X52_MET_refs/codon_libraries/X52_MET_codons.csv is well formed (header
+#   "Position,Codons", 287 contiguous frame-relative positions, 20 codons per position and 21 where a
+#   stop was designed). Its source is the `highfreqtable` dict in the authors' MET_KD_fill_in_library.py.
+#   CAVEAT: that dict is DEFINED at line 59 and referenced nowhere else in the file, so it is a
+#   plausible but unconfirmed statement of the ordered codons. Treat the CSV as provisional and say so
+#   in provenance.yaml. A `nnn` run is the obvious control if the custom library looks wrong.
+#
+# error_correction CHANGED none -> false_doubles, on a measurement that was impossible before.
+#   With the real reference in hand the project helper now runs over all 287 positions:
+#     5,662 designed codons   1 nt 14.2%   2 nt 42.4%   3 nt 43.5%   designed synonymous 184   INFORMATIVE
+#   (The analyst could only reach a 19-codon fragment and got 15.0/41.0/44.0 on 373 codons - same answer,
+#   1.5% of the evidence.) 85.9% of designed codons sit 2-3 nt from WT, so the 2+1 / 3+1 shapes the
+#   estimator fits on are abundant, and nothing here is a designed multi-codon library.
+#   `wildtype` stays unavailable: no unmutagenised template library was sequenced.
+#
+# find_syn_mutation.R TRAP: APPLIES. The published tables carry 273 synonymous rows per construct, but
+#   measured against the real reference the DESIGNED synonymous set is 184, and the 1-nt members of it
+#   cannot win preference 1. Read synonymous_wt.txt and its counts after every run and renormalise
+#   against the designed controls downstream. See ../CRITIQUE.md section 11.2.
+#
+# STILL OPEN (all soft; none blocks a run)
+#   1. Which deposited runs are the two selection arms (IL-3 withdrawal vs not) versus the two NovaSeq
+#      lanes. 48 = 24 (construct, replicate, timepoint) x 2 separator variants fits either reading, so
+#      the arithmetic cannot decide it; the run names must be read once the FASTQs are pulled.
+#   2. The identity of the designed synonymous codon position by position (273 published vs 184 designed).
+#   3. The MET 1153 / 1155 stop discrepancy: the design script puts stops on an every-12th-codon grid
+#      (MET 1155) but the published tables show the stop at 1153.
+#   4. Published scores, located only, not correlated: met_scores.csv (5,644 variants) and
+#      ex14_scores.csv in the Fraser-lab repo clone; join on MET residue = codon index + 1058.

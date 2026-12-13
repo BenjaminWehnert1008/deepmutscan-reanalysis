@@ -1,0 +1,6 @@
+type	replicate	original_sample_label	file1
+input	2	BRCA1_lig4_Exon2_Rep2_Day5	SRR7525826_1.fastq.gz
+input	1	BRCA1_lig4_Exon2_Rep1_Day5	SRR7525823_1.fastq.gz
+output	1	BRCA1_lig4_Exon2_Rep1_Day11	SRR7525822_1.fastq.gz
+output	2	BRCA1_lig4_Exon2_Rep2_Day11	SRR7525825_1.fastq.gz
+wildtype	1	BRCA1_lig4_Exon2_negControl_sgRNA	SRR7525821_1.fastq.gz

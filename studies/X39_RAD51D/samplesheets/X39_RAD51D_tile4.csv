@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X39_RAD51D_tile4,input,1,${READS}/SRR36329823_1.fastq.gz,${READS}/SRR36329823_2.fastq.gz
+X39_RAD51D_tile4,input,2,${READS}/SRR36329821_1.fastq.gz,${READS}/SRR36329821_2.fastq.gz
+X39_RAD51D_tile4,input,3,${READS}/SRR36329819_1.fastq.gz,${READS}/SRR36329819_2.fastq.gz
+X39_RAD51D_tile4,output,1,${READS}/SRR36329822_1.fastq.gz,${READS}/SRR36329822_2.fastq.gz
+X39_RAD51D_tile4,output,2,${READS}/SRR36329820_1.fastq.gz,${READS}/SRR36329820_2.fastq.gz
+X39_RAD51D_tile4,output,3,${READS}/SRR36329818_1.fastq.gz,${READS}/SRR36329818_2.fastq.gz
