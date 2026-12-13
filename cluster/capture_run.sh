@@ -23,7 +23,7 @@ newest() { ls -1t $1 2>/dev/null | head -1; }
 f=$(newest "${PI}/params_*.json");          [[ -n "$f" ]] && cp "$f" "${REC}/params.json"
 f=$(newest "${PI}/execution_trace_*.txt");  [[ -n "$f" ]] && cp "$f" "${REC}/execution_trace.txt"
 f=$(newest "${PI}/*software*versions*.yml"); [[ -n "$f" ]] && cp "$f" "${REC}/software_versions.yml"
-[[ -s "${RUN_DIR}/ro-crate-metadata.json" ]] && cp "${RUN_DIR}/ro-crate-metadata.json" "${REC}/"
+[[ -s "${RUN_DIR}/bco.json" ]] && cp "${RUN_DIR}/bco.json" "${REC}/"
 
 # 2. Inputs as launched, with local paths turned back into the repository's placeholders.
 if [[ -s "${RUN_DIR}/inputs/samplesheet.csv" ]]; then
@@ -39,7 +39,7 @@ fi
   | sed "s|${STATE_DIR}|\${STATE_DIR}|g" > "${REC}/nextflow_attempts.tsv"
 last_cmd="$(tail -1 "${REC}/nextflow_attempts.tsv" | cut -f7)"
 last_session="$(tail -1 "${REC}/nextflow_attempts.tsv" | cut -f6)"
-last_revid="$(tail -1 "${REC}/nextflow_attempts.tsv" | cut -f5)"
+last_revid="$(tail -1 "${REC}/nextflow_attempts.tsv" | cut -f5 | tr -d '[:space:]')"
 
 # 4. Resources as Slurm accounted them.
 SACCT=""
@@ -95,7 +95,7 @@ q() { printf '"%s"' "$(printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g')"; }
   echo "job_ended: $(q "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"
   echo "slurm_job_id: $(q "${SLURM_JOB_ID:-}")"
   echo "host: $(q "$(hostname)")"
-  echo "slurm_accounting: $(q "${SACCT}")   # Elapsed|TotalCPU|MaxRSS|AllocCPUS"
+  echo "slurm_accounting: $(q "${SACCT}")   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)"
   echo "outdir_bytes: $(cat "${REC}/.outdir_bytes" 2>/dev/null || echo null)"
   echo "zenodo: null   # filled in when the outputs are archived"
 } > "${REC}/run.yaml"

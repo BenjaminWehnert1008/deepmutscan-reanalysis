@@ -35,7 +35,7 @@ if [[ "${avail_gb}" -lt "${MIN_TMP_GB}" ]]; then
 fi
 
 cd "${RUN_DIR}"
-export PROV_FILE="${RUN_DIR}/ro-crate-metadata.json"   # nf-prov output, read by capture_run.sh
+export PROV_FILE="${RUN_DIR}/bco.json"   # nf-prov output (BioCompute Object), read by capture_run.sh
 if [[ "${PARAMS}" == "test" ]]; then
   # Built-in small test (GID1A subsample from nf-core/test-datasets); only the outdir comes from us.
   PROFILE="test,singularity"

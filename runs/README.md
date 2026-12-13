@@ -15,7 +15,7 @@ Arms: `fd` (error_correction false_doubles), `none`, `wildtype`, `sens-<what>`, 
 | `samplesheet.csv` | As launched, read paths turned back into `${READS}` |
 | `software_versions.yml` | `pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml` |
 | `execution_trace.txt` | Nextflow trace: per-task CPU, memory, time |
-| `ro-crate-metadata.json` | Workflow Run RO-Crate from nf-prov |
+| `bco.json` | BioCompute Object from nf-prov (a Workflow Run RO-Crate once nf-prov can render one for this pipeline; see `cluster/provenance.config`) |
 | `nextflow_attempts.tsv` | Every launch attempt in this run's folder (resumes included) |
 | `outputs.sha256` | SHA-256 of every output file; the files themselves are archived on Zenodo |
 | `tables/` | Gzipped copies of the tables the figures use: fitness_estimation.tsv, raw and corrected filtered counts, seq_error_rate.csv, fdm_rates*.csv, error spectra and signatures |
