@@ -28,6 +28,7 @@ if [[ "${1:-}" == "--test" ]]; then
 else
   [[ $# -ge 4 ]] || { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 1; }
   STUDY="$1"; SHEET="$2"; PARAMS_REL="$3"; ARM="$4"; shift 4
+  PARAMS=""   # set to the rendered params file below
   [[ "${ARM}" =~ ^[A-Za-z0-9-]+$ ]] || die "arm may only contain letters, digits and -"
   SD="${REPO_DIR}/studies/${STUDY}"
   [[ -s "${SD}/samplesheets/${SHEET}" ]] || die "no samplesheet ${SD}/samplesheets/${SHEET}"
