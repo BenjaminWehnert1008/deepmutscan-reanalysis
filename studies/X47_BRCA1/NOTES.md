@@ -19,3 +19,16 @@
     "mismatch" share comes from unedited reads); left as patched. x6a, x10a: nothing above 0.2%.
   - **BRCA1x3 is left out of this round:** 123 G>C is carried by 53% of SNV reads and there is no
     negative-control library to decide it.
+
+## 2026-12-15 (later): the read-based correction above was WRONG for X47; X47 held back
+
+- The rerun of BRCA1x17_HAP1_D5_vs_D14 on the "corrected" reference showed that only ~1% of HAP1 reads are
+  HDR-edited, and those carry 105 C - so the Supp. Table 6 edit c.5097G>C was right. With HDR this low, the
+  "share among reads with another change" metric is dominated by sequencing errors on unedited reads and
+  measures the genome, not the edit. All X47 reference changes of 90930ed are reverted to the 23 Nov
+  references; observed_fixed_edits.tsv is removed.
+- Even among HDR (105 C) reads, stop codons barely deplete from D5 to D14 (rep1 0.31% -> 0.29%), and the
+  "wildtype" library carries 4.5% stops among its HDR reads. **Sample roles must be checked against the
+  paper before X47 is run.** No X47 params exist until then (make_params.py refuses).
+- A better edit test for low-HDR SGE data: compare a candidate between reads that carry a programmed
+  codon-library variant and unedited reads, or use the plasmid library if deposited.

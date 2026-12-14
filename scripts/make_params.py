@@ -88,13 +88,12 @@ def sheet_rules(study):
                       "custom_codon_library": "./ref/D20_VHL_refs/codon_libraries/D20_VHL_%s_codons.csv" % a}
         return out
     if study == "X47_BRCA1":
+        sys.exit("X47_BRCA1 is held back (NOTES.md 15 Dec): sample roles and fixed edits unverified")
         # ref/X47_BRCA1_refs/X47_BRCA1_regions.json (amplicon -> fasta, reading_frame); sheet X47_<amplicon>_...
         t = {r["amplicon"]: r for r in json.load(io.open(os.path.join(sd, "ref/X47_BRCA1_refs/X47_BRCA1_regions.json")))}
         out = {}
         for s in sheets:
             a = s.split("_")[1]
-            if a == "BRCA1x3":
-                continue   # fixed edit at 123 carried by only 53% of SNV reads, no wildtype library (NOTES.md 15 Dec)
             if a not in t:
                 continue   # no reference built for this target (non-coding or unresolved); see NOTES.md
             out[s] = {"fasta": "./ref/X47_BRCA1_refs/" + t[a]["fasta"], "reading_frame": t[a]["reading_frame"],
