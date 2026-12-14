@@ -7,4 +7,4 @@ mutagenesis_type: nnn
 fitness: true
 min_counts: 10
 dimsum: true
-mutscan: true
+mutscan: false   # rule 5: one replicate in this sheet

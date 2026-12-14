@@ -12,3 +12,19 @@
   its defaults (max_FDdist 40, min_FDdist 13, method eb, pooling all). Recorded before any
   correlation of these runs was looked at (runbook rule 3).
 - Reading frames per sheet: see the source named in `scripts/make_params.py`.
+
+## 2026-12-14: mutscan off (one replicate per sheet)
+
+- First submission (inputs commit `a407468`): all 35 runs that finished failed in `RUN_MUTSCAN`
+  ("contrasts can be applied only to factors with 2 or more levels"). Every sheet here has one
+  input and one output replicate, and the pinned pipeline's mutscan step fits a replicate
+  blocking factor. Their records stay in `runs/` as failed runs.
+- `scripts/make_params.py` rule 5 now writes `mutscan: false` for single-replicate sheets; nothing
+  else changed. Decided from the error alone, before any fitness of these runs was looked at.
+- The counts of that failed attempt (base_qual 40, the default) match the 24 Nov runs
+  (base_qual 30) within 2-5 % (ACT tile1 rep1: 186,509 vs 182,876 input reads counted), so the
+  merged-read qualities clear 40 and the default stays, as the stub says.
+- Open, for Benni: the stub's ROLE MAPPING asks for 12 sheets (3 substrates x 4 tiles), each with
+  the shared pre-selection library listed as input replicates 1 and 2 and both selection
+  replicates as outputs. The imported sheets are the 24 single-replicate ones the 24 Nov runs used.
+  The 12-sheet layout would let mutscan run and give per-variant replicate SDs; it is not done here.
