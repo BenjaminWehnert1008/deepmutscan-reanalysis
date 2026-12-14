@@ -120,6 +120,49 @@ p1b <- ggplot(per_tile %>% select(arm, tile, rho) %>% pivot_wider(names_from = a
 save_pdf(p1a, "figures/fig1a_fitness_correlation_X3_MSH2", width = 16, height = 8)
 save_pdf(p1b, "figures/fig1b_fitness_correlation_per_tile_X3_MSH2", width = 16, height = 7)
 
+# ---- 1c. D09 amiE vs published (Figshare 10.6084/m9.figshare.3505901.v2) -------------
+# No licence is stated for these files, so they are fetch-only (studies/D09_amiE/published/
+# fetch.sh) and the joined table is written outside git (comparison/private/). Recipe row D09:
+# Spearman on normalized_fitness (zeta), per substrate; zeta is curved, so no Pearson on it.
+# Tile offsets from the reading frames in scripts/make_params.py: codons 1-85, 86-170, 171-255,
+# 256-341. Our per-replicate sheets are averaged per variant before comparing.
+d09_files <- c(ACT = "Acetamide", IB = "Isobutyramide", PRO = "Propionamide")
+d09_paths <- file.path("studies/D09_amiE/published", paste0("amiESelectionFitnessData_", d09_files, ".txt"))
+if (all(file.exists(d09_paths))) {
+  read_cr <- function(f) {
+    txt <- gsub("\r\n?", "\n", readChar(f, file.size(f), useBytes = TRUE))
+    read_tsv(I(txt), na = c("NS", "None"), show_col_types = FALSE)
+  }
+  pub09 <- bind_rows(lapply(names(d09_files), function(k)
+    read_cr(d09_paths[match(k, names(d09_files))]) %>% mutate(substrate = k)))
+  wt09 <- pub09 %>% filter(normalized_fitness == 0, is.na(unsel_reads)) %>% distinct(location, wt = mutation)
+  d09 <- fit %>% filter(study == "D09_amiE", !is.na(fitness), mut_aa != "") %>%
+    mutate(substrate = sub("^D09_amiE_([A-Z]+)_tile.*", "\\1", sheet),
+           tile = as.integer(sub(".*_tile(\\d)_.*", "\\1", sheet)),
+           location = pos + c(0L, 85L, 170L, 255L)[tile]) %>%
+    group_by(arm, substrate, location, wt_aa, mut_aa) %>% summarise(fitness = mean(fitness), .groups = "drop") %>%
+    left_join(wt09, by = "location")
+  stopifnot(mean(d09$wt_aa == d09$wt, na.rm = TRUE) > 0.99)   # the join landed on the right residues
+  d09 <- d09 %>% inner_join(pub09 %>% select(substrate, location, mut_aa = mutation, published = normalized_fitness),
+                            by = c("substrate", "location", "mut_aa")) %>% filter(!is.na(published))
+  dir.create("comparison/private", showWarnings = FALSE)
+  write_tsv(d09, "comparison/private/D09_amiE_joined_published.tsv")
+  st09 <- d09 %>% group_by(arm, substrate) %>%
+    summarise(n = n(), rho = rho(fitness, published), lo = boot_ci(fitness, published)[1],
+              hi = boot_ci(fitness, published)[2], .groups = "drop") %>%
+    mutate(substrate = d09_files[substrate])
+  write_tsv(st09, "comparison/tables/D09_amiE_spearman_per_substrate.tsv")
+  lab09 <- st09 %>% mutate(label = sprintf("Spearman %.2f [%.2f, %.2f]\nn = %d", rho, lo, hi, n))
+  p1c <- ggplot(d09 %>% mutate(substrate = d09_files[substrate]), aes(published, fitness)) +
+    geom_point(size = 0.4, alpha = 0.3, colour = INK$secondary, stroke = 0) +
+    geom_smooth(method = "loess", se = FALSE, linewidth = 0.5, colour = PAL_CAT[1], formula = y ~ x) +
+    geom_text(data = lab09, aes(x = -Inf, y = Inf, label = label), hjust = -0.05, vjust = 1.1, size = 2.3) +
+    facet_grid(arm ~ substrate, labeller = labeller(arm = ARM_LAB)) +
+    labs(x = "Published normalised fitness (zeta)", y = "deepmutscan fitness (rescaled, mean of 2 sheets)") +
+    theme_thesis()
+  save_pdf(p1c, "figures/fig1c_fitness_correlation_D09_amiE", width = 17, height = 11)
+} else message("D09 published files not present: run studies/D09_amiE/published/fetch.sh for figure 1c")
+
 # ---- 2. fitness error correlation ------------------------------------------------
 # Reading of "fitness error correlation": per variant, does the pipeline's own error
 # (SD across the 3 replicates) correlate with how far it lands from the published score?
