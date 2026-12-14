@@ -19,3 +19,7 @@
   HiSeq 4000 quality bins 2/8/12/22/27/32/37/41; the top bin is **Q41**, and 84 % (R1) / 87 % (R2)
   of bases are at Q41. The default `base_qual` 40 therefore keeps the stub's flagged risk (a top
   bin of Q37-38 emptying the counts) from happening, and the default stays. No params change.
+
+## 2026-12-14: extra arm `fd-dimsumnoerr` for tile 6
+
+- `X3_MSH2_tile6_P2__fd` failed in DiMSum ("insufficent number of variants satisfying full fitness range") on 14 Dec; it is re-run as the separate arm `fd-dimsumnoerr` (`params/X3_MSH2_tile6_P2__fd-dimsumnoerr.yaml` = the `__fd.yaml` plus `dimsum_error_model: false`, count-based DiMSum errors only). The primary fitness estimator is unaffected; the existing params files are unchanged.
