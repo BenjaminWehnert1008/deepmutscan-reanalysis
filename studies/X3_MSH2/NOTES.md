@@ -12,3 +12,10 @@
   its defaults (max_FDdist 40, min_FDdist 13, method eb, pooling all). Recorded before any
   correlation of these runs was looked at (runbook rule 3).
 - Reading frames per sheet: see the source named in `scripts/make_params.py`.
+
+## 2026-12-14: base_qual check (stub: "CHECK BEFORE RUNNING")
+
+- Checked before any X3 run was submitted. First 100,000 reads of SRR13132636 (tile 1, input):
+  HiSeq 4000 quality bins 2/8/12/22/27/32/37/41; the top bin is **Q41**, and 84 % (R1) / 87 % (R2)
+  of bases are at Q41. The default `base_qual` 40 therefore keeps the stub's flagged risk (a top
+  bin of Q37-38 emptying the counts) from happening, and the default stays. No params change.
