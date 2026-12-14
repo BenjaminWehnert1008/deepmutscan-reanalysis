@@ -1,0 +1,44 @@
+DMSANALYSIS_ERROR_SIGNATURES:
+  python: 3.12.3
+  pandas: 2.2.1
+  numpy: 1.26.4
+DMSANALYSIS_FDM_ESTIMATE:
+  r-base: 4.5.1
+  dms-fdmcorrect: 0.1.2
+DMSANALYSIS_PROCESS_VARIANT_COUNTS:
+  r-base: 4.5.1
+  dms-fdmcorrect: 0.1.2
+DMSANALYSIS_REFERENCE_TABLES:
+  r-base: 4.5.1
+FITNESS_ESTIMATION:
+  r-base: 4.5.1
+  r-ggplot2: 4.0.2
+  r-grid: 4.5.1
+MERGE_ALIGN_COUNT:
+  bwa-mem3: 0.17.0
+  dms_count: 0.2.0
+  htslib: 1.25
+  isa-l: 2.32.1
+  samtools: 1.25
+  vsearch: 2.32.0
+PREPARE_REFERENCE:
+  bwa-mem3: 0.17.0
+  gawk: 5.3.1
+RAW_DATA_QC:
+  dms_data_lint: 0.1.0
+  falco: 2.0.3
+  isa-l: 2.32.1
+RUN_DIMSUM:
+  r-base: 4.5.1
+  DiMSum: 1.4 (stages 4-5, bin/dimsum_fitness.R)
+VISUALIZATION_ERROR_CORRECTION_REPORT:
+  python: 3.12.3
+  pandas: 2.2.1
+  numpy: 1.26.4
+VISUALIZATION_LIBRARY_QC:
+  r-base: 4.5.1
+  r-ggplot2: 4.0.2
+  r-scales: 1.4.0
+Workflow:
+    nf-core/deepmutscan: v1.1.0dev-g9046868
+    Nextflow: 26.10.7

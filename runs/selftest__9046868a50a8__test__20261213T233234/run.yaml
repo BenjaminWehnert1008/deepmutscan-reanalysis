@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "selftest__9046868a50a8__test__20261213T233234"
+status: succeeded
+exit_code: "0"
+study: ""
+samplesheet: ""
+params_file: ""
+arm: "test"
+inputs_commit: "b58b036fa1237f1d5abb2513b51db2f155938eb4"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "30c35cbd-2fec-4237-be53-153915d5f1e0"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile test,singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/selftest__9046868a50a8__test__20261213T233234/params_test.yaml -work-dir /tmp/b.wehnert/nf_work/selftest__9046868a50a8__test__20261213T233234 -resume"
+submitted: "2026-12-13T23:32:34Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-13T23:32:36Z"
+job_ended: "2026-12-13T23:33:39Z"
+slurm_job_id: "15587"
+host: "nightingale"
+slurm_accounting: "00:01:04|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 85252347
+zenodo: null   # filled in when the outputs are archived
