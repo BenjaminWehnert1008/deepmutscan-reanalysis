@@ -10,7 +10,7 @@
 set -uo pipefail
 STUDY="$1"
 R=~/deepmutscan_repro/reads; D="$R/$STUDY"; mkdir -p "$D"
-OLD=~/deepmutscan_repro/$STUDY/raw
+OLD=${OLD_RAW:-~/deepmutscan_repro/$STUDY/raw}   # OLD_RAW: a raw folder named differently from the study (X25_UBE2I, X22_OCT1)
 LOG="$D/stage.log"; : > "$LOG"
 printf 'run\tfile\tena_md5\tverified_md5\tfile_source\tmd5_source\n' > "$D/md5.tsv.tmp"
 check() { # run idx url md5 md5src
