@@ -1,0 +1,220 @@
+---
+title: "`r cfg$title`"
+subtitle: "nf-core/deepmutscan re-analysis compared with the published scores"
+date: "`r format(Sys.time(), '%d %B %Y')`"
+params:
+  study: "D17_BRCA1"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    theme: flatly
+    self_contained: true
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.width = 7.5, dpi = 110)
+options(knitr.kable.NA = "")
+suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(ggplot2) })
+source("analysis/thesis_figures.R"); source("analysis/report_config.R")
+S <- params$study; cfg <- STUDIES[[S]]
+kt <- function(x, ...) knitr::kable(x, format = "html", table.attr = 'class="table table-condensed"', escape = FALSE, ...)
+f2 <- function(x) ifelse(is.na(x), "", formatC(x, digits = 2, format = "f"))
+lock <- readLines("pipeline.lock.yaml"); COMMIT <- sub(".*commit: *([0-9a-f]+).*", "\\1", grep("^  commit:", lock, value = TRUE))
+ARM_COL <- c(wt = PAL_CAT[1], fd = PAL_CAT[1], none = PAL_CAT[2])
+CLASS_COL <- c(synonymous = PAL_CAT[3], missense = INK$muted, nonsense = PAL_CAT[8])
+
+# ---- runs of this study: newest succeeded record per (sheet, arm) ------------------------------
+yf <- function(t, k) { m <- regmatches(t, regexpr(paste0("(?m)^", k, ': *"?[^"\n]*'), t, perl = TRUE)); if (!length(m)) NA_character_ else sub(paste0("^", k, ': *"?'), "", m) }
+allruns <- bind_rows(lapply(list.dirs("runs", recursive = FALSE), function(d) {
+  y <- file.path(d, "run.yaml"); if (!file.exists(y)) return(NULL)
+  t <- paste(readLines(y, warn = FALSE), collapse = "\n")
+  if (!identical(yf(t, "study"), S)) return(NULL)
+  tibble(dir = d, run_id = basename(d), status = yf(t, "status"), sheet = sub("\\.csv$", "", yf(t, "samplesheet")),
+         arm = yf(t, "arm"), started = yf(t, "job_started"), ended = yf(t, "job_ended"), commit = yf(t, "resolved_commit"))
+}))
+use <- allruns %>% filter(status == "succeeded") %>% arrange(desc(ended)) %>% group_by(sheet, arm) %>% slice(1) %>% ungroup()
+ARMS <- intersect(c("wt", "fd", "none"), unique(use$arm)); PRIMARY <- ARMS[1]
+mins <- function(a, b) as.numeric(difftime(as.POSIXct(b, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+                                            as.POSIXct(a, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), units = "mins"))
+
+# ---- pipeline fitness ----------------------------------------------------------------------------
+cls <- function(wt, mut) ifelse(mut == "*", "nonsense", ifelse(wt == mut, "synonymous", "missense"))
+fit <- bind_rows(lapply(seq_len(nrow(use)), function(i) {
+  f <- list.files(file.path(use$dir[i], "tables"), "^fitness_estimation\\.tsv\\.gz$", recursive = TRUE, full.names = TRUE)
+  if (!length(f)) return(NULL)
+  x <- read_tsv(f[1], show_col_types = FALSE, col_types = cols(.default = "c"))
+  inp <- grep("^input[0-9]+$", names(x), value = TRUE); r <- grep("^rescaled_fitness_rep[0-9]+$", names(x), value = TRUE)
+  tibble(sheet = use$sheet[i], arm = use$arm[i], wt_aa = x$wt_aa, pos = as.integer(x$pos), mut_aa = x$mut_aa,
+         nt_ham = suppressWarnings(as.integer(x$nt_ham)),
+         fitness = as.numeric(x$`mean fitness`), fitness_sd = as.numeric(x$`fitness sd`),
+         rep1 = if (length(r) >= 1) as.numeric(x[[r[1]]]) else NA_real_, rep2 = if (length(r) >= 2) as.numeric(x[[r[2]]]) else NA_real_,
+         input_counts = rowSums(sapply(inp, function(k) suppressWarnings(as.numeric(x[[k]]))), na.rm = TRUE))
+})) %>% filter(is.finite(fitness)) %>% mutate(class = cls(wt_aa, mut_aa), unit = cfg$unit_of(sheet))
+
+# ---- published, aggregated per amino-acid change and rescaled per unit to syn 0 / nonsense -1 --------
+pub_raw <- read_tsv(file.path("comparison/published_mapped", paste0(S, ".tsv")), show_col_types = FALSE,
+                    col_types = cols(unit = "c", pos = "i", wt_aa = "c", mut_aa = "c", variant = "c", .default = "d"))
+pub <- pub_raw %>% group_by(unit, pos, wt_aa, mut_aa) %>%
+  summarise(pub = mean(score, na.rm = TRUE), pub_r1 = mean(score_rep1, na.rm = TRUE), pub_r2 = mean(score_rep2, na.rm = TRUE),
+            n_snv = n(), .groups = "drop") %>%
+  mutate(class = cls(wt_aa, mut_aa)) %>% group_by(unit) %>%
+  mutate(a_syn = median(pub[class == "synonymous"], na.rm = TRUE), a_non = median(pub[class == "nonsense"], na.rm = TRUE)) %>% ungroup()
+glob_syn <- median(pub$pub[pub$class == "synonymous"], na.rm = TRUE); glob_non <- median(pub$pub[pub$class == "nonsense"], na.rm = TRUE)
+pub <- pub %>% group_by(unit) %>%
+  mutate(ok = sum(class == "synonymous") >= 3 & sum(class == "nonsense") >= 3,
+         a_syn = ifelse(ok, a_syn, glob_syn), a_non = ifelse(ok, a_non, glob_non),
+         pub_scaled = (pub - a_syn) / (a_syn - a_non)) %>% ungroup()
+
+# ---- joined: one pipeline value per (unit, variant, arm), averaged over the sheets of the unit --------
+comp_sheet <- fit %>% filter(!is.na(unit)) %>% inner_join(pub %>% select(unit, pos, wt_aa, mut_aa, pub, pub_scaled, pub_r1, pub_r2), by = c("unit", "pos", "wt_aa", "mut_aa"))
+comp <- comp_sheet %>% group_by(unit, pos, wt_aa, mut_aa, class, arm) %>%
+  summarise(fitness = mean(fitness), fitness_sd = mean(fitness_sd, na.rm = TRUE), n_sheets = n(),
+            pub = first(pub), pub_scaled = first(pub_scaled), pub_r1 = first(pub_r1), pub_r2 = first(pub_r2), .groups = "drop")
+sp <- function(x, y) { ok <- is.finite(x) & is.finite(y); if (sum(ok) < 5) NA_real_ else suppressWarnings(cor(x[ok], y[ok], method = "spearman")) }
+pe <- function(x, y) { ok <- is.finite(x) & is.finite(y); if (sum(ok) < 5) NA_real_ else cor(x[ok], y[ok]) }
+stat_tab <- function(d, ...) d %>% group_by(...) %>% summarise(
+  n = n(), spearman = sp(fitness, pub), pearson = pe(fitness, pub_scaled),
+  n_missense = sum(class == "missense"), spearman_missense = sp(fitness[class == "missense"], pub[class == "missense"]), .groups = "drop")
+pooled <- stat_tab(comp, arm)
+per_unit <- stat_tab(comp, unit, arm)
+dir.create(file.path("comparison/tables", S), recursive = TRUE, showWarnings = FALSE)
+write_tsv(pooled, file.path("comparison/tables", S, "agreement_pooled.tsv"))
+write_tsv(per_unit, file.path("comparison/tables", S, "agreement_per_unit.tsv"))
+write_tsv(use %>% select(sheet, arm, run_id), file.path("comparison/tables", S, "runs_used.tsv"))
+P <- function(a) pooled$spearman[pooled$arm == a]
+```
+
+<style>.lead{font-size:1.08em;border-left:4px solid #2a78d6;padding:.6em 1em;background:#f6f8fb} td,th{font-size:.92em}</style>
+
+> **Provisional.** Pipeline nf-core/deepmutscan `dev` at `r substr(COMMIT, 1, 7)` (version 1.1.0dev), pinned in
+> `pipeline.lock.yaml`; the paper's runs will be repeated on the 1.1.0 release.
+
+<div class="lead">
+**Result.** `r nrow(use)` runs (`r length(unique(use$sheet))` samplesheets x `r paste(ARM_LABEL[ARMS], collapse = " / ")`) finished.
+Against the published scores, deepmutscan's `r ARM_LABEL[PRIMARY]` arm agrees at **Spearman `r f2(P(PRIMARY))`**
+over `r pooled$n[pooled$arm == PRIMARY]` amino-acid variants (missense only: `r f2(pooled$spearman_missense[pooled$arm == PRIMARY])`)`r if (length(ARMS) > 1) paste0("; without error correction it is **", f2(P("none")), "**") else ""`.
+`r if (any(is.finite(comp$pub_r1) & is.finite(comp$pub_r2))) paste0("For scale: the published replicates agree with each other at Spearman ", f2(sp(comp$pub_r1[comp$arm == PRIMARY], comp$pub_r2[comp$arm == PRIMARY])), " on the same variants.") else ""`
+</div>
+
+## 1. Study and data
+
+| | |
+|---|---|
+| Publication | `r cfg$citation` [doi:`r cfg$doi`](https://doi.org/`r cfg$doi`) |
+| Raw data | `r cfg$data` |
+| Assay | `r cfg$assay` |
+| Samplesheet roles | `r cfg$roles` |
+| Published scores | `r cfg$published` |
+| How they are compared | `r cfg$published_note` |
+| Not compared | `r if (length(cfg$not_compared)) paste(cfg$not_compared, collapse = "; ") else "none"` |
+
+## 2. Parameters and where each comes from
+
+Every run used the pipeline defaults except the values below. The full launched parameters of every run are in
+`runs/<run ID>/params_launched.yaml`; inputs are in `studies/`r S`/` at the commit each run record names.
+
+```{r params}
+kt(cfg$params, col.names = c("Parameter", "Value", "Source / reason"))
+```
+
+**Where this differs from the publication's own analysis**
+
+`r paste0("- ", cfg$deviations, collapse = "\n")`
+
+**Error-correction arms.** Each samplesheet was run with `r paste(ARM_LABEL[ARMS], collapse = " and ")`. The first is the primary result;
+the arms differ in nothing else, so their difference is the effect of the correction.
+
+## 3. Runs
+
+```{r runs}
+rt <- use %>% mutate(minutes = round(mins(started, ended), 1)) %>%
+  left_join(fit %>% group_by(sheet, arm) %>% summarise(variants = n(), median_input = median(input_counts), .groups = "drop"), by = c("sheet", "arm")) %>%
+  mutate(unit = cfg$unit_of(sheet), compared = ifelse(is.na(unit), "no", "yes")) %>%
+  select(sheet, arm, compared, variants, median_input, minutes, run_id) %>% arrange(sheet, arm)
+failed <- allruns %>% filter(status != "succeeded") %>% anti_join(use, by = c("sheet", "arm"))
+kt(rt, col.names = c("Samplesheet", "Arm", "Compared", "AA variants scored", "Median input count", "Wall time (min)", "Run ID"))
+```
+
+`r if (nrow(failed)) paste0("**Runs without a successful record:** ", paste(unique(paste(failed$sheet, failed$arm)), collapse = ", "), ".") else "Every submitted run succeeded."`
+
+## 4. Agreement with the published scores
+
+Pipeline scores are deepmutscan's rescaled fitness (synonymous median 0, nonsense median -1 within each run).
+Published scores are shown on the same two anchors, computed within each comparison unit. Spearman is the
+primary statistic because it does not depend on either scale.
+
+```{r scatter, fig.height = 4.2}
+d <- comp %>% mutate(arm = factor(ARM_LABEL[arm], levels = ARM_LABEL[ARMS]), class = factor(class, levels = names(CLASS_COL)))
+lab <- pooled %>% mutate(arm = factor(ARM_LABEL[arm], levels = ARM_LABEL[ARMS]), txt = paste0("Spearman ", f2(spearman), "\nn = ", n))
+p <- ggplot(d, aes(pub_scaled, fitness)) +
+  geom_hline(yintercept = c(0, -1), colour = INK$rule, linewidth = 0.3) + geom_vline(xintercept = c(0, -1), colour = INK$rule, linewidth = 0.3) +
+  geom_point(data = filter(d, class == "missense"), aes(colour = class), size = 0.6, alpha = 0.35) +
+  geom_point(data = filter(d, class != "missense"), aes(colour = class), size = 0.9, alpha = 0.8) +
+  geom_text(data = lab, aes(label = txt), x = -Inf, y = Inf, hjust = -0.08, vjust = 1.2, size = 2.8, colour = INK$secondary) +
+  scale_colour_manual(values = CLASS_COL) + facet_wrap(~arm) + coord_cartesian(xlim = c(-2, 1), ylim = c(-2.2, 1.2)) +
+  labs(x = "Published score (synonymous 0, nonsense -1)", y = "deepmutscan fitness") + theme_thesis(9)
+dir.create(file.path("figures/studies", S), recursive = TRUE, showWarnings = FALSE)
+ggsave(file.path("figures/studies", S, "agreement_scatter.pdf"), p, width = 17, height = 8.5, units = "cm")
+p
+```
+
+```{r pooledtab}
+kt(pooled %>% mutate(arm = ARM_LABEL[arm]) %>% mutate(across(c(spearman, pearson, spearman_missense), f2)),
+   col.names = c("Arm", "Variants", "Spearman", "Pearson", "Missense variants", "Spearman, missense only"))
+```
+
+**Per comparison unit** (`r if (length(unique(comp$unit)) > 1) "one row per amplicon / region and arm" else "one unit"`):
+
+```{r unittab}
+if (length(unique(comp$unit)) > 1) {
+  kt(per_unit %>% mutate(arm = ARM_LABEL[arm]) %>% select(unit, arm, n, spearman, spearman_missense) %>%
+       pivot_wider(names_from = arm, values_from = c(n, spearman, spearman_missense)) %>% mutate(across(where(is.numeric), ~ ifelse(abs(.) < 1.000001 & . != round(.), f2(.), as.character(.)))))
+}
+```
+
+### Separation of synonymous and nonsense variants
+
+A run that separates nonsense from synonymous variants carries signal; where the two overlap, the rescaling onto
+two anchors is unstable and agreement with any published table will be low.
+
+```{r classes, fig.height = 3.4}
+cd <- bind_rows(comp %>% filter(arm == PRIMARY) %>% transmute(class, source = "deepmutscan", score = fitness),
+                comp %>% filter(arm == PRIMARY) %>% transmute(class, source = "published (rescaled)", score = pub_scaled)) %>%
+  mutate(class = factor(class, levels = names(CLASS_COL)))
+ggplot(cd, aes(score, colour = class)) + geom_density(linewidth = 0.6, adjust = 0.8) + facet_wrap(~source) +
+  scale_colour_manual(values = CLASS_COL) + coord_cartesian(xlim = c(-2.5, 1.5)) + labs(x = "Score", y = "Density") + theme_thesis(9)
+```
+
+## 5. Effect of error correction
+
+```{r ec, fig.height = 4}
+if (length(ARMS) > 1) {
+  e <- fit %>% filter(arm %in% c(PRIMARY, "none")) %>% select(sheet, pos, wt_aa, mut_aa, class, nt_ham, arm, fitness) %>%
+    pivot_wider(names_from = arm, values_from = fitness) %>% filter(is.finite(.data[[PRIMARY]]), is.finite(none)) %>%
+    mutate(change = ifelse(nt_ham == 1, "1-nt codon changes", "2-3-nt codon changes"), class = factor(class, levels = names(CLASS_COL)))
+  ggplot(e, aes(none, .data[[PRIMARY]], colour = class)) + geom_abline(colour = INK$rule) +
+    geom_point(size = 0.5, alpha = 0.4) + facet_wrap(~change) + scale_colour_manual(values = CLASS_COL) +
+    coord_cartesian(xlim = c(-2.5, 1.5), ylim = c(-2.5, 1.5)) +
+    labs(x = "Fitness, no correction", y = paste0("Fitness, ", ARM_LABEL[PRIMARY])) + theme_thesis(9)
+}
+```
+
+`r if (length(ARMS) > 1) { dd <- e %>% group_by(change) %>% summarise(n = n(), r = sp(none, .data[[PRIMARY]]), med = median(abs(.data[[PRIMARY]] - none))); paste0("Corrected and uncorrected fitness of the same variants agree at Spearman ", paste0(f2(dd$r), " (", dd$change, ", n = ", dd$n, ")", collapse = " and "), "; the median absolute shift is ", paste0(f2(dd$med), collapse = " and "), " fitness units. Agreement with the published scores moves from ", f2(P("none")), " to ", f2(P(PRIMARY)), " with correction.") } else "Only one arm was run for this study (section 2)."`
+
+## 6. Replicate agreement
+
+```{r reps}
+rp <- fit %>% filter(arm == PRIMARY, is.finite(rep1), is.finite(rep2)) %>% group_by(sheet) %>%
+  summarise(n = n(), spearman_rep1_rep2 = sp(rep1, rep2), .groups = "drop")
+pr <- comp %>% filter(arm == PRIMARY) %>% summarise(n = sum(is.finite(pub_r1) & is.finite(pub_r2)), r = sp(pub_r1, pub_r2))
+if (nrow(rp)) kt(rp %>% mutate(spearman_rep1_rep2 = f2(spearman_rep1_rep2)), col.names = c("Samplesheet", "Variants", "Spearman, replicate 1 vs 2 (deepmutscan)"))
+```
+
+`r if (nrow(rp)) paste0("Median deepmutscan replicate agreement: Spearman ", f2(median(rp$spearman_rep1_rep2, na.rm = TRUE)), ". ") else ""``r if (pr$n >= 5) paste0("Published replicate agreement on the compared variants: ", f2(pr$r), " (n = ", pr$n, "). Agreement between two pipelines cannot be expected to exceed the agreement between two replicates.") else "The published table carries no replicate scores, so no replicate ceiling can be given."`
+
+## 7. Reading this report
+
+- **What is reproduced:** the authors' raw reads, run through deepmutscan with the publication's construct, library design and sample roles, compared with the authors' own published scores.
+- **What is not:** each publication's custom statistics (positional corrections, filters, imputation, cross-region normalisation; section 2). Differences there show up as scatter that is not the pipeline's error.
+- **Re-running:** every run is `cluster/reproduce.sh runs/<run ID>`; this report is `Rscript analysis/render_reports.R `r S``.

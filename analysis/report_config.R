@@ -1,0 +1,128 @@
+# =============================================================================
+#  Per-study configuration for analysis/study_report.Rmd.
+#  One entry per study; every statement here names where it comes from.
+#  unit_of(sheet)    -> the published comparison unit a samplesheet is scored against, or NA if the
+#                       sheet is run but not compared (named in `not_compared`)
+#  The published table is comparison/published_mapped/<folder>.tsv (scripts/map_published.py).
+# =============================================================================
+
+ARM_LABEL <- c(fd = "false_doubles", wt = "wildtype template", none = "no correction")
+
+STUDIES <- list(
+
+  D17_BRCA1 = list(
+    title = "BRCA1 saturation genome editing (Findlay et al. 2018)",
+    citation = "Findlay GM et al. Accurate classification of BRCA1 variants with saturation genome editing. Nature 562, 217-222 (2018).",
+    doi = "10.1038/s41586-018-0461-z",
+    data = "GEO GSE117159 / SRA SRP153912 (paired-end NextSeq/MiSeq)",
+    assay = "Saturation genome editing (SGE) of 13 BRCA1 exons in HAP1 cells, where BRCA1 is essential. Every possible SNV of an exon is installed by HDR from a donor library that also carries fixed synonymous marker edits; cells are sampled at day 5 and day 11 and the genomic amplicon is sequenced. A variant's function score is the log2 change of its frequency between the two days.",
+    roles = "input = day 5 gDNA, output = day 11 gDNA, two replicate libraries per exon; wildtype = the negative-control sgRNA library of that exon (unedited genomic template), used by the wildtype error-correction arm.",
+    published = "MaveDB urn:mavedb:00000097-0-2 ('BRCA1 SGE Normalized Scores', CC0): the authors' scores, LOESS-corrected and rescaled across all exons so synonymous median = 0 and nonsense median = -1.",
+    published_note = "Published scores are SNV-level; they are averaged per amino-acid change before comparison, since deepmutscan scores amino-acid variants.",
+    unit_of = function(s) sub("^D17_BRCA1_exon(\\d+)$", "BRCA1x\\1", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one amplicon per exon, with the donor's fixed HDR/PAM marker edits applied (D17_BRCA1x<n>_edited.fa)",
+                "per exon, the complete codons of the exon inside the amplicon (ref/D17_BRCA1_refs/D17_target_frames.tsv)",
+                "custom: the WT codon plus its 9 single-nucleotide neighbours at every in-frame position",
+                "wildtype (primary) and none",
+                "10 (pipeline default)", "shotgun (default): the reference is the whole sequenced amplicon"),
+      source = c("Findlay 2018 Supplementary Table 2 (donor and sequencing-primer sequences, NIHMS1501643-supplement-4.xlsx); verified: translating each edited reference reproduces the published reference residue at all 334 covered positions",
+                 "derived from the same table and NM_007294.3; identical to the November 2026 runs",
+                 "the library is SNV saturation by design (Findlay 2018 Methods, 'Saturation genome editing'); 9 x codons programmed SNVs per exon checked against the table",
+                 "a sequenced unedited-template library exists for every exon (negative-control sgRNA, GEO sample titles '*_negControl_sgRNA'); false_doubles is inert on SNV-only libraries (no 2+1/3+1 codon pairs), so it is not run",
+                 "the authors filtered on pre-selection frequency instead; an absolute count is the pipeline's equivalent",
+                 "")),
+    deviations = c("The authors correct a positional (distance-to-cut-site) bias with a LOESS term and normalise across all 13 exons together; deepmutscan anchors each exon on its own synonymous and nonsense variants.",
+                   "Variants at the two fixed marker positions are absent by construction; the up to two codons split by exon boundaries cannot be scored.",
+                   "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
+    not_compared = character(0)),
+
+  D07_GCK = list(
+    title = "GCK abundance (Gersing et al. 2024)",
+    citation = "Gersing S et al. Characterizing glucokinase variant mechanisms using a multiplexed abundance assay. Genome Biology 25 (2024).",
+    doi = "10.1186/s13059-024-03238-2",
+    data = "GEO GSE226732 / SRA (paired-end NextSeq 550, 14 tiles)",
+    assay = "Variant abundance by DHFR protein-fragment complementation (DHFR-PCA) in yeast: a POPCode-mutagenised GCK library (one NNK codon per oligo) is selected on methotrexate; stable, abundant variants grow. Sequenced as 14 tiles of the ORF (TileSeq), each with a wild-type control library.",
+    roles = "input = pre-selection, output = post-selection, two replicates per tile; wildtype = the pre-selection wild-type GCK control library of the same tile.",
+    published = "MaveDB urn:mavedb:00000096-b-1 (CC0): abundance scores from tileseqMave, synonymous ~1 and nonsense ~0.",
+    published_note = "Published scores are protein-level; the 14 tile runs are combined by averaging a variant over every tile that scored it.",
+    unit_of = function(s) "GCK",
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("yeast-codon-optimised GCK ORF with its attB flanks (1,449 nt)", "16-1410 (465 codons), the same for every tile",
+                "nnk", "wildtype (primary) and none", "10 (default)", "shotgun: tiles lie inside the full-ORF reference"),
+      source = c("built and verified 23 Nov 2026 from the authors' construct (study NOTES / stub)", "whole ORF, so pipeline codon = GCK residue; identical to the November runs",
+                 "Gersing 2024 Methods: 'oligos containing a central degenerate NNK codon were designed for each codon in the GCK sequence'",
+                 "the authors subtract the wild-type control (tileseqMave); POPCode clones carry several codon changes, which makes false_doubles mis-specified here, so it is not run",
+                 "", "")),
+    deviations = c("tileseqMave regresses scores on pre-selection depth and normalises per regional library; deepmutscan rescales per tile run on that tile's synonymous and stop variants.",
+                   "Published scores sit on synonymous = 1, nonsense = 0; for plotting they are shifted to synonymous = 0, nonsense = -1 (Spearman is unaffected)."),
+    not_compared = character(0)),
+
+  X25_UBE2I_SUMO1 = list(
+    title = "UBE2I yeast complementation (Weile et al. 2017)",
+    citation = "Weile J et al. A framework for exhaustively mapping functional missense variants. Molecular Systems Biology 13, 957 (2017).",
+    doi = "10.15252/msb.20177908",
+    data = "SRA SRP109119 / PRJNA390305 (paired-end NextSeq 500)",
+    assay = "Functional complementation of a temperature-sensitive yeast ubc9 allele by human UBE2I at 36 degC. The POPCode library is sequenced as five tiles (DMS-TileSeq), each with non-selected, selected and wild-type control libraries.",
+    roles = "input = nonselect1/2, output = select1/2, wildtype = wt1 of the tile (the pipeline takes exactly one; wt2 is left out, samplesheets/README.md).",
+    published = "MaveDB urn:mavedb:00000001-a-3 (CC0): TileSeq-only scores, regressed onto the BarSeq scale; measured anchors synonymous 0.876, nonsense 0.100.",
+    published_note = "Protein-level scores; the five tiles are combined by averaging a variant over every tile that scored it. SUMO1 (three tiles) was not run: its vector flank is unpublished.",
+    unit_of = function(s) "UBE2I",
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("UBE2I in its pHYCDest template, 1,147 nt", "182-658", "nnn", "wildtype (primary) and none", "10 (default)", "shotgun"),
+      source = c("rothlab/tileseq_package UBE2I_seq.txt (the authors' own template)", "the UBE2I ORF in that template (FASTA header); identical to the November runs",
+                 "the paper says NNK, but the authors' own counts put only ~71% of library weight in NNK codons; nnn opens every codon the library demonstrably contains (stub notes)",
+                 "TileSeq subtracts the wild-type control library; POPCode makes false_doubles mis-specified, so it is not run", "", "")),
+    deviations = c("The authors fit a regression onto the BarSeq scale and impute missing variants in a separate score set; this comparison uses the TileSeq-only set.",
+                   "Published anchors (0.876 / 0.100) are mapped to 0 / -1 for plotting."),
+    not_compared = character(0)),
+
+  D20_VHL = list(
+    title = "VHL saturation genome editing (Buckley et al. 2024)",
+    citation = "Buckley M et al. Saturation genome editing maps the functional spectrum of pathogenic VHL alleles. Nature Genetics 56, 1446-1455 (2024).",
+    doi = "10.1038/s41588-024-01800-z",
+    data = "ENA PRJEB75229 (paired-end 2x151 NextSeq 500)",
+    assay = "SGE of VHL in HAP1 cells, where VHL loss is selected against; cells sampled at day 6, 13 and 20; the edited genomic amplicon is sequenced.",
+    roles = "input = day 6, output = day 13 or day 20 (separate runs), two replicate libraries; wildtype = the region's negative-control library (unedited template).",
+    published = "MaveDB urn:mavedb:00000675-a-1 (CC BY 4.0): 'Complete VHL SGE data', function score = day 20 vs day 6.",
+    published_note = "SNV-level scores averaged per amino-acid change. Only day 6 vs day 20 runs are compared (the published score); day 13 runs are reported but not compared. Runs of the same amplicon from different transfection dates are averaged.",
+    unit_of = function(s) ifelse(grepl("_D6_vs_D20$", s), sub("_.*$", "", s), NA),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one amplicon per region with the donor's PAM/HDR edits (D20_VHL_<amplicon>.fa)", "per amplicon (D20_VHL_amplicons.json)",
+                "custom: WT codon + its single-nucleotide neighbours", "wildtype (primary) and none; sheets without a negative control get none only", "10 (default)", "shotgun"),
+      source = c("the authors' published donor sequences (VHL-SGE code, Mutagenize/*_sge_order.txt), stub notes", "derived from NM_000551 / ENST00000256474",
+                 "SNV-level SGE library by design", "a genuine unedited-template library exists per region; false_doubles is inert on SNV libraries",
+                 "the authors keep variants with pre-selection frequency >= 1e-5 instead", "")),
+    deviations = c("The authors rescale every region to a global synonymous-nonsense span using stops at p.54-194 only; deepmutscan anchors each run on its own stops.",
+                   "Published scores are D20/D6 from DAB-treated cells; D13 runs are not compared."),
+    not_compared = c("D6 vs D13 runs (the published score is D20/D6)")),
+
+  X47_BRCA1 = list(
+    title = "BRCA1 SGE across cell types (Dace et al. 2026)",
+    citation = "Dace P et al. Saturation genome editing of BRCA1 across cell types accurately resolves cancer risk. Nature Genetics (2026).",
+    doi = "10.1038/s41588-026-02832-3",
+    data = "ENA PRJEB95141 (paired-end 2x151)",
+    assay = "SGE of BRCA1 coding regions in HAP1 (day 5 vs day 14) and in non-transformed HMEC cells (day 7 vs day 14 / day 21, untreated and olaparib).",
+    roles = "HAP1: input = D5, output = D14; HMEC: input = D7, output = D14 or D21; replicate = library index. Wildtype = the target's negative-control library where one exists.",
+    published = "phoebedace/BRCA1_SGE_HAP1_HMEC data_for_plots/{HAP1,HMEC}_variants_unfiltered.csv (MIT), commit 37fc69b; replicate function scores r1/r2, synonymous centred at 0 per region.",
+    published_note = "SNV-level scores (mean of r1 and r2) averaged per amino-acid change. HAP1 runs are compared with the HAP1 table; HMEC untreated D7 vs D21 runs with the HMEC table, whose score combines D7-D14 and D14-D21 (HMEC_global.R line 422). Positions are placed on hg38 by matching each amplicon to chr17 (UCSC hg38).",
+    unit_of = function(s) {
+      tg <- sapply(strsplit(s, "_"), `[`, 2)
+      ifelse(grepl("_HAP1_D5_vs_D14$", s), paste0("HAP1:", tg),
+             ifelse(grepl("_HMEC_untreated_D7_vs_D21$", s), paste0("HMEC:", tg), NA))
+    },
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one amplicon per region, with the donor's PPE edits applied (X47_BRCA1_<amplicon>_PPEpatched.fa)", "per region (X47_BRCA1_regions.json)",
+                "custom: WT codon + single-nucleotide neighbours", "none (primary); wildtype where the sheet has a negative control", "10 (default)", "shotgun"),
+      source = c("the authors' input_files/fasta with the lower-case edits and their c. coordinates (stub notes)", "derived from NM_007294",
+                 "SNV saturation HDR donor libraries (Dace 2026 Methods)", "the authors apply no error correction; false_doubles is inert on SNV libraries", "", "")),
+    deviations = c("Non-coding targets (BRCA1u1, x1, i11) and x11alt/x17q are not run: no coding reading frame or no built reference.",
+                   "The authors centre synonymous at 0 per region but do not equalise nonsense; published scores are rescaled per region to nonsense median -1 for plotting.",
+                   "HMEC olaparib and D7 vs D14 runs are reported but not compared (the published HMEC table is the untreated combined score)."),
+    not_compared = c("HMEC olaparib runs", "HMEC D7 vs D14 runs"))
+)

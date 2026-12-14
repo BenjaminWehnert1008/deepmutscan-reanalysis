@@ -7,3 +7,18 @@
 - Arms (rule 7): stub error_correction is `wildtype`; the first arm in the file names is primary.
 - Decided before any correlation of these runs was looked at.
 - D20: the 4 sheets without a wildtype row get the none arm only.
+
+## 2026-12-15: references corrected from the reads (before any correlation was looked at)
+
+- Smoke run VHLx3a_20210722_D6_vs_D13 (wt) failed in DiMSum with only 6 usable variants: every edited read
+  carries a fixed synonymous edit (111 G>A, R14R) that the reference lacked, so each real SNV became a
+  two-codon variant and was filtered out.
+- Diagnostic probes (one D6_vs_D20 sheet per amplicon, outside the run records) measured, per position,
+  the share of input reads carrying another change that also carry this one. Edits above 50% there and
+  ~0 in the negative-control library are patched in: `ref/observed_fixed_edits.tsv`, applied by
+  `scripts/apply_observed_edits.py` (all synonymous; codon-library rows rebuilt).
+- **VHLx1a2 and VHLx1c2 (2022 libraries) are left out of this round:** their fixed edits are carried by
+  only ~25-47% of SNV reads (mixed donor pools), so either reference loses half the data.
+- VHLx1b has a minor donor pool (65/70 and 64/71/78/79/80 at 14-22% of SNV reads); the majority set
+  (72 C, 87 A) is patched and the minority reads are lost.
+- VHLx3a_20210722 output replicate 1 has 0.19 M read pairs against ~2.5 M for the others (ENA data).

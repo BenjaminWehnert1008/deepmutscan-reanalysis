@@ -1,0 +1,151 @@
+"""Map each study's published variant scores onto the pipeline's coordinates.
+
+Usage: python3 -I scripts/map_published.py <study folder> [...]
+Output: comparison/published_mapped/<study>.tsv with one row per published variant that falls inside a
+reading frame the pipeline scores:
+    unit  pos  wt_aa  mut_aa  variant  score  score_rep1  score_rep2
+unit = the samplesheet target (amplicon / tile set) the pipeline scores it in; pos = codon index in that
+run's --reading_frame (1-based), exactly the `pos` column of fitness_estimation.tsv. SNV-level published
+scores keep one row per SNV; the report aggregates them per amino-acid change.
+Every mapping translates the variant against the study's own --fasta and drops it (counted on stderr)
+if the published reference base does not match the reference, so a wrong offset cannot pass silently.
+"""
+import csv, io, json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CODE = {}
+b = "TCAG"
+aas = "FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG"
+for i, x in enumerate(b):
+    for j, y in enumerate(b):
+        for k, z in enumerate(b):
+            CODE[x + y + z] = aas[16 * i + 4 * j + k]
+AA3 = {"Ala": "A", "Arg": "R", "Asn": "N", "Asp": "D", "Cys": "C", "Gln": "Q", "Glu": "E", "Gly": "G", "His": "H",
+       "Ile": "I", "Leu": "L", "Lys": "K", "Met": "M", "Phe": "F", "Pro": "P", "Ser": "S", "Thr": "T", "Trp": "W",
+       "Tyr": "Y", "Val": "V", "Ter": "*"}
+COMP = str.maketrans("ACGT", "TGCA")
+
+def fasta(p):
+    return "".join(l.strip() for l in io.open(p) if not l.startswith(">")).upper()
+
+def mavedb(p):
+    return list(csv.DictReader(io.open(p, encoding="utf-8")))
+
+def snv_to_aa(ref, rf_start, amp_pos, ref_base, alt_base):
+    """amp_pos 1-based in ref (transcript orientation). Returns (pos, wt_aa, mut_aa) or None."""
+    if ref[amp_pos - 1] != ref_base:
+        return "mismatch"
+    off = amp_pos - rf_start
+    cod = off // 3 + 1
+    cs = rf_start - 1 + 3 * (cod - 1)
+    c = ref[cs:cs + 3]
+    m = c[:off % 3] + alt_base + c[off % 3 + 1:]
+    return cod, CODE[c], CODE[m]
+
+def write(study, rows, dropped):
+    out = os.path.join(ROOT, "comparison", "published_mapped", study + ".tsv")
+    with io.open(out, "w") as f:
+        f.write("unit\tpos\twt_aa\tmut_aa\tvariant\tscore\tscore_rep1\tscore_rep2\n")
+        for r in rows:
+            f.write("\t".join(str(x) for x in r) + "\n")
+    print(study, len(rows), "mapped;", dropped, file=sys.stderr)
+
+def protein_level(study, table, unit, n_codons):
+    rows, drop = [], {"no_protein": 0, "outside": 0, "other": 0}
+    for r in mavedb(table):
+        m = re.match(r"^p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|=)$", r["hgvs_pro"] or "")
+        if not m:
+            drop["no_protein" if r["hgvs_pro"] in ("", "NA") else "other"] += 1; continue
+        wt, pos, mut = AA3[m.group(1)], int(m.group(2)), m.group(3)
+        mut = wt if mut == "=" else AA3[mut]
+        if pos > n_codons: drop["outside"] += 1; continue
+        rows.append((unit, pos, wt, mut, r["hgvs_pro"], r["score"], "NA", "NA"))
+    return rows, drop
+
+def check_wt(study, rows, ref, rf):
+    a = int(rf.split("-")[0])
+    bad = sum(1 for u, pos, wt, *_ in rows if CODE[ref[a - 1 + 3 * (pos - 1):a + 2 + 3 * (pos - 1)]] != wt)
+    if bad: sys.exit("%s: %d published wild-type residues disagree with the reference" % (study, bad))
+
+for study in sys.argv[1:]:
+    sd = os.path.join(ROOT, "studies", study)
+    if study == "D07_GCK":
+        ref = fasta(os.path.join(sd, "ref/D07_GCK_refs/D07_GCK_yeastopt_attB.fa"))
+        rows, drop = protein_level(study, os.path.join(sd, "published/mavedb_00000096-b-1_scores.csv"), "GCK", 465)
+        check_wt(study, rows, ref, "16-1410"); write(study, rows, drop)
+    elif study == "X25_UBE2I_SUMO1":
+        ref = fasta(os.path.join(sd, "ref/X44_Four_proteins_refs/X44_UBE2I_template_published.fa"))
+        rows, drop = protein_level(study, os.path.join(sd, "published/mavedb_00000001-a-3_scores.csv"), "UBE2I", 159)
+        check_wt(study, rows, ref, "182-658"); write(study, rows, drop)
+    elif study in ("D17_BRCA1", "D20_VHL"):
+        if study == "D17_BRCA1":
+            tg = list(csv.DictReader(io.open(os.path.join(sd, "ref/D17_BRCA1_refs/D17_target_frames.tsv")), delimiter="\t"))
+            units = []
+            for t in tg:
+                c0 = int(re.match(r"c\.(\d+)", t["cds_c"]).group(1))
+                units.append((t["target"], fasta(os.path.join(sd, "ref/D17_BRCA1_refs", t["fasta"])), t["reading_frame"], c0))
+            table = os.path.join(sd, "published/mavedb_00000097-0-2_scores.csv"); reps = ("score_rep1", "score_rep2")
+        else:
+            am = json.load(io.open(os.path.join(sd, "ref/D20_VHL_refs/D20_VHL_amplicons.json")))
+            units = [(a["amplicon"], fasta(os.path.join(sd, "ref/D20_VHL_refs/D20_VHL_%s.fa" % a["amplicon"])),
+                      a["reading_frame"], 3 * (a["res_start"] - 1) + 1) for a in am if a.get("coding")]
+            table = os.path.join(sd, "published/mavedb_00000675-a-1_scores.csv"); reps = (None, None)
+        rows, drop = [], {"not_snv_or_noncoding": 0, "outside_frames": 0, "mismatch": 0}
+        for r in mavedb(table):
+            m = re.match(r"^(?:[\w.]+:)?c\.(\d+)([ACGT])>([ACGT])$", r["hgvs_nt"] or "")
+            if not m: drop["not_snv_or_noncoding"] += 1; continue
+            c, rb, ab = int(m.group(1)), m.group(2), m.group(3)
+            hit = False
+            for name, ref, rf, c0 in units:
+                a, z = map(int, rf.split("-"))
+                ap = a + (c - c0)
+                if a <= ap <= z:
+                    res = snv_to_aa(ref, a, ap, rb, ab)
+                    if res == "mismatch": drop["mismatch"] += 1; hit = True; continue
+                    pos, wt, mu = res
+                    rows.append((name, pos, wt, mu, r["hgvs_nt"], r["score"],
+                                 r.get(reps[0], "NA") if reps[0] else "NA", r.get(reps[1], "NA") if reps[1] else "NA"))
+                    hit = True
+            if not hit: drop["outside_frames"] += 1
+        write(study, rows, drop)
+    elif study == "X47_BRCA1":
+        gpath = os.path.join(sd, "published", "hg38_chr17_43040001-43130000.txt")
+        g = io.open(gpath).read().strip(); g0 = 43040001
+        am = json.load(io.open(os.path.join(sd, "ref/X47_BRCA1_refs/X47_BRCA1_regions.json")))
+        units = []
+        for a in am:
+            ref = fasta(os.path.join(sd, "ref/X47_BRCA1_refs", a["fasta"]))
+            rc = ref.translate(COMP)[::-1]          # genomic + strand
+            # locate by 30-mers along the amplicon (a patched PPE base can break one); the offsets
+            # implied by the unique hits must all agree, and at most 5 bases may differ overall
+            offs = set()
+            for k in range(0, len(rc) - 30, 15):
+                h = [m.start() for m in re.finditer("(?=%s)" % rc[k:k + 30], g)]
+                if len(h) == 1: offs.add(h[0] - k)
+            if len(offs) != 1:
+                sys.exit("X47: cannot place %s on hg38 (%s)" % (a["amplicon"], offs))
+            hits = [offs.pop()]
+            if sum(x != y for x, y in zip(rc, g[hits[0]:hits[0] + len(rc)])) > 5:
+                sys.exit("X47: %s differs from hg38 at more than 5 bases" % a["amplicon"])
+            gstart = g0 + hits[0]                     # hg38 coordinate of rc[0] = ref[-1]
+            units.append((a["amplicon"], ref, a["reading_frame"], gstart, len(ref), a["region"]))
+        rows, drop = [], {"outside_frames": 0, "mismatch": 0, "no_score": 0}
+        for cell, fname in (("HAP1", "HAP1_variants_unfiltered.csv"), ("HMEC", "HMEC_variants_unfiltered.csv")):
+            for r in csv.DictReader(io.open(os.path.join(sd, "published", fname))):
+                gp = int(r["hg38"]); hit = False
+                for name, ref, rf, gs, L, region in units:
+                    ap = L - (gp - gs)                # transcript-orientation position in ref
+                    a, z = map(int, rf.split("-"))
+                    if a <= ap <= z and 1 <= gp - gs + 1 <= L:
+                        res = snv_to_aa(ref, a, ap, r["Ref"].translate(COMP), r["Alt"].translate(COMP))
+                        hit = True
+                        if res == "mismatch": drop["mismatch"] += 1; continue
+                        pos, wt, mu = res
+                        s1, s2 = r["r1_function_score"], r["r2_function_score"]
+                        try: sc = (float(s1) + float(s2)) / 2
+                        except ValueError: drop["no_score"] += 1; continue
+                        rows.append((cell + ":" + name, pos, wt, mu, "hg38:%d%s>%s" % (gp, r["Ref"], r["Alt"]), sc, s1, s2))
+                if not hit: drop["outside_frames"] += 1
+        write(study, rows, drop)
+    else:
+        sys.exit("no mapping rule for " + study)

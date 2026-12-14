@@ -7,3 +7,15 @@
 - Arms (rule 7): stub error_correction is `none`; the first arm in the file names is primary.
 - Decided before any correlation of these runs was looked at.
 - X47: 20 of 51 sheets get no params: targets BRCA1i11, BRCA1u1, BRCA1x1, BRCA1x11alt and BRCA1x17q have no reference in ref/X47_BRCA1_refs/X47_BRCA1_regions.json (non-coding or unresolved).
+
+## 2026-12-15: references corrected from the reads (before any correlation was looked at)
+
+- Smoke run BRCA1x17_HAP1_D5_vs_D14 (none) showed no missense/synonymous separation: 97% of reads carried
+  105 C>G against the reference, i.e. the Supp. Table 6 edit c.5097G>C patched into it is not in these reads.
+- Diagnostic probes per region (outside the run records), metric as in D20: `ref/observed_fixed_edits.tsv`.
+  - x17 105 and x5 70/76 reverted to the read base (= the authors' unedited FASTA); x10d 109/111 likewise:
+    the earlier patch there (CTC) was two changes from the genome codon TTG and no read carries it.
+  - x10h 126, x10h2 124, x12a 106, x12b 124: the patched base IS carried by the SNV reads (the high
+    "mismatch" share comes from unedited reads); left as patched. x6a, x10a: nothing above 0.2%.
+  - **BRCA1x3 is left out of this round:** 123 G>C is carried by 53% of SNV reads and there is no
+    negative-control library to decide it.

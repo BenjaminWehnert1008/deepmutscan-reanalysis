@@ -82,6 +82,8 @@ def sheet_rules(study):
         out = {}
         for s in sheets:
             a = s.split("_")[0]
+            if a in ("VHLx1a2", "VHLx1c2"):
+                continue   # mixed donor pools, ~half the SNV reads carry a different fixed edit (NOTES.md 15 Dec)
             out[s] = {"fasta": "./ref/D20_VHL_refs/D20_VHL_%s.fa" % a, "reading_frame": t[a]["reading_frame"],
                       "custom_codon_library": "./ref/D20_VHL_refs/codon_libraries/D20_VHL_%s_codons.csv" % a}
         return out
@@ -91,6 +93,8 @@ def sheet_rules(study):
         out = {}
         for s in sheets:
             a = s.split("_")[1]
+            if a == "BRCA1x3":
+                continue   # fixed edit at 123 carried by only 53% of SNV reads, no wildtype library (NOTES.md 15 Dec)
             if a not in t:
                 continue   # no reference built for this target (non-coding or unresolved); see NOTES.md
             out[s] = {"fasta": "./ref/X47_BRCA1_refs/" + t[a]["fasta"], "reading_frame": t[a]["reading_frame"],

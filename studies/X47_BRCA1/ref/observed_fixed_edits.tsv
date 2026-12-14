@@ -1,0 +1,6 @@
+study	amplicon	fasta	pos	ref_before	ref_after	frac_other_input	frac_other_wildtype	decision
+X47_BRCA1	BRCA1x17	ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x17_PPEpatched.fa	105	C	G	0.865	0.800	Supp. Table 6 edit c.5097G>C not carried by this dataset's reads, reverted to genome
+X47_BRCA1	BRCA1x5	ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x5_PPEpatched.fa	70	G	A	0.883	0.989	patched base not carried by any read class, reverted to read base
+X47_BRCA1	BRCA1x5	ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x5_PPEpatched.fa	76	C	T	0.883	0.982	patched base not carried by any read class, reverted to read base
+X47_BRCA1	BRCA1x10d	ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x10d_PPEpatched.fa	109	C	T	0.792	0.977	earlier patch was non-synonymous and no read carries it; restores genome (authors input_files/fasta/BRCA1x10d.fa)
+X47_BRCA1	BRCA1x10d	ref/X47_BRCA1_refs/X47_BRCA1_BRCA1x10d_PPEpatched.fa	111	C	G	0.799	0.982	earlier patch was non-synonymous and no read carries it; restores genome (authors input_files/fasta/BRCA1x10d.fa)
