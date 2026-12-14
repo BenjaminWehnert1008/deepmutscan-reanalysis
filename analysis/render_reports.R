@@ -3,8 +3,10 @@
 # Output: reports/<study>.html, plus comparison/tables/<study>/ and figures/studies/<study>/.
 args <- commandArgs(trailingOnly = TRUE)
 dir.create("reports", showWarnings = FALSE)
+source("analysis/report_config.R")
 for (s in args) {
   rmarkdown::render("analysis/study_report.Rmd", params = list(study = s), output_file = paste0(s, ".html"),
-                    output_dir = "reports", knit_root_dir = getwd(), intermediates_dir = tempdir(), envir = new.env(), quiet = TRUE)
+                    output_dir = "reports", knit_root_dir = getwd(), intermediates_dir = tempdir(), envir = new.env(), quiet = TRUE,
+                    output_options = list(pandoc_args = c("--metadata", paste0("title=", STUDIES[[s]]$title))))
   message("reports/", s, ".html")
 }
