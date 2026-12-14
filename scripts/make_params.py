@@ -21,13 +21,24 @@ SHARED RULES (13 Dec 2026, pipeline pin in pipeline.lock.yaml):
     fitness_mutscan.R:232), which stops with "contrasts can be applied only to factors with 2 or
     more levels" when there is one replicate, failing the whole run (D09_amiE, 14 Dec 2026: all
     35 runs). The pipeline's own fitness and DiMSum still run.
+ 6. (14 Dec 2026) Per-sheet fasta / custom_codon_library / reading_frame come from the study's own
+    per-target table named in sheet_rules() below; nothing else differs between a study's sheets.
+ 7. (14 Dec 2026) Arms follow the stub's error_correction and the library category in project memory
+    "false_doubles three categories":
+      stub false_doubles (codon-level, one variant per clone)  -> fd + none
+      stub wildtype (a sequenced unmutated-template library)   -> wt + none; sheets without a
+                                                                  wildtype row get none only
+      stub none (SNV-only SGE: fd is inert by construction)     -> none, plus wt where the sheet has a
+                                                                  wildtype row
+    The fd arm is never generated for SNV-only or POPCode libraries (inert or mis-specified there).
+    The first arm listed is the primary one.
 """
-import csv, io, os, re, sys
+import csv, io, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DROP = {"input", "outdir", "error_correction", "false_doubles_codon_window", "false_doubles_method",
         "reading_frame"}
-ARMS = {"fd": "false_doubles", "none": "none"}
+EC = {"fd": "false_doubles", "none": "none", "wt": "wildtype"}
 
 def stub_keys(path):
     out = []
@@ -37,34 +48,105 @@ def stub_keys(path):
         if m: out.append((m.group(1), m.group(2).strip()))
     return out
 
-def frames(study):
-    """sheet base name -> reading_frame, from the per-study source named in the comment."""
+def sheets_of(sd):
+    return sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))
+
+def tsv(path):
+    return list(csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"))
+
+def sheet_rules(study):
+    """sheet base name -> {reading_frame, [fasta], [custom_codon_library]}, from the per-study source
+    named in each branch. Paths are relative to the study folder, as in the stubs (./ref/...)."""
     sd = os.path.join(ROOT, "studies", study)
-    sheets = sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))
+    sheets = sheets_of(sd)
     if study == "D09_amiE":
         # stub line 13: "per tile: 1=351-605 2=606-860 3=861-1115 4=1116-1373"
         t = {"1": "351-605", "2": "606-860", "3": "861-1115", "4": "1116-1373"}
-        return {s: t[re.search(r"_tile(\d)_", s).group(1)] for s in sheets}
+        return {s: {"reading_frame": t[re.search(r"_tile(\d)_", s).group(1)]} for s in sheets}
     if study == "X3_MSH2":
         # ref/X3_MSH2_refs/X3_tile_frames.tsv, column reading_frame
-        rows = csv.DictReader(io.open(os.path.join(sd, "ref/X3_MSH2_refs/X3_tile_frames.tsv")), delimiter="\t")
-        t = {r["tile"]: r["reading_frame"] for r in rows}
-        return {s: t[re.search(r"_tile(\d+)_", s).group(1)] for s in sheets}
-    sys.exit("no reading-frame rule for %s yet; add one here with its source" % study)
+        t = {r["tile"]: r["reading_frame"] for r in tsv(os.path.join(sd, "ref/X3_MSH2_refs/X3_tile_frames.tsv"))}
+        return {s: {"reading_frame": t[re.search(r"_tile(\d+)_", s).group(1)]} for s in sheets}
+    if study == "D17_BRCA1":
+        # ref/D17_BRCA1_refs/D17_target_frames.tsv (one row per amplicon BRCA1x<n>; sheet D17_BRCA1_exon<n>)
+        t = {r["target"]: r for r in tsv(os.path.join(sd, "ref/D17_BRCA1_refs/D17_target_frames.tsv"))}
+        out = {}
+        for s in sheets:
+            tg = "BRCA1x" + re.search(r"_exon(\d+)$", s).group(1)
+            out[s] = {"fasta": "./ref/D17_BRCA1_refs/" + t[tg]["fasta"], "reading_frame": t[tg]["reading_frame"],
+                      "custom_codon_library": "./ref/D17_BRCA1_refs/codon_libraries/D17_%s_codons.csv" % tg}
+        return out
+    if study == "D20_VHL":
+        # ref/D20_VHL_refs/D20_VHL_amplicons.json (amplicon -> reading_frame); sheet <amplicon>_<date>_...
+        t = {r["amplicon"]: r for r in json.load(io.open(os.path.join(sd, "ref/D20_VHL_refs/D20_VHL_amplicons.json")))}
+        out = {}
+        for s in sheets:
+            a = s.split("_")[0]
+            out[s] = {"fasta": "./ref/D20_VHL_refs/D20_VHL_%s.fa" % a, "reading_frame": t[a]["reading_frame"],
+                      "custom_codon_library": "./ref/D20_VHL_refs/codon_libraries/D20_VHL_%s_codons.csv" % a}
+        return out
+    if study == "X47_BRCA1":
+        # ref/X47_BRCA1_refs/X47_BRCA1_regions.json (amplicon -> fasta, reading_frame); sheet X47_<amplicon>_...
+        t = {r["amplicon"]: r for r in json.load(io.open(os.path.join(sd, "ref/X47_BRCA1_refs/X47_BRCA1_regions.json")))}
+        out = {}
+        for s in sheets:
+            a = s.split("_")[1]
+            if a not in t:
+                continue   # no reference built for this target (non-coding or unresolved); see NOTES.md
+            out[s] = {"fasta": "./ref/X47_BRCA1_refs/" + t[a]["fasta"], "reading_frame": t[a]["reading_frame"],
+                      "custom_codon_library": "./ref/X47_BRCA1_refs/codon_libraries/X47_BRCA1_%s_codons.csv" % a}
+        return out
+    if study == "D07_GCK":
+        # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
+        return {s: {} for s in sheets}
+    if study == "X25_UBE2I_SUMO1":
+        # stub ARM 1: UBE2I template (rothlab UBE2I_seq.txt), reading_frame 182-658 (fasta header).
+        # SUMO1 sheets are left out: their vector flank is unpublished (stub ARM 2).
+        return {s: {"reading_frame": "182-658"} for s in sheets if "_UBE2I_" in s}
+    sys.exit("no per-sheet rule for %s yet; add one here with its source" % study)
+
+def arms_for(stub_ec, has_wt):
+    if stub_ec == "false_doubles":
+        return ["fd", "none"]
+    if stub_ec == "wildtype":
+        return ["wt", "none"] if has_wt else ["none"]
+    return ["none", "wt"] if has_wt else ["none"]
 
 for study in sys.argv[1:]:
     sd = os.path.join(ROOT, "studies", study)
-    keys = [(k, v) for k, v in stub_keys(os.path.join(sd, "params", "stub.params.yaml")) if k not in DROP]
-    for sheet, rf in frames(study).items():
-        reps = {r["replicate"] for r in csv.DictReader(io.open(os.path.join(sd, "samplesheets", sheet + ".csv")))}
-        for arm, ec in ARMS.items():
+    allkeys = stub_keys(os.path.join(sd, "params", "stub.params.yaml"))
+    stub_ec = dict(allkeys).get("error_correction", "false_doubles")
+    keys = [(k, v) for k, v in allkeys if k not in DROP]
+    rules = sheet_rules(study)
+    stub_rf = dict(allkeys).get("reading_frame", "").strip('"')
+    for ov in rules.values():   # a study with one frame for every sheet takes it from the stub
+        ov.setdefault("reading_frame", stub_rf)
+        if "FILL_ME" in ov["reading_frame"] or "<" in ov["reading_frame"]:
+            sys.exit("%s: no usable reading_frame" % study)
+    n = 0
+    for sheet, ov in rules.items():
+        rows = list(csv.DictReader(io.open(os.path.join(sd, "samplesheets", sheet + ".csv"))))
+        reps = {r["replicate"] for r in rows if r["type"] != "wildtype"}
+        has_wt = any(r["type"] == "wildtype" for r in rows)
+        if study in ("D09_amiE", "X3_MSH2"):
+            arms = ["fd", "none"]   # the 13 Dec rule, unchanged for the runs already recorded
+        else:
+            arms = arms_for(stub_ec, has_wt)
+        for arm in arms:
             lines = ["# GENERATED by scripts/make_params.py from params/stub.params.yaml; see its SHARED RULES.",
                      "# input and outdir are filled in by cluster/submit_run.sh at launch.",
-                     'reading_frame: "%s"' % rf, "error_correction: %s" % ec]
+                     'reading_frame: "%s"' % ov["reading_frame"] if "reading_frame" in ov else None,
+                     "error_correction: %s" % EC[arm]]
+            lines = [l for l in lines if l]
             for k, v in keys:
-                if k == "mutscan" and len(reps) < 2 and v.lower() == "true":
+                if k == "reading_frame" and "reading_frame" in ov:
+                    continue
+                if k in ov:
+                    lines.append("%s: %s" % (k, ov[k]))
+                elif k == "mutscan" and len(reps) < 2 and v.lower() == "true":
                     lines.append("mutscan: false   # rule 5: one replicate in this sheet")
                 else:
                     lines.append("%s: %s" % (k, v))
             io.open(os.path.join(sd, "params", "%s__%s.yaml" % (sheet, arm)), "w").write("\n".join(lines) + "\n")
-    print(study, len(frames(study)), "sheets x", len(ARMS), "arms")
+            n += 1
+    print(study, len(rules), "sheets,", n, "params files")
