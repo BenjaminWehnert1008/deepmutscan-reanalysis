@@ -1,0 +1,3 @@
+sample,type,replicate,file1,file2
+D09_amiE_ACT_tile1_rep1,input,1,${READS}/SRR5184208_1.fastq.gz,${READS}/SRR5184208_2.fastq.gz
+D09_amiE_ACT_tile1_rep1,output,1,${READS}/SRR5184210_1.fastq.gz,${READS}/SRR5184210_2.fastq.gz

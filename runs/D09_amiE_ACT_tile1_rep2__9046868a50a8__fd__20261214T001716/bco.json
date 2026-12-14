@@ -1,0 +1,2334 @@
+{
+    "object_id": "urn:uuid:dbbfc19f-77bc-44ce-adae-a6011cef6676",
+    "spec_version": "https://w3id.org/ieee/ieee-2791-schema/2791object.json",
+    "etag": "3478393063ce7916e832f5df89672c23fdc08974ff640c31c015617eaa603d52",
+    "provenance_domain": {
+        "name": "nf-core/deepmutscan",
+        "version": "1.1.0dev",
+        "review": [
+            
+        ],
+        "created": "2026-12-14T01:17:28.248138728+01:00",
+        "modified": "2026-12-14T01:17:28.248138728+01:00",
+        "contributors": [
+            {
+                "name": "Benjamin Wehnert",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "wehnertbenjamin@gmail.com",
+                "contribution": [
+                    "authoredBy",
+                    "curatedBy"
+                ],
+                "orcid": "0009-0001-8012-6003"
+            },
+            {
+                "name": "Maximilian R. Stammnitz",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "maximilian.stammnitz@crg.eu",
+                "contribution": [
+                    "authoredBy",
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-1704-9199"
+            },
+            {
+                "name": "Fei Sang",
+                "affiliation": "Wellcome Sanger Institute, Hinxton, United Kingdom",
+                "email": "fs18@sanger.ac.uk",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-8746-5868"
+            },
+            {
+                "name": "J\u00falia Mir-Pedrol",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "julia.mir@crg.eu",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0001-6104-9260"
+            },
+            {
+                "name": "Matthias H\u00f6rtenhuber",
+                "affiliation": "SciLifeLab, Uppsala University, Uppsala, Sweden",
+                "email": "matthias.hortenhuber@scilifelab.uu.se",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-5599-5565"
+            }
+        ],
+        "license": ""
+    },
+    "usability_domain": [
+        
+    ],
+    "extension_domain": [
+        {
+            "extension_schema": "https://w3id.org/biocompute/extension_domain/1.1.0/scm/scm_extension.json",
+            "scm_extension": {
+                "scm_repository": "https://github.com/nf-core/deepmutscan",
+                "scm_type": "git",
+                "scm_commit": "9046868a50a8d3c4889bc6c1e641867d736eba68",
+                "scm_path": "main.nf",
+                "scm_preview": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/main.nf"
+            }
+        }
+    ],
+    "description_domain": {
+        "keywords": [
+            
+        ],
+        "xref": [
+            
+        ],
+        "platform": [
+            "Nextflow"
+        ],
+        "pipeline_steps": [
+            {
+                "step_number": 1,
+                "name": "57860a46e288c495d0326b1027bfa292",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:PREPARE_REFERENCE (ref)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D09_amiE/ref/D09_amiE_refs/D09_amiE_pJK_amiE_ORFpm350.fa"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/bwamem3"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "8bfd286bd412976c24dbd688d8c7ce8e",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D09_amiE_ACT_tile1_rep2_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "6694eef288a650ef70ccb67b7634743a",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D09_amiE_ACT_tile1_rep2_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "2db1557b76415c06b3e0eb1e361b4af5",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_REFERENCE_TABLES (reference tables)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "3f49b86bce0ae024a50bf11d1b4b780b",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D09_amiE_ACT_tile1_rep2_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3f/49b86bce0ae024a50bf11d1b4b780b/D09_amiE_ACT_tile1_rep2_input_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3f/49b86bce0ae024a50bf11d1b4b780b/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3f/49b86bce0ae024a50bf11d1b4b780b/D09_amiE_ACT_tile1_rep2_input_1_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "fd61fcd8ab8f6eaffc4713e092e2f050",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D09_amiE_ACT_tile1_rep2_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fd/61fcd8ab8f6eaffc4713e092e2f050/D09_amiE_ACT_tile1_rep2_output_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fd/61fcd8ab8f6eaffc4713e092e2f050/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fd/61fcd8ab8f6eaffc4713e092e2f050/D09_amiE_ACT_tile1_rep2_output_1_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "0cd9044520062c6208806a8542654fcc",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D09_amiE_ACT_tile1_rep2_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3f/49b86bce0ae024a50bf11d1b4b780b/D09_amiE_ACT_tile1_rep2_input_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_evidence_summary.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_exposure_by_distance.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "2f76f8df24711bd5d9735ad70387cdc6",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D09_amiE_ACT_tile1_rep2_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fd/61fcd8ab8f6eaffc4713e092e2f050/D09_amiE_ACT_tile1_rep2_output_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence_summary.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_exposure_by_distance.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "3e5636707b7b349f4cbaf9d938eac25f",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_FDM_ESTIMATE (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_exposure_by_distance.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_exposure_by_distance.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_prior_fit.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates_per_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_kappa_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/library_completed_variantCounts_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/library_completed_variantCounts_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/seq_error_rate.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/seq_error_rate.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "8695f2b88779984bf4e178d8976f07b0",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:FITNESS_ESTIMATION (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/inputs/samplesheet.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/D09_amiE_ACT_tile1_rep2_input_1_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/D09_amiE_ACT_tile1_rep2_output_1_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/counts_merged.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/experimentalDesign.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/synonymous_wt.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_count_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_fitness_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "01bed22dcd564d022f41caeefab0cf63",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_ERROR_SIGNATURES (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_evidence_summary.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence_summary.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates.csv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/candidate_signatures_GRCh37.csv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/trinucleotide_counts_GRCh37.csv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/signature_descriptions.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/01/bed22dcd564d022f41caeefab0cf63/error_signatures.json"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/01/bed22dcd564d022f41caeefab0cf63/error_signatures.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/01/bed22dcd564d022f41caeefab0cf63/error_spectra.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/01/bed22dcd564d022f41caeefab0cf63/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "d81ff93ffbf8ced7c14248438827d0ce",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D09_amiE_ACT_tile1_rep2_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/library_completed_variantCounts_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "46598e868517dfafc95c2dbb62fab88e",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D09_amiE_ACT_tile1_rep2_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/library_completed_variantCounts_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 6,
+                "name": "4c446ca21f47a229589623e01c18818d",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:RUN_DIMSUM (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/counts_merged.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/synonymous_wt.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/experimentalDesign.tsv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/report.Rmd"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/Dumpling.png"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_fitness_intermediate.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_fitness_replicates.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_indel_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_sessionInfo.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_variant_data_merge.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_workspace.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_doubles.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_singles.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_singles_MaveDB.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_synonymous.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_wildtype.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/Dumpling.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__cutadapt_report_pair1.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__cutadapt_report_pair2.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__vsearch_report_paircounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/report.Rmd"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/report_settings.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/tmp/mutation_stats_dicts.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 6,
+                "name": "cd32170baf5d3310a24add8b1f3bd8fb",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_ERROR_CORRECTION_REPORT (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates_per_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/01/bed22dcd564d022f41caeefab0cf63/error_signatures.json"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/0c/d9044520062c6208806a8542654fcc/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2f/76f8df24711bd5d9735ad70387cdc6/fdm_distance_profile.csv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_correction_report/ec_report_template.html"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/cd/32170baf5d3310a24add8b1f3bd8fb/error_correction_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/cd/32170baf5d3310a24add8b1f3bd8fb/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 7,
+                "name": "94c5f99cf1a105e998cd4671054b4c75",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MULTIQC (deepmutscan)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/tmp/27/20c23d4513ef1956c01c4c3cd44347/methods_description_mqc.yaml"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/tmp/b4/616c4a45ae8ef9e4d94d59ab5aa025/workflow_summary_mqc.yaml"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/multiqc_config.yml"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/94/c5f99cf1a105e998cd4671054b4c75/multiqc_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/94/c5f99cf1a105e998cd4671054b4c75/multiqc_data"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/94/c5f99cf1a105e998cd4671054b4c75/multiqc_plots"
+                    }
+                ]
+            },
+            {
+                "step_number": 8,
+                "name": "c6a8443a37681544913807580938bde8",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_SUMMARY_REPORT (D09_amiE_ACT_tile1_rep2)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/57/860a46e288c495d0326b1027bfa292/D09_amiE_pJK_amiE_ORFpm350.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_count_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_fitness_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/4c/446ca21f47a229589623e01c18818d/dimsum_results/report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/cd/32170baf5d3310a24add8b1f3bd8fb/error_correction_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/94/c5f99cf1a105e998cd4671054b4c75/multiqc_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/d8/1ff93ffbf8ced7c14248438827d0ce/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/46/598e868517dfafc95c2dbb62fab88e/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/summary_report/summary_report_template.html"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/variant_effect_inspection_tool/3Dmol-min.js"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/c6/a8443a37681544913807580938bde8/deepmutscan_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/c6/a8443a37681544913807580938bde8/versions.yml"
+                    }
+                ]
+            }
+        ]
+    },
+    "execution_domain": {
+        "script": [
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/main.nf"
+                }
+            }
+        ],
+        "script_driver": "nextflow",
+        "software_prerequisites": [
+            {
+                "name": "Nextflow",
+                "version": "26.10.7",
+                "uri": {
+                    "uri": "https://github.com/nextflow-io/nextflow/releases/tag/v26.10.7"
+                }
+            }
+        ],
+        "external_data_endpoints": [
+            
+        ],
+        "environment_variables": {
+            
+        }
+    },
+    "parametric_domain": [
+        {
+            "param": "reading_frame",
+            "value": "351-605",
+            "step": ""
+        },
+        {
+            "param": "error_correction",
+            "value": "false_doubles",
+            "step": ""
+        },
+        {
+            "param": "fasta",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D09_amiE/ref/D09_amiE_refs/D09_amiE_pJK_amiE_ORFpm350.fa",
+            "step": "1"
+        },
+        {
+            "param": "mutagenesis_type",
+            "value": "nnn",
+            "step": ""
+        },
+        {
+            "param": "fitness",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "min_counts",
+            "value": "10",
+            "step": ""
+        },
+        {
+            "param": "dimsum",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "mutscan",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "input",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/inputs/samplesheet.csv",
+            "step": "5"
+        },
+        {
+            "param": "outdir",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716",
+            "step": "7,8"
+        },
+        {
+            "param": "custom_codon_library",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "base_qual",
+            "value": "40",
+            "step": ""
+        },
+        {
+            "param": "min_flank",
+            "value": "2",
+            "step": ""
+        },
+        {
+            "param": "save_bam",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "sequencing",
+            "value": "shotgun",
+            "step": ""
+        },
+        {
+            "param": "flank_5prime",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "flank_3prime",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_method",
+            "value": "eb",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_prior",
+            "value": "trinucleotide_context",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_pooling",
+            "value": "all",
+            "step": ""
+        },
+        {
+            "param": "max_FDdist",
+            "value": "40",
+            "step": ""
+        },
+        {
+            "param": "min_FDdist",
+            "value": "13",
+            "step": ""
+        },
+        {
+            "param": "subtract_genuine_doubles",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "skip_error_signatures",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_candidates",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_max_cosine",
+            "value": "0.5",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_bootstraps",
+            "value": "200",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_genuine_doubles",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "sliding_window_size",
+            "value": "10",
+            "step": ""
+        },
+        {
+            "param": "aimed_cov",
+            "value": "100",
+            "step": ""
+        },
+        {
+            "param": "run_seqdepth",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "output_pseudocount",
+            "value": "1",
+            "step": ""
+        },
+        {
+            "param": "dimsum_error_model",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "pdb",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_config",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_title",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_logo",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "max_multiqc_email_size",
+            "value": "25.MB",
+            "step": ""
+        },
+        {
+            "param": "multiqc_methods_description",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "publish_dir_mode",
+            "value": "copy",
+            "step": ""
+        },
+        {
+            "param": "email",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "email_on_fail",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "plaintext_email",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "monochrome_logs",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "help",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "help_full",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "show_hidden",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "version",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "pipelines_testdata_base_path",
+            "value": "https://raw.githubusercontent.com/nf-core/test-datasets/",
+            "step": ""
+        },
+        {
+            "param": "trace_report_suffix",
+            "value": "2026-12-14_01-17-24",
+            "step": ""
+        },
+        {
+            "param": "co2_location",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_name",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_description",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "custom_config_version",
+            "value": "master",
+            "step": ""
+        },
+        {
+            "param": "custom_config_base",
+            "value": "https://raw.githubusercontent.com/nf-core/configs/master",
+            "step": ""
+        },
+        {
+            "param": "config_profile_contact",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_url",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "validate_params",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "helpFull",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "showHidden",
+            "value": "false",
+            "step": ""
+        }
+    ],
+    "io_domain": {
+        "input_subdomain": [
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D09_amiE/ref/D09_amiE_refs/D09_amiE_pJK_amiE_ORFpm350.fa"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184208_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D09_amiE/SRR5184209_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/inputs/samplesheet.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/tmp/27/20c23d4513ef1956c01c4c3cd44347/methods_description_mqc.yaml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///tmp/b.wehnert/nf_work/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/tmp/b4/616c4a45ae8ef9e4d94d59ab5aa025/workflow_summary_mqc.yaml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/Dumpling.png"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/report.Rmd"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_correction_report/ec_report_template.html"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/candidate_signatures_GRCh37.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/signature_descriptions.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/error_signatures/trinucleotide_counts_GRCh37.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/multiqc_config.yml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/summary_report/summary_report_template.html"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/variant_effect_inspection_tool/3Dmol-min.js"
+                }
+            }
+        ],
+        "output_subdomain": [
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/c6/a8443a37681544913807580938bde8/deepmutscan_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/deepmutscan_report.html"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/01/bed22dcd564d022f41caeefab0cf63/error_signatures.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/error_signatures/D09_amiE_ACT_tile1_rep2/error_signatures.csv"
+                }
+            },
+            {
+                "mediatype": "application/json",
+                "uri": {
+                    "filename": "work/01/bed22dcd564d022f41caeefab0cf63/error_signatures.json",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/error_signatures/D09_amiE_ACT_tile1_rep2/error_signatures.json"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/01/bed22dcd564d022f41caeefab0cf63/error_spectra.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/error_signatures/D09_amiE_ACT_tile1_rep2/error_spectra.csv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_fitness_intermediate.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_fitness_intermediate.RData"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_fitness_replicates.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_fitness_replicates.RData"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_indel_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_indel_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_sessionInfo.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_sessionInfo.RData"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_variant_data_merge.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_variant_data_merge.RData"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/dimsum_results_workspace.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/dimsum_results_workspace.RData"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_doubles.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/fitness_doubles.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_singles.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/fitness_singles.txt"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_singles_MaveDB.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/fitness_singles_MaveDB.csv"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_synonymous.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/fitness_synonymous.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/fitness_wildtype.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/fitness_wildtype.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/report.html"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/Dumpling.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/Dumpling.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__cutadapt_report_pair1.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__cutadapt_report_pair1.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__cutadapt_report_pair2.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__cutadapt_report_pair2.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum__vsearch_report_paircounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum__vsearch_report_paircounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/report.Rmd",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/report.Rmd"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/reports/report_settings.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/reports/report_settings.RData"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/4c/446ca21f47a229589623e01c18818d/dimsum_results/tmp/mutation_stats_dicts.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/dimsum_results/tmp/mutation_stats_dicts.RData"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/D09_amiE_ACT_tile1_rep2_input_1_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/single_rep_counts/D09_amiE_ACT_tile1_rep2_input_1_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/D09_amiE_ACT_tile1_rep2_output_1_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/DiMSum_results/single_rep_counts/D09_amiE_ACT_tile1_rep2_output_1_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/counts_merged.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/counts_merged.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/default_results/fitness_estimation.tsv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_count_correlation.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/default_results/fitness_estimation_count_correlation.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/fitness_estimation_fitness_correlation.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/default_results/fitness_estimation_fitness_correlation.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/fitness_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/default_results/fitness_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/experimentalDesign.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/experimentalDesign.tsv"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/86/95f2b88779984bf4e178d8976f07b0/synonymous_wt.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/fitness/synonymous_wt.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2d/b1557b76415c06b3e0eb1e361b4af5/aa_seq.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/aa_seq.txt"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/57/860a46e288c495d0326b1027bfa292/bwamem3",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/bwamem3"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/fdm_kappa_profile.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/false_doubles_pools/D09_amiE_ACT_tile1_rep2/fdm_kappa_profile.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/fdm_prior_fit.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/false_doubles_pools/D09_amiE_ACT_tile1_rep2/fdm_prior_fit.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/false_doubles_pools/D09_amiE_ACT_tile1_rep2/fdm_rates.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/fdm_rates_per_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/false_doubles_pools/D09_amiE_ACT_tile1_rep2/fdm_rates_per_library.csv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/3f/49b86bce0ae024a50bf11d1b4b780b/D09_amiE_ACT_tile1_rep2_input_1_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/merged_reads/D09_amiE_ACT_tile1_rep2_input_1_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/fd/61fcd8ab8f6eaffc4713e092e2f050/D09_amiE_ACT_tile1_rep2_output_1_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/merged_reads/D09_amiE_ACT_tile1_rep2_output_1_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2d/b1557b76415c06b3e0eb1e361b4af5/possible_mutations.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/possible_mutations.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/fdm_distance_profile.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/fdm_distance_profile.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/fdm_evidence.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/fdm_evidence.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/fdm_evidence_summary.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/fdm_evidence_summary.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/fdm_exposure_by_distance.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/fdm_exposure_by_distance.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/library_completed_variantCounts_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/library_completed_variantCounts_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/seq_error_rate.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/seq_error_rate.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/0c/d9044520062c6208806a8542654fcc/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/fdm_distance_profile.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/fdm_distance_profile.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/fdm_evidence.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/fdm_evidence_summary.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/fdm_evidence_summary.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/fdm_exposure_by_distance.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/fdm_exposure_by_distance.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/library_completed_variantCounts_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/library_completed_variantCounts_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/seq_error_rate.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/seq_error_rate.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_filtered_by_library_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/76f8df24711bd5d9735ad70387cdc6/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/3e/5636707b7b349f4cbaf9d938eac25f/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/processed_variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/variantCounts_for_heatmaps_error_corrected.csv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/3f/49b86bce0ae024a50bf11d1b4b780b/D09_amiE_ACT_tile1_rep2_input_1_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/D09_amiE_ACT_tile1_rep2_input_1_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/3f/49b86bce0ae024a50bf11d1b4b780b/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/variant_counts/D09_amiE_ACT_tile1_rep2_input_1_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/fd/61fcd8ab8f6eaffc4713e092e2f050/D09_amiE_ACT_tile1_rep2_output_1_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/D09_amiE_ACT_tile1_rep2_output_1_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/fd/61fcd8ab8f6eaffc4713e092e2f050/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/intermediate_files/variant_counts/D09_amiE_ACT_tile1_rep2_output_1_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/d8/1ff93ffbf8ced7c14248438827d0ce/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_input_1_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/46/598e868517dfafc95c2dbb62fab88e/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/D09_amiE_ACT_tile1_rep2_output_1_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/cd/32170baf5d3310a24add8b1f3bd8fb/error_correction_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/library_QC/error_correction_report.html"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/94/c5f99cf1a105e998cd4671054b4c75/multiqc_data",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/multiqc/multiqc_data"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/94/c5f99cf1a105e998cd4671054b4c75/multiqc_plots",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/multiqc/multiqc_plots"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/94/c5f99cf1a105e998cd4671054b4c75/multiqc_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/multiqc/multiqc_report.html"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/8b/fd286bd412976c24dbd688d8c7ce8e/D09_amiE_ACT_tile1_rep2_input_1_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_input_1_pe_2_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/66/94eef288a650ef70ccb67b7634743a/D09_amiE_ACT_tile1_rep2_output_1_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D09_amiE_ACT_tile1_rep2__9046868a50a8__fd__20261214T001716/raw_data_qc/D09_amiE_ACT_tile1_rep2_output_1_pe_2_fastqc_data.txt"
+                }
+            }
+        ]
+    },
+    "error_domain": {
+        "empirical_error": {
+            
+        },
+        "algorithmic_error": {
+            
+        }
+    }
+}
