@@ -1,0 +1,50 @@
+  if (length(ggally_version) == 0) ggally_version <- "unknown"
+  
+  f <- file("versions.yml", "w")
+  writeLines(
+    c(
+      '"NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:RUN_MUTSCAN":',
+      paste('    r-base:', r_version),
+      paste('    r-edgeR:', edger_version),
+      paste('    r-limma:', limma_version),
+      paste('    r-ggplot2:', ggplot2_version),
+      paste('    r-GGally:', ggally_version)
+    ),
+    f
+  )
+  close(f)
+
+Command exit status:
+  1
+
+Command output:
+  (empty)
+
+Command error:
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-binutils_linux-64.sh:10:40: parameter expansion requires a literal
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-gcc_linux-64.sh:10:44: parameter expansion requires a literal
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-gxx_linux-64.sh:10:44: parameter expansion requires a literal
+  Warning messages:
+  1: package 'edgeR' was built under R version 4.5.3 
+  2: package 'limma' was built under R version 4.5.2 
+  3: package 'ggplot2' was built under R version 4.5.2 
+  4: replacing previous import 'S7:::=' by 'rlang:::=' when loading 'GGally' 
+  Error in `contrasts<-`(`*tmp*`, value = contr.funs[1 + isOF[nn]]) : 
+    contrasts can be applied only to factors with 2 or more levels
+  Calls: run_mutscan_fitness_estimation ... model.matrix -> model.matrix.default -> contrasts<-
+  Execution halted
+
+Work dir:
+  /tmp/b.wehnert/nf_work/D09_amiE_IB_tile1_rep1__9046868a50a8__fd__20261214T001201/54/05b6defac28435d33cd5ffb17e5cfd
+
+Container:
+  /home/b.wehnert/deepmutscan_repro/state/env/singularity/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-e2-e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75-data.img
+
+Tip: when you have fixed the problem you can continue the execution adding the option `-resume` to the run command line[0;39m
+[33mWARN - [nf-co2footprint] 🔁 Missing trace value '%cpu' for task 15, using default: 100% for all 1 cores.[0;39m
+[33mWARN - [nf-co2footprint] No CPU model detected. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.[0;39m
+[37mINFO - [nf-co2footprint] Execution cancelled -- Finishing pending tasks before exit[0;39m
+[31mERROR - [nf-co2footprint] Pipeline failed. Please refer to troubleshooting docs for common issues: https://nf-co.re/docs/running/troubleshooting[0;39m
+[37mINFO - [nf-co2footprint] -[0;35m[nf-core/deepmutscan][0;31m Pipeline completed with errors[0m-[0;39m
+[37mINFO - [nf-co2footprint] 🌱 The workflow run used 240.57 mWh of electricity, resulting in the release of 115.47 mg of CO₂ equivalents into the atmosphere.[0;39m

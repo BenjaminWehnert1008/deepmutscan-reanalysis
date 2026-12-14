@@ -1,0 +1,27 @@
+Nextflow 26.10.8 is available - Please consider updating your version to it
+N E X T F L O W  ~  version 26.10.7
+WARN: It appears you have never run this project before -- Option `-resume` is ignored
+Downloading plugin nf-prov@1.8.0
+Launching `https://github.com/nf-core/deepmutscan` [drunk_poitras] - revision: 9046868a50a8d3c4889bc6c1e641867d736eba68
+WARN: Unrecognized config option 'co2footprint.location'
+WARN: Unrecognized config option 'co2footprint.trace.enabled'
+WARN: Unrecognized config option 'co2footprint.trace.file'
+WARN: Unrecognized config option 'co2footprint.summary.enabled'
+WARN: Unrecognized config option 'co2footprint.summary.file'
+WARN: Unrecognized config option 'co2footprint.report.enabled'
+WARN: Unrecognized config option 'co2footprint.report.file'
+WARN: Unrecognized config option 'co2footprint.provenance.enabled'
+Downloading plugin nf-schema@3.1.0
+
+-[2m----------------------------------------------------[0m-
+                                        [0;32m,--.[0;30m/[0;32m,-.[0m
+[0;34m        ___     __   __   __   ___     [0;32m/,-._.--~'[0m
+[0;34m  |\ | |__  __ /  ` /  \ |__) |__         [0;33m}  {[0m
+[0;34m  | \| |       \__, \__/ |  \ |___     [0;32m\`-._,-`-,[0m
+                                        [0;32m`._,._,'[0m
+[0;35m  nf-core/deepmutscan 1.1.0dev[0m
+-[2m----------------------------------------------------[0m-
+
+Missing process or function paramsSummaryLog([[parameters_schema:/home/b.wehnert/deepmutscan_repro/state/env/nxf_home/assets/.repos/nf-core/deepmutscan/clones/9046868a50a8d3c4889bc6c1e641867d736eba68/nextflow_schema.json], repository: https://github.com/nf-core/deepmutscan, projectDir: /home/b.wehnert/deepmutscan_repro/state/env/nxf_home/assets/.repos/nf-core/deepmutscan/clones/9046868a50a8d3c4889bc6c1e641867d736eba68, commitId: 9046868a50a8d3c4889bc6c1e641867d736eba68, revision: null, startTime: 2026-12-14T00:27:39.861760928+01:00, endTime: null, duration: null, container: {}, commandLine: nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile test,singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file /home/b.wehnert/deepmutscan_repro/state/runs/selftest__9046868a50a8__test__20261213T232732/params_test.yaml -work-dir /tmp/b.wehnert/nf_work/selftest__9046868a50a8__test__20261213T232732 -resume, nextflow: nextflow.NextflowMeta(version:26.10.7, build:15252, timestamp:20-11-2026 17:50 UTC, preview:nextflow.NextflowMeta$Preview@4d7c9b42, enable:nextflow.NextflowMeta$Features@4ef28dc4, strictModeEnabled:false, moduleBinariesEnabled:false), success: false, workDir: /tmp/b.wehnert/nf_work/selftest__9046868a50a8__test__20261213T232732, launchDir: /home/b.wehnert/deepmutscan_repro/state/runs/selftest__9046868a50a8__test__20261213T232732, profile: test,singularity]) -- Did you mean 'paramsSummaryLog' instead?
+
+ -- Check script '/home/b.wehnert/deepmutscan_repro/state/env/nxf_home/assets/.repos/nf-core/deepmutscan/clones/9046868a50a8d3c4889bc6c1e641867d736eba68/subworkflows/local/utils_nfcore_deepmutscan_pipeline/main.nf' at line: 78 or see '.nextflow.log' file for more details
