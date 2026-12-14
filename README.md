@@ -41,6 +41,13 @@ reach both nightingale and GitHub, turns new records into a branch for a pull re
 
 Re-running any recorded run: `cluster/reproduce.sh runs/<run ID>`.
 
+## Figures
+
+`Rscript analysis/error_correction_figures.R` (from the repository root) rebuilds the four
+error-correction figures in `figures/` and their numbers in `comparison/tables/`, reading only run
+records and `studies/*/published/`. `comparison/tables/runs_used_error_correction_figures.tsv`
+names every run it used.
+
 ## Checks
 
 `python3 -I scripts/validate_repo.py` (also in CI) validates every final params file against the
