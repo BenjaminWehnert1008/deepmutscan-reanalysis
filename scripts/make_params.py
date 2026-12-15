@@ -233,6 +233,18 @@ def sheet_rules(study):
             out[sh] = {"fasta": "./" + f, "reading_frame": re.search(r"reading_frame=(\d+-\d+)", h).group(1),
                        "custom_codon_library": "./ref/D19_BRCA2_refs/codon_libraries/D19_BRCA2_%s_codons.csv" % reg}
         return out
+    if study == "D16_TP53":
+        # One run per DBD sub-library. The stub's table: A ref/refs_padded/TP53_DBD_A_padded.fa frame
+        # 57-200 (p53 102-149), B 54-197 (150-197), C 56-199 (198-245), D 57-197 (246-292). The PADDED
+        # references are the right ones: the step-2 primers carry a 5-nt 5' randomer, so a merged read is
+        # 10 nt longer than the bare amplicon. The stub's path points at samplesheets/, where the files
+        # are not; they are under ref/refs_padded/.
+        t = {"A": "57-200", "B": "54-197", "C": "56-199", "D": "57-197"}
+        out = {}
+        for sh in sheets:
+            k = re.search(r"_DBD([ABCD])_", sh).group(1)
+            out[sh] = {"fasta": "./ref/refs_padded/TP53_DBD_%s_padded.fa" % k, "reading_frame": t[k]}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}

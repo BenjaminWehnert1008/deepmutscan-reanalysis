@@ -38,6 +38,31 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  D16_TP53 = list(
+    title = "p53 DNA-binding domain mutation library (Kotler et al. 2018)",
+    citation = "Kotler E, Shani O, Goldfeld G, Lotan-Pompan M, Tarcic O, Gershoni A, Hopf TA, Marks DS, Oren M, Segal E. A systematic p53 mutation library links differential functional impact to cancer mutation pattern and evolutionary conservation. Molecular Cell 71(1), 178-190 (2018).",
+    doi = "10.1016/j.molcel.2018.06.012",
+    data = "SRA (paired-end; four DBD sub-libraries, H1299 time course plus HCT116 2D, 3D, time-course and in-vivo arms)",
+    assay = "A designed library of about 10,000 variants of the p53 DNA-binding domain (residues 102-292) expressed in p53-null H1299 cells, where functional p53 suppresses growth, so loss-of-function variants enrich. The library is sequenced as four sub-libraries of 47-48 codons.",
+    roles = "input = the earlier time point, output = the later one; one sub-library per run.",
+    published = "MaveDB urn:mavedb:00000059-a-1 (CC0): the authors' RFS, the median of the enrichment/depletion ratio over the time points, each sub-library normalised so that the mean synonymous value matches across sub-libraries.",
+    published_note = "Protein-level scores; hgvs_pro numbers the DNA-binding domain from 1, so the p53 residue is the published position plus 101, verified against the four padded references with no mismatch in 6,518 placements. Only the H1299 time-course runs are compared.",
+    unit_of = function(s) ifelse(grepl("_H1299_TC_", s), sub("^D16_", "", s), NA_character_),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("the padded reference of the sub-library (A 262 nt, B 255, C 249, D 249)",
+                "A 57-200, B 54-197, C 56-199, D 57-197 (48, 48, 48 and 47 codons = p53 102-149, 150-197, 198-245, 246-292)",
+                "nnn", "none", "10 (default)", "shotgun"),
+      source = c("the padded references, not the bare amplicons: the step-2 primers carry a 5-nt 5' randomer, so each merged read is 10 nt longer than the amplicon (stub)",
+                 "verified 23 Nov 2026 by translating each frame - no internal stop in any of the four, and twelve named residues land correctly (102 T, 149 S, 150 T, 175 R, 197 V, 198 E, 245 G, 248 R, 249 R, 273 R, 282 R, 292 K)",
+                 "the library is designed but its per-variant codons were not published, so nnn is the permissive superset (stub)",
+                 "one variant per clone and no wild-type-only library", "", "")),
+    deviations = c("The published RFS is the median over the three H1299 time points; the samplesheets are one per time point, so each run is compared with that median rather than with a per-time-point score.",
+                   "The HCT116 2D, 3D, time-course and in-vivo arms are run and reported but not compared: the stub's rule is to keep them as their own runs and never mix them with the H1299 series the published RFS measures.",
+                   "The published table has several rows per protein variant with no nucleotide annotation to tell them apart, so the report averages them per amino-acid change.",
+                   "Most sheets have a single replicate, so mutscan is off in those runs and section 6 has little to show."),
+    not_compared = c("HCT116 2D, 3D, time-course and in-vivo runs")),
+
   D19_BRCA2 = list(
     title = "BRCA2 exons 15-26 saturation genome editing (Huang et al. 2025)",
     citation = "Huang H, Hu C, et al.; Couch FJ. Functional evaluation and clinical classification of BRCA2 variants. Nature 638(8050), 528-537 (2025).",

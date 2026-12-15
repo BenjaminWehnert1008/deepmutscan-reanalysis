@@ -224,6 +224,48 @@ for study in sys.argv[1:]:
                     continue
                 rows.append((unit, pos, wt, mut, r["hgvs_pro"], r["score"], "NA", "NA"))
         write(study, rows, drop)
+    elif study == "D16_TP53":
+        # MaveDB urn:mavedb:00000059-a-1 (CC0), published/fetch.sh: the authors' RFS, "the median of the
+        # enrichment/depletion ratio at each time point" after normalising each sub-library so the mean
+        # synonymous value matches across sub-libraries (score set methodText).
+        # hgvs_pro numbers the DNA-binding domain from 1, so p53 residue = published position + 101;
+        # verified against the four padded references with 0 mismatches in 6,518 placements.
+        # Only the H1299 time-course sheets are compared: the stub's own rule is to keep the HCT116 2D,
+        # 3D, time-course and in-vivo arms as their own runs and never mix them with the H1299 series,
+        # which is what the published RFS measures.
+        OFF = {"A": 101, "B": 149, "C": 197, "D": 245}
+        FR = {"A": 57, "B": 54, "C": 56, "D": 57}
+        refs = {k: fasta(os.path.join(sd, "ref/refs_padded/TP53_DBD_%s_padded.fa" % k)) for k in OFF}
+        sheets = sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))
+        units = []
+        for sh in sheets:
+            if "_H1299_TC_" not in sh:
+                continue
+            units.append((re.sub(r"^D16_", "", sh), re.search(r"_DBD([ABCD])_", sh).group(1)))
+        path = os.path.join(sd, "published", "urn_mavedb_00000059-a-1.csv")
+        if not os.path.exists(path): sys.exit("run studies/D16_TP53/published/fetch.sh first")
+        rows, drop = [], {"not_a_substitution": 0, "outside_sub_library": 0, "no_score": 0}
+        pub = mavedb(path)
+        for unit, k in units:
+            ref, rf, off = refs[k], FR[k], OFF[k]
+            for r in pub:
+                m = re.match(r"^p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|=)$", r["hgvs_pro"] or "")
+                if not m:
+                    if unit == units[0][0]: drop["not_a_substitution"] += 1
+                    continue
+                wt, res = AA3[m.group(1)], int(m.group(2)) + 101
+                mut = wt if m.group(3) == "=" else AA3[m.group(3)]
+                pos = res - off
+                if pos < 1 or rf + 2 + 3 * (pos - 1) > len(ref):
+                    continue
+                cod = ref[rf - 1 + 3 * (pos - 1):rf + 2 + 3 * (pos - 1)]
+                if CODE[cod] != wt:
+                    sys.exit("D16 %s residue %d: reference %s, published %s" % (k, res, CODE[cod], wt))
+                if r["score"] in ("", "NA"):
+                    if unit == units[0][0]: drop["no_score"] += 1
+                    continue
+                rows.append((unit, pos, wt, mut, "p.%s%d%s" % (wt, res, mut), r["score"], "NA", "NA"))
+        write(study, rows, drop)
     elif study == "D19_BRCA2":
         # MaveDB urn:mavedb:00001225-a-1 (CC0), published/fetch.sh. hgvs_nt holds ENST00000380152.8 `c.`
         # coordinates, one row per nucleotide variant, with no protein annotation - so each coding SNV is
