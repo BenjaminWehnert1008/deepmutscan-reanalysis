@@ -134,6 +134,15 @@ def sheet_rules(study):
                     "mutagenesis_type": "custom",
                     "custom_codon_library": "./ref/X32_APH3II_refs/codon_libraries/X32_APH3II_wholeORF_codons.csv"}
                 for s in sheets}
+    if study == "X17_blaVIM2":
+        # Seven library groups tiling the 804 nt ORF with no gap and no overlap, from sheet `trim_info`
+        # of sample_reference.xlsx in the authors' own repo (github.com/johnchen93/DMS-FastQ-processing)
+        # and matching the seven string literals of vim_wt_dna exactly (stub, RESOLVED 23 Nov 2026).
+        # One reference (the whole ORF) for every run, so the primers of groups 2-7 align and only G1's
+        # 5' and G7's 3' overhang soft-clips.
+        t = {"G1": "1-117", "G2": "118-234", "G3": "235-351", "G4": "352-468", "G5": "469-585",
+             "G6": "586-702", "G7": "703-804"}
+        return {s: {"reading_frame": t[re.search(r"_(G\d)_", s).group(1)]} for s in sheets}
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}

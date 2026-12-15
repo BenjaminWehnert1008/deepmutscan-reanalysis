@@ -38,6 +38,35 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  X17_blaVIM2 = list(
+    title = "VIM-2 metallo-beta-lactamase (Chen et al. 2020)",
+    citation = "Chen JZ, Fowler DM, Tokuriki N. Comprehensive exploration of the translocation, stability and substrate recognition requirements in VIM-2 metallo-beta-lactamase. eLife 9, e56707 (2020).",
+    doi = "10.7554/eLife.56707",
+    data = "SRA PRJNA607444 (paired-end 2x150; seven library groups x nine selection conditions, two replicates)",
+    assay = "Growth selection of E. coli carrying a VIM-2 NNN library on three beta-lactams at nine condition combinations: ampicillin at 2, 16 and 128 ug/mL at 25 and 37 degC, cefotaxime at 0.5 and 4 ug/mL and meropenem at 0.031 ug/mL at 37 degC. The 804 nt ORF is sequenced as seven groups of 39 codons.",
+    roles = "input = the group's unselected library, output = that condition's selected library, two replicates; wildtype = the group's wild-type control library.",
+    published = "eLife 56707 Supplementary file 2, part 2A 'Fitness Scores' (CC BY 4.0, PMC7308095): one fitness score and standard deviation per amino-acid change per condition, with synonymous variants marked.",
+    published_note = "Each samplesheet is compared with its own group and condition. The published table numbers residues by canonical VIM-2 (UniProt Q9K2N0, MFKLL...) while the authors' construct carries an extra Gly after the start Met, so published position p is reference residue p + 1 for p >= 2; verified for all 5,528 rows against the reference translation.",
+    unit_of = function(s) sub("^X17_blaVIM2_", "", s),
+    # Ampicillin at 2 ug/mL is at or below the wild type's own requirement, so it barely selects and its
+    # stop variants are not depleted; those runs are reported per unit and kept out of the pooled number.
+    qc_exempt = function(s) grepl("_amp2_", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("the authors' own wild-type ORF, 804 nt (268 codons)",
+                "per group: G1 1-117, G2 118-234, G3 235-351, G4 352-468, G5 469-585, G6 586-702, G7 703-804",
+                "nnn", "wildtype (primary) and none", "10 (default)", "shotgun"),
+      source = c("vim_wt_dna in identify_variants.py of the authors' own repo github.com/johnchen93/DMS-FastQ-processing - the exact string their variant caller compared every read against; verified 23 Nov 2026 by translation (268 codons, no internal stop, B1 motifs STHFHDDRVGG and YGGCAIYELSRT)",
+                 "sheet trim_info of the repo's sample_reference.xlsx; the seven frames tile all 804 nt with no gap and no overlap",
+                 "the paper's library is NNN mutagenesis, one codon per clone",
+                 "a wild-type control library exists for every group, which is what the authors subtract; a codon-level library with one variant per clone also makes false_doubles valid, but the wild-type arm is the publication's own method",
+                 "", "the primers of groups 2-7 lie inside the ORF and align; only G1's 5' and G7's 3' overhang soft-clips")),
+    deviations = c("The authors' amplicons overlap by a codon at each junction and they assigned each residue to one group (their groups are residues 1-38, 39-77, ... 234-266); this comparison assigns a published residue to the group whose pipeline reading frame contains it, so a junction codon is compared in the neighbouring group's run.",
+                   "The construct carries Ile where UniProt Q5U7L7 has Val at residue 185; the authors' sequence is used as published.",
+                   "The paper prints antibiotic concentrations as mg/mL where it means ug/mL (the supplementary table's own column names).",
+                   "Reference residue 2 (Gly, the construct's extra residue after the start Met) has no published score and is not compared."),
+    not_compared = character(0)),
+
   X32_APH3II = list(
     title = "APH(3')-II aminoglycoside resistance (Melnikov et al. 2014)",
     citation = "Melnikov A, Rogov P, Wang L, Gnirke A, Mikkelsen TS. Comprehensive mutational scanning of a kinase in vivo reveals substrate-dependent fitness landscapes. Nucleic Acids Research 42(14), e112 (2014).",
@@ -78,6 +107,10 @@ STUDIES <- list(
     published = "The authors' long-form per-codon tables (Longform_dataframes/total_{DMSO,MTX4,MTX20}_longform_CoS_t15.csv, github.com/Landrylab/Rouleau_et_al_2024 at cd3d70b): median selection coefficient over the three replicates. MTX4 = IC75 and MTX20 = IC90 (Read_processing_analysis/Read_processing_PjDHFR-DMS.py:268). The repository states no licence, so the tables are fetched, not committed (published/fetch.sh).",
     published_note = "Codon-level scores averaged per amino-acid change. Each samplesheet is compared with its own fragment and condition. The published position is the ORF residue; the pipeline's codon 1 is residue 2 (F1), 74 (F2) or 146 (F3).",
     unit_of = function(s) sub("^X9_PjDHFR_", "", s),
+    # The DMSO arm selects for nothing: PjDHFR function is not required without methotrexate, so its stop
+    # variants are not depleted (measured: raw stop median +0.16 to +0.54 against synonymous -0.06 to +0.17,
+    # AUC 0.005-0.249 in all six runs). comparison/recipes.tsv already records stop_rescale_safe: NO in DMSO.
+    qc_exempt = function(s) grepl("_DMSO$", s),
     params = data.frame(
       parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
       value = c("pAG416-GPD-PjDHFR, 669 nt (24 nt + the 621 nt ORF + 24 nt)",
@@ -149,6 +182,11 @@ STUDIES <- list(
       cond <- ifelse(grepl("^2021", date), "noDAB:", ifelse(date == "20220822" & amp %in% c("VHLx2", "VHLx3a"), "HIF1AKO:", ""))
       ifelse(grepl("_D6_vs_D20$", s), paste0(cond, amp), NA)
     },
+    # Two kinds of run cannot deplete stops, by biology rather than by any fault of the run, and are
+    # exempt from the stop-based QC: the HAP1-HIF1A-KO libraries (VHL loss is not selected against there -
+    # the authors' own negative control) and the exon-1 amplicons, whose codons 1-53 lie upstream of the
+    # internal start M54, so a stop there is near-neutral.
+    qc_exempt = function(s) grepl("^VHLx1", s) | (grepl("_20220822_", s) & grepl("^VHLx(2|3a)", s)),
     params = data.frame(
       parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
       value = c("one amplicon per region with the donor's PAM/HDR edits (D20_VHL_<amplicon>.fa)", "per amplicon (D20_VHL_amplicons.json)",

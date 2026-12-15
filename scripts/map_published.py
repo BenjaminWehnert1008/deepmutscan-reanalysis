@@ -173,6 +173,45 @@ for study in sys.argv[1:]:
                 rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
                              r["median_CoS"], "NA", "NA"))
         write(study, rows, drop)
+    elif study == "X17_blaVIM2":
+        # published/X17_SF2A_fitness_scores.tsv, part 2A of eLife 56707 Supplementary file 2 (CC BY 4.0;
+        # published/fetch.sh re-derives it). One row per amino-acid change, `position` = VIM-2 residue
+        # (ORF codon number, the start Met = 1), one score column per condition and a _SD beside it.
+        # `identity` is var or syn; a syn row carries variant residue == wild-type residue.
+        #
+        # Unit = one samplesheet, group x condition. A published row is assigned to the group whose
+        # PIPELINE reading frame contains its residue, not to the authors' own `group` column: the two
+        # differ by exactly one codon at every junction (the authors' groups are residues 1-38, 39-77,
+        # 78-116, 117-155, 156-194, 195-233, 234-266, while the frames tile codons 1-39, 40-78, ...),
+        # because their amplicons overlap at the boundary and they assigned each residue to one group.
+        # Mapping by frame keeps every comparison within the run that actually scored the codon; the
+        # junction codons are simply compared in the neighbouring group's run.
+        COND = {"amp128_25C": "128ug/mL_AMP_25C", "amp16_25C": "16ug/mL_AMP_25C", "amp2_25C": "2ug/mL_AMP_25C",
+                "amp128_37C": "128ug/mL_AMP_37C", "amp16_37C": "16ug/mL_AMP_37C", "amp2_37C": "2ug/mL_AMP_37C",
+                "ctx4_37C": "4ug/mL_CTX_37C", "ctx0.5_37C": "0.5ug/mL_CTX_37C", "mem0.031_37C": "0.031ug/mL_MEM_37C"}
+        FRAME = {"G1": 1, "G2": 118, "G3": 235, "G4": 352, "G5": 469, "G6": 586, "G7": 703}
+        LAST = {"G1": 117, "G2": 234, "G3": 351, "G4": 468, "G5": 585, "G6": 702, "G7": 804}
+        path = os.path.join(sd, "published", "X17_SF2A_fitness_scores.tsv")
+        if not os.path.exists(path): sys.exit("run studies/X17_blaVIM2/published/fetch.sh first")
+        ref = fasta(os.path.join(sd, "ref/X17_blaVIM2_refs/X17_blaVIM2_ORF.fa"))
+        rows, drop = [], {"no_score": 0, "outside_every_frame": 0}
+        # The published table numbers residues by canonical VIM-2 (UniProt Q9K2N0, which begins MFKLL)
+        # while the authors' construct carries an extra Gly after the start Met (MGFKLL), so published
+        # position p is reference residue p + 1 for p >= 2 and the start Met is 1 in both. Checked for
+        # every row against the reference translation below; reference residue 2 has no published score.
+        for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
+            p0 = int(r["position"]); res = 1 if p0 == 1 else p0 + 1
+            wt = r["wt residue"]; mut = r["variant residue"]
+            if CODE[ref[3 * (res - 1):3 * res]] != wt:
+                sys.exit("X17 residue %d: reference %s, published %s" % (res, CODE[ref[3 * (res - 1):3 * res]], wt))
+            g = [k for k in FRAME if FRAME[k] <= 3 * res - 2 and 3 * res <= LAST[k]]
+            if not g: drop["outside_every_frame"] += 1; continue
+            g = g[0]; pos = res - (FRAME[g] - 1) // 3
+            for cond, col in COND.items():
+                v = r[col].strip()
+                if v == "": drop["no_score"] += 1; continue
+                rows.append(("%s_%s" % (g, cond), pos, wt, mut, "%s%d%s" % (wt, p0, mut), "%.4f" % float(v), "NA", "NA"))
+        write(study, rows, drop)
     elif study == "X32_APH3II":
         # Supplementary Data 2, one `<library>.aadiff.txt` per sequenced library (published/fetch.sh).
         # Its 00README.txt, verbatim: "*.aadiff.txt: Tab-delimited text files containing the observed
