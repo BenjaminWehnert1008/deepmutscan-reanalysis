@@ -137,6 +137,13 @@ pe <- function(x, y) { ok <- is.finite(x) & is.finite(y); if (sum(ok) < 5) NA_re
 stat_tab <- function(d, ...) d %>% group_by(...) %>% summarise(
   n = n(), spearman = sp(fitness, pub), pearson = pe(fitness, pub_scaled),
   n_missense = sum(class == "missense"), spearman_missense = sp(fitness[class == "missense"], pub[class == "missense"]), .groups = "drop")
+# A unit with a handful of shared variants cannot produce a meaningful rank correlation - a Spearman of
+# exactly 0 on four variants is what ties give - so such units stay out of the pooled figure and out of the
+# disagreement check, and are marked in the per-unit table instead. (Added 15 Dec 2026, after D20's
+# noDAB:VHLx1a with n = 4 and noDAB:VHLx1c with n = 1.)
+MIN_N <- 20
+small <- comp %>% count(unit, arm) %>% filter(n < MIN_N) %>% distinct(unit) %>% pull(unit)
+comp <- comp %>% filter(!unit %in% small)
 pooled <- stat_tab(comp, arm)
 mk_comp <- function(fx) fx %>% filter(!is.na(unit)) %>%
   inner_join(pub %>% select(unit, pos, wt_aa, mut_aa, pub, pub_scaled), by = c("unit", "pos", "wt_aa", "mut_aa"))
@@ -161,7 +168,7 @@ per_unit <- comp_unit %>% group_by(unit, arm) %>% summarise(
   spearman_missense_scaled = sp(fitness[class == "missense"], pub[class == "missense"]),
   spearman_missense_raw = sp(raw[class == "missense"], pub[class == "missense"]), .groups = "drop") %>%
   left_join(unit_qc, by = c("unit", "arm")) %>%
-  mutate(in_pooled = !is.na(in_pooled) & in_pooled,
+  mutate(in_pooled = !is.na(in_pooled) & in_pooled & n >= MIN_N,
          spearman = ifelse(in_pooled, spearman_scaled, spearman_raw),
          spearman_missense = ifelse(in_pooled, spearman_missense_scaled, spearman_missense_raw)) %>%
   select(unit, arm, n, spearman, pearson, n_missense, spearman_missense, our_auc, our_gap, in_pooled)
@@ -187,7 +194,7 @@ n_flat <- length(setdiff(unique(per_unit$unit), INFORM))
 # disagreement that has to be explained before the pooled number is quoted.
 unit_signal <- per_unit %>% filter(arm == PRIMARY) %>%
   select(unit, n, spearman, our_auc, our_gap, in_pooled, pub_auc, pub_informative)
-disagree <- unit_signal %>% filter(pub_informative, in_pooled, !is.na(spearman), spearman < 0.3)
+disagree <- unit_signal %>% filter(pub_informative, in_pooled, n >= MIN_N, !is.na(spearman), spearman < 0.3)
 # Arms are compared on the variants both of them scored: an arm that drops variants (or whole runs) can
 # otherwise look better only because what it dropped was the hard part.
 common <- comp %>% group_by(unit, pos, wt_aa, mut_aa) %>% filter(n_distinct(arm) == length(ARMS)) %>% ungroup()
