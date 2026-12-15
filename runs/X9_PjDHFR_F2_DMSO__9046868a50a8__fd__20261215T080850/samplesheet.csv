@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X9_PjDHFR_F2_DMSO,input,1,${READS}/SRR25930210_1.fastq.gz,${READS}/SRR25930210_2.fastq.gz
+X9_PjDHFR_F2_DMSO,input,2,${READS}/SRR25930206_1.fastq.gz,${READS}/SRR25930206_2.fastq.gz
+X9_PjDHFR_F2_DMSO,input,3,${READS}/SRR25930201_1.fastq.gz,${READS}/SRR25930201_2.fastq.gz
+X9_PjDHFR_F2_DMSO,output,1,${READS}/SRR25930213_1.fastq.gz,${READS}/SRR25930213_2.fastq.gz
+X9_PjDHFR_F2_DMSO,output,2,${READS}/SRR25930209_1.fastq.gz,${READS}/SRR25930209_2.fastq.gz
+X9_PjDHFR_F2_DMSO,output,3,${READS}/SRR25930204_1.fastq.gz,${READS}/SRR25930204_2.fastq.gz

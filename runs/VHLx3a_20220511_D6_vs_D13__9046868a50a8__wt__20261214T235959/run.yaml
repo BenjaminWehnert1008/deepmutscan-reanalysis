@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "VHLx3a_20220511_D6_vs_D13__9046868a50a8__wt__20261214T235959"
+status: succeeded
+exit_code: "0"
+study: "D20_VHL"
+samplesheet: "VHLx3a_20220511_D6_vs_D13.csv"
+params_file: "VHLx3a_20220511_D6_vs_D13__wt.yaml"
+arm: "wt"
+inputs_commit: "90930ed58dd42b8b6a6a3da89cd39b35f0ad3333"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "8d7164f3-18ed-4887-99ea-d5a0b0617515"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/VHLx3a_20220511_D6_vs_D13__9046868a50a8__wt__20261214T235959/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/VHLx3a_20220511_D6_vs_D13__9046868a50a8__wt__20261214T235959 -resume"
+submitted: "2026-12-14T23:59:59Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-15T00:00:02Z"
+job_ended: "2026-12-15T00:01:41Z"
+slurm_job_id: "15849"
+host: "nightingale"
+slurm_accounting: "00:01:39|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 37407555
+zenodo: null   # filled in when the outputs are archived

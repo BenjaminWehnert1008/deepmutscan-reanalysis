@@ -1,0 +1,50 @@
+  
+  
+  Loading variant count files:
+  counts_merged.tsv
+  Processing...
+  	counts_merged.tsv
+  Processing merged variants...
+  Done
+  Saving merged variant data...
+  Done
+  
+  
+  
+  ******* DiMSum STAGE 5 (STEAM): ANALYSE VARIANT COUNTS *******
+  
+  
+  Filtering out low count nucleotide variants...
+  Done
+  Aggregating counts for identical amino acid variants...
+  Done
+  Aggregating counts for biological output replicates...
+  Done
+  Fit error model...
+  Warning: Your system is mis-configured: '/etc/localtime' is not a symlink
+  Warning: '/etc/localtime' is not identical to any known timezone file
+  
+  Fontconfig error: No writable cache directories
+  	/opt/wave/.pixi/envs/default/var/cache/fontconfig
+  	/home/b.wehnert/.cache/fontconfig
+  	/home/b.wehnert/.fontconfig
+  Warning: Your system is mis-configured: '/etc/localtime' is not a symlink
+  Warning: '/etc/localtime' is not identical to any known timezone file
+  Error: Cannot proceed with error modelling: insufficent number of variants satisfying full fitness range
+  Execution halted
+  DiMSum's error model needs at least 30 variants per replicate (90 for three replicates) that pass --min_counts and are observed in every replicate. Rerun with --dimsum_error_model false (count-based errors only).
+
+Work dir:
+  /tmp/b.wehnert/nf_work/X17_blaVIM2_G7_amp128_25C__9046868a50a8__wt__20261215T134119/c9/c6966c3f1bc7801beaae65f468c0b1
+
+Container:
+  /home/b.wehnert/deepmutscan_repro/state/env/singularity/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-e2-e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75-data.img
+
+Tip: you can try to figure out what's wrong by changing to the process work dir and showing the script file named `.command.sh`[0;39m
+[33mWARN - [nf-co2footprint] 🔁 Missing trace value '%cpu' for task 29, using default: 100% for all 1 cores.[0;39m
+[33mWARN - [nf-co2footprint] No CPU model detected. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.[0;39m
+[37mINFO - [nf-co2footprint] Execution cancelled -- Finishing pending tasks before exit[0;39m
+[31mERROR - [nf-co2footprint] Pipeline failed. Please refer to troubleshooting docs for common issues: https://nf-co.re/docs/running/troubleshooting[0;39m
+[37mINFO - [nf-co2footprint] -[0;35m[nf-core/deepmutscan][0;31m Pipeline completed with errors[0m-[0;39m
+[37mINFO - [nf-co2footprint] 🌱 The workflow run used 500.03 mWh of electricity, resulting in the release of 240.01 mg of CO₂ equivalents into the atmosphere.[0;39m
