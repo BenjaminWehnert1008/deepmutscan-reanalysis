@@ -10,7 +10,7 @@ scores keep one row per SNV; the report aggregates them per amino-acid change.
 Every mapping translates the variant against the study's own --fasta and drops it (counted on stderr)
 if the published reference base does not match the reference, so a wrong offset cannot pass silently.
 """
-import csv, io, json, os, re, sys
+import csv, io, json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CODE = {}
@@ -172,6 +172,62 @@ for study in sys.argv[1:]:
                 if wt != r["aa_WT"]: sys.exit("X9 %s residue %s: reference %s, published %s" % (fr, r["position"], wt, r["aa_WT"]))
                 rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
                              r["median_CoS"], "NA", "NA"))
+        write(study, rows, drop)
+    elif study == "X32_APH3II":
+        # Supplementary Data 2, one `<library>.aadiff.txt` per sequenced library (published/fetch.sh).
+        # Its 00README.txt, verbatim: "*.aadiff.txt: Tab-delimited text files containing the observed
+        # change in the frequency of each non-WT amino acid at each position after one selection:
+        # Delta-[AA]: (# of [AA])/(# of all amino acids)". The matched input library is the denominator,
+        # so Delta-AA = 1 means unchanged. Layout: line 1 the library name, then a `Position` row
+        # (1..264, the ORF codon number, which with --reading_frame 1-795 IS the pipeline's pos), a
+        # `Wild-type` row, 20 `Delta-<AA>` rows and 20 `P(...)` rows.
+        # Score written here is log10(Delta-AA): the authors themselves correlate "log10-transformed dAA
+        # values" (Results, Figure 2), and the scale is a ratio of ratios, asymmetric about 1.
+        # Unit = one samplesheet. Replicate 1 is library L1 (input KKA2_Bkg1), replicate 2 is L2 (Bkg2);
+        # for the primary sheets those come from selection rounds S1/S2 and for the
+        # `_S3S4_secondselection` sheets from S3/S4 (00README: the amikacin WT MIC was revised from
+        # 2.5 to 10 ug/mL and the selection repeated). S3 kanamycin has no L2 counterpart.
+        # Position 1 (the start Met) was not mutagenised and its row is all 1.0000 placeholders.
+        d = os.path.join(sd, "published", "aadiff")
+        if not os.path.isdir(d): sys.exit("run studies/X32_APH3II/published/fetch.sh first")
+        def aadiff(lib):
+            path = os.path.join(d, lib + ".aadiff.txt")
+            if not os.path.exists(path): return None
+            tab = [l.rstrip("\n").split("\t") for l in io.open(path, encoding="utf-8")]
+            head = {r[0]: r[1:] for r in tab[1:]}
+            return head
+        DIL = {"1to1": "11", "1to2": "12", "1to4": "14", "1to8": "18", "1to16": "116", "1to32": "132"}
+        ref = fasta(os.path.join(sd, "ref/X32_APH3II_refs/X32_APH3II_ORF.fa"))
+        rows, drop = [], {"placeholder": 0, "wild_type_row": 0, "position_1": 0, "no_library": 0}
+        for sheet in sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv")):
+            m = re.match(r"^X32_APH3II_([A-Za-z0-9]+)_(1to\d+)(_S3S4_secondselection)?$", sheet)
+            if not m: sys.exit("X32: cannot read drug/dilution from " + sheet)
+            drug, dil, second = m.group(1), DIL[m.group(2)], bool(m.group(3))
+            unit = sheet[len("X32_APH3II_"):]
+            libs = [("KKA2_S%d_%s%s_L1" % (3 if second else 1, drug, dil), 0),
+                    ("KKA2_S%d_%s%s_L2" % (4 if second else 2, drug, dil), 1)]
+            tabs = [(aadiff(l), i) for l, i in libs]
+            if all(t is None for t, _ in tabs): drop["no_library"] += 1; continue
+            t0 = next(t for t, _ in tabs if t is not None)
+            wtrow = t0["Wild-type"]
+            for col in range(len(t0["Position"])):
+                pos = int(t0["Position"][col])
+                if pos == 1: drop["position_1"] += 1; continue
+                wt = wtrow[col]
+                if CODE[ref[3 * (pos - 1):3 * pos]] != wt:
+                    sys.exit("X32 position %d: reference %s, published %s" % (pos, CODE[ref[3 * (pos - 1):3 * pos]], wt))
+                for mut in "ACDEFGHIKLMNPQRSTVWY":
+                    if mut == wt: drop["wild_type_row"] += 1; continue
+                    vals = ["NA", "NA"]
+                    for t, i in tabs:
+                        if t is None: continue
+                        v = t["Delta-" + mut][col].strip()
+                        if v == "1.0000" or float(v) <= 0: continue   # not measured / placeholder
+                        vals[i] = "%.4f" % math.log10(float(v))
+                    got = [float(v) for v in vals if v != "NA"]
+                    if not got: drop["placeholder"] += 1; continue
+                    rows.append((unit, pos, wt, mut, "%s%d%s" % (wt, pos, mut),
+                                 "%.4f" % (sum(got) / len(got)), vals[0], vals[1]))
         write(study, rows, drop)
     else:
         sys.exit("no mapping rule for " + study)

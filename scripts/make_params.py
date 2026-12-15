@@ -121,6 +121,19 @@ def sheet_rules(study):
             out[s] = {"reading_frame": t[k]["reading_frame_in_CDS_fasta"], "mutagenesis_type": "custom",
                       "custom_codon_library": "./ref/X39_RAD51D_refs/codon_libraries/X39_RAD51D_codons_NNN_%s.csv" % k}
         return out
+    if study == "X32_APH3II":
+        # ONE reference and ONE library for every sheet. The stub's "run one tile at a time" note was
+        # written before the samplesheets: the six single-tile plasmid libraries were "pooled in
+        # equimolar amounts" (NAR gku511 Methods, library design) and the sequenced molecule is a
+        # tagmented self-concatemer of the whole ORF, so every run covers all six tiles at once. The
+        # sheets carry no tile dimension either (one per drug x MIC dilution, two replicates L1/L2).
+        # So: whole ORF as --fasta, reading_frame 1-795 (codon index = ORF codon number, no offset),
+        # and the union codon library ref/.../X32_APH3II_wholeORF_codons.csv (263 positions x 19
+        # designed codons + each wild-type codon; stub, RESOLVED 23 Nov).
+        return {s: {"fasta": "./ref/X32_APH3II_refs/X32_APH3II_ORF.fa", "reading_frame": "1-795",
+                    "mutagenesis_type": "custom",
+                    "custom_codon_library": "./ref/X32_APH3II_refs/codon_libraries/X32_APH3II_wholeORF_codons.csv"}
+                for s in sheets}
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}
@@ -155,6 +168,14 @@ for study in sys.argv[1:]:
         has_wt = any(r["type"] == "wildtype" for r in rows)
         if study in ("D09_amiE", "X3_MSH2"):
             arms = ["fd", "none"]   # the 13 Dec rule, unchanged for the runs already recorded
+        elif study == "X32_APH3II":
+            # Rule 7 would give `none` alone (no wildtype row anywhere in SRP042113). The stub overrides
+            # it with a measurement: scripts/false_doubles_feasibility.py on the published oligo order
+            # found 14.0% of the 4,997 designed codons 1 nt from wild type, 41.1% at 2 nt, 44.8% at 3 nt,
+            # so error_correction_false_doubles.R (which fits on 2+1 and 3+1 codon pairs) has a real pool
+            # here. The stub keeps `none` primary because 7.8% of clones carry two REAL substitutions by
+            # design; the fd arm is run beside it as the set's stress test of that option.
+            arms = ["none", "fd"]
         else:
             arms = arms_for(stub_ec, has_wt)
         for arm in arms:
