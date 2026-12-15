@@ -17,6 +17,11 @@ options(knitr.kable.NA = "")
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(ggplot2) })
 source("analysis/thesis_figures.R"); source("analysis/report_config.R")
 S <- params$study; cfg <- STUDIES[[S]]
+# A library with neither synonymous nor stop variants (X32: 263 positions x 19 designed non-wild-type
+# amino acids, no 20th class) has no rescaling anchors: deepmutscan can only centre its fitness, the
+# published table has no anchor classes either, and the run QC below cannot be computed. Such a study
+# sets anchors = FALSE in report_config.R and the report compares the two scales by rank alone.
+ANCH <- !identical(cfg$anchors, FALSE)
 kt <- function(x, ...) knitr::kable(x, format = "html", table.attr = 'class="table table-condensed"', escape = FALSE, ...)
 f2 <- function(x) ifelse(is.na(x), "", formatC(x, digits = 2, format = "f"))
 lock <- readLines("pipeline.lock.yaml"); COMMIT <- sub(".*commit: *([0-9a-f]+).*", "\\1", grep("^  commit:", lock, value = TRUE))
@@ -80,7 +85,7 @@ auc <- function(a, b) { a <- a[is.finite(a)]; b <- b[is.finite(b)]; if (length(a
 qc <- fit %>% group_by(sheet, arm) %>% summarise(n_syn = sum(class == "synonymous"), n_stop = sum(class == "nonsense"),
   raw_syn = median(raw[class == "synonymous"], na.rm = TRUE), raw_stop = median(raw[class == "nonsense"], na.rm = TRUE),
   auc_syn_stop = auc(raw[class == "synonymous"], raw[class == "nonsense"]), .groups = "drop") %>%
-  mutate(qc_pass = !is.na(auc_syn_stop) & auc_syn_stop >= 0.8)
+  mutate(qc_pass = if (ANCH) !is.na(auc_syn_stop) & auc_syn_stop >= 0.8 else TRUE)
 fit_all <- fit
 fit <- fit %>% semi_join(qc %>% filter(qc_pass), by = c("sheet", "arm"))
 
@@ -97,7 +102,7 @@ pub <- pub %>% group_by(unit) %>%
   mutate(ok = sum(class == "synonymous") >= 3 & sum(class == "nonsense") >= 3 &
            abs(a_syn - a_non) >= 0.5 * abs(glob_syn - glob_non),
          a_syn = ifelse(ok, a_syn, glob_syn), a_non = ifelse(ok, a_non, glob_non),
-         pub_scaled = (pub - a_syn) / (a_syn - a_non)) %>% ungroup()
+         pub_scaled = if (ANCH) (pub - a_syn) / (a_syn - a_non) else pub) %>% ungroup()
 
 # ---- joined: one pipeline value per (unit, variant, arm), averaged over the sheets of the unit --------
 comp_sheet <- fit %>% filter(!is.na(unit)) %>% inner_join(pub %>% select(unit, pos, wt_aa, mut_aa, pub, pub_scaled, pub_r1, pub_r2), by = c("unit", "pos", "wt_aa", "mut_aa"))
@@ -182,32 +187,30 @@ kt(rt, col.names = c("Samplesheet", "Arm", "Compared", "AA variants scored", "Me
 
 ### Run QC: separation of nonsense from synonymous variants
 
-Each run is checked on its own raw (unrescaled) fitness: the probability that a synonymous variant scores
-above a nonsense variant (AUC). Below 0.8 the run's two rescaling anchors are not distinct, rescaled values
-become unstable, and the run is left out of the comparison below. This rule was added on 15 Dec 2026 after
-the VHL diagnostics; the agreement with every run included is given next to it.
+`r if (ANCH) "Each run is checked on its own raw (unrescaled) fitness: the probability that a synonymous variant scores above a nonsense variant (AUC). Below 0.8 the run's two rescaling anchors are not distinct, rescaled values become unstable, and the run is left out of the comparison below. This rule was added on 15 Dec 2026 after the VHL diagnostics; the agreement with every run included is given next to it." else paste0("**This check cannot be run for this study, and no run is excluded by it.** ", cfg$no_anchor_note, " The other reports in this set check each run by the probability that a synonymous variant scores above a nonsense variant; here neither class exists, so there is no internal control to check a run against and no second anchor to rescale onto. What takes its place is section 6: a run whose two replicates do not agree carries no signal, whatever it correlates with.")`
 
-```{r qc}
+```{r qc, eval = ANCH}
 kt(qc %>% mutate(arm = ARM_LABEL[arm], across(c(raw_syn, raw_stop, auc_syn_stop), f2), qc_pass = ifelse(qc_pass, "pass", "<b>fail</b>")) %>% arrange(sheet, arm),
    col.names = c("Samplesheet", "Arm", "Synonymous", "Nonsense", "Raw median, syn", "Raw median, nonsense", "AUC syn > nonsense", "QC"))
 ```
 
 ## 4. Agreement with the published scores
 
-Pipeline scores are deepmutscan's rescaled fitness (synonymous median 0, nonsense median -1 within each run).
-Published scores are shown on the same two anchors, computed within each comparison unit. Spearman is the
-primary statistic because it does not depend on either scale.
+`r if (ANCH) "Pipeline scores are deepmutscan's rescaled fitness (synonymous median 0, nonsense median -1 within each run). Published scores are shown on the same two anchors, computed within each comparison unit. Spearman is the primary statistic because it does not depend on either scale." else paste0("Pipeline scores are deepmutscan's fitness, centred only: with no synonymous and no stop class there is nothing to rescale onto, so the two scales are not comparable unit for unit and **Spearman is the only statistic to read here**. The published score is ", cfg$published_axis, ". The Pearson value in the table below is between those two raw scales and is reported for completeness, not as a measure of calibration.")`
 
 ```{r scatter, fig.height = 4.2}
 d <- comp %>% mutate(arm = factor(ARM_LABEL[arm], levels = ARM_LABEL[ARMS]), class = factor(class, levels = names(CLASS_COL)))
 lab <- pooled %>% mutate(arm = factor(ARM_LABEL[arm], levels = ARM_LABEL[ARMS]), txt = paste0("Spearman ", f2(spearman), "\nn = ", n))
 p <- ggplot(d, aes(pub_scaled, fitness)) +
-  geom_hline(yintercept = c(0, -1), colour = INK$rule, linewidth = 0.3) + geom_vline(xintercept = c(0, -1), colour = INK$rule, linewidth = 0.3) +
+  geom_hline(yintercept = if (ANCH) c(0, -1) else 0, colour = INK$rule, linewidth = 0.3) +
+  geom_vline(xintercept = if (ANCH) c(0, -1) else 0, colour = INK$rule, linewidth = 0.3) +
   geom_point(data = filter(d, class == "missense"), aes(colour = class), size = 0.6, alpha = 0.35) +
   geom_point(data = filter(d, class != "missense"), aes(colour = class), size = 0.9, alpha = 0.8) +
   geom_text(data = lab, aes(label = txt), x = -Inf, y = Inf, hjust = -0.08, vjust = 1.2, size = 2.8, colour = INK$secondary) +
-  scale_colour_manual(values = CLASS_COL) + facet_wrap(~arm) + coord_cartesian(xlim = c(-2, 1), ylim = c(-2.2, 1.2)) +
-  labs(x = "Published score (synonymous 0, nonsense -1)", y = "deepmutscan fitness") + theme_thesis(9)
+  scale_colour_manual(values = CLASS_COL) + facet_wrap(~arm) +
+  (if (ANCH) coord_cartesian(xlim = c(-2, 1), ylim = c(-2.2, 1.2)) else coord_cartesian()) +
+  labs(x = if (ANCH) "Published score (synonymous 0, nonsense -1)" else cfg$published_axis,
+       y = if (ANCH) "deepmutscan fitness" else "deepmutscan fitness (centred, not rescaled)") + theme_thesis(9)
 dir.create(file.path("figures/studies", S), recursive = TRUE, showWarnings = FALSE)
 ggsave(file.path("figures/studies", S, "agreement_scatter.pdf"), p, width = 17, height = 8.5, units = "cm")
 p
@@ -238,12 +241,9 @@ if (length(unique(comp$unit)) > 1) {
 }
 ```
 
-### Separation of synonymous and nonsense variants
+`r if (ANCH) "### Separation of synonymous and nonsense variants\n\nA run that separates nonsense from synonymous variants carries signal; where the two overlap, the rescaling onto two anchors is unstable and agreement with any published table will be low." else ""`
 
-A run that separates nonsense from synonymous variants carries signal; where the two overlap, the rescaling onto
-two anchors is unstable and agreement with any published table will be low.
-
-```{r classes, fig.height = 3.4}
+```{r classes, fig.height = 3.4, eval = ANCH}
 cd <- bind_rows(comp %>% filter(arm == PRIMARY) %>% transmute(class, source = "deepmutscan", score = fitness),
                 comp %>% filter(arm == PRIMARY) %>% transmute(class, source = "published (rescaled)", score = pub_scaled)) %>%
   mutate(class = factor(class, levels = names(CLASS_COL)))
@@ -260,7 +260,7 @@ if (length(ARMS) > 1) {
     mutate(change = ifelse(nt_ham == 1, "1-nt codon changes", "2-3-nt codon changes"), class = factor(class, levels = names(CLASS_COL)))
   ggplot(e, aes(none, .data[[PRIMARY]], colour = class)) + geom_abline(colour = INK$rule) +
     geom_point(size = 0.5, alpha = 0.4) + facet_wrap(~change) + scale_colour_manual(values = CLASS_COL) +
-    coord_cartesian(xlim = c(-2.5, 1.5), ylim = c(-2.5, 1.5)) +
+    (if (ANCH) coord_cartesian(xlim = c(-2.5, 1.5), ylim = c(-2.5, 1.5)) else coord_cartesian()) +
     labs(x = "Fitness, no correction", y = paste0("Fitness, ", ARM_LABEL[PRIMARY])) + theme_thesis(9)
 }
 ```
