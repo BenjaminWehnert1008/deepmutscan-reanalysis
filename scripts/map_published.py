@@ -484,5 +484,50 @@ for study in sys.argv[1:]:
                     rows.append((unit, pos, wt, mut, "%s%d%s" % (wt, pos, mut),
                                  "%.4f" % (sum(got) / len(got)), vals[0], vals[1]))
         write(study, rows, drop)
+    elif study == "X35_FKS1":
+        # github.com/Landrylab/Durand_et_al_2026, post/classified/<STRAIN>_<LOCUS>/refined_classification.csv
+        # (published/fetch.sh; repo licence is MIT and covers the code, so the tables are fetch-only and
+        # the mapped file is gitignored). Column `s` is gyoza's selection coefficient, renamed from
+        # fitness_T2 in post/scripts/classify_variants.py; min_s/max_s are its bounds across replicates,
+        # not per-replicate scores, so the per-replicate columns stay NA.
+        # Only four of the five hotspots were deposited classified: BY4741 FKS1-HS1 / FKS1-HS2 and
+        # R1158 FKS2-HS1 / FKS2-HS2 return 200, the other four strain x locus combinations 404. So the
+        # R1158_FKS1_* (10 sheets) and BY4741_FKS2_* (2) runs have no published counterpart and are run
+        # but not compared; FKS1-HS3 cannot be run at all (single-end reads).
+        # Paper residue = codon index in --reading_frame + Pos_start - 1 (ref/X35_FKS_refs/README.md),
+        # so pos = aa_pos - (Pos_start - 1). Every wt_aa is checked against the reference translation.
+        # Nham_aa == 0 rows are the wild type itself (aa_pos "not-applicable") and are dropped.
+        POS0 = {("BY4741", "FKS1_HS1"): 639, ("BY4741", "FKS1_HS2"): 1353,
+                ("R1158", "FKS2_HS1"): 659, ("R1158", "FKS2_HS2"): 1372}
+        rows, drop = [], {"wild_type_row": 0, "outside_window": 0, "no_score": 0}
+        for (strain, locus), p0 in sorted(POS0.items()):
+            path = os.path.join(sd, "published", "%s_%s_refined_classification.csv"
+                                % (strain, locus.replace("_", "-")))
+            if not os.path.exists(path):
+                sys.exit("run studies/X35_FKS1/published/fetch.sh first")
+            ref = fasta(os.path.join(sd, "ref/X35_FKS_refs/X35_%s_sacCer3.fa" % locus))
+            rf = int(io.open(os.path.join(sd, "params",
+                     "X35_%s_%s_none__none.yaml" % (strain, locus))).read()
+                     .split('reading_frame: "')[1].split("-")[0])
+            for r in mavedb(path):
+                if r["Nham_aa"] == "0" or r["aa_pos"] == "not-applicable":
+                    drop["wild_type_row"] += 1
+                    continue
+                pos = int(r["aa_pos"]) - (p0 - 1)
+                cs = rf - 1 + 3 * (pos - 1)
+                if pos < 1 or cs + 3 > len(ref):
+                    drop["outside_window"] += 1
+                    continue
+                wt = CODE[ref[cs:cs + 3]]
+                if wt != r["wt_aa"]:
+                    sys.exit("X35 %s %s residue %s: reference %s, published %s"
+                             % (strain, locus, r["aa_pos"], wt, r["wt_aa"]))
+                if r["s"] in ("", "NA", "NaN"):
+                    drop["no_score"] += 1
+                    continue
+                unit = "%s_%s_%s" % (strain, locus, r["compound"])
+                rows.append((unit, pos, wt, r["alt_aa"],
+                             "%s%s%s" % (wt, r["aa_pos"], r["alt_aa"]), "%.4f" % float(r["s"]), "NA", "NA"))
+        write(study, rows, drop)
     else:
         sys.exit("no mapping rule for " + study)

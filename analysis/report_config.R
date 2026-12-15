@@ -242,6 +242,40 @@ STUDIES <- list(
                    "KKA2_S2_Ami132_L2 (SRA spots_with_mates 0) and KKA2_S2_Kan18_L2 (2,995 spots) are defective in the archive; those two sheets effectively have one replicate."),
     not_compared = character(0)),
 
+  X35_FKS1 = list(
+    title = "Fks1 / Fks2 echinocandin-resistance hotspots (Durand et al. 2026)",
+    citation = "Durand R, Torbey AG, Giguere M, Pageau A, Dube AK, Lague P, Landry CR. Mutational landscape and molecular bases of echinocandin resistance in Saccharomyces cerevisiae. GENETICS 233(1), iyag055 (2026).",
+    doi = "10.1093/genetics/iyag055",
+    data = "SRA PRJNA1126009 (paired-end NovaSeq 6000 2x151; the single-end Element AVITI runs are hotspot 3 and are not used)",
+    assay = "Pooled liquid growth competition in yeast whose FKS1 or FKS2 hotspot is NNK-mutagenised at the native chromosomal locus by CRISPR-Cas9. Two rounds of selection in SC at 30 C under caspofungin 0.022 ug/mL, micafungin 0.15 ug/mL or anidulafungin 0.22 ug/mL (about 82 % inhibition of the wild type) or sterile water; in the R1158 tet-off background doxycycline represses the other paralog and is present in every R1158 drug condition.",
+    roles = "input = the condition's T0 preculture, output = its T2 pool, two or three replicates (the authors sequence no T1); no wild-type-only library exists, so the wildtype arm is not possible.",
+    published = "The authors' own selection coefficients from github.com/Landrylab/Durand_et_al_2026, post/classified/<STRAIN>_<LOCUS>/refined_classification.csv, column `s` (gyoza's fitness_T2, renamed in post/scripts/classify_variants.py). The repository's MIT licence covers its code, so the tables are fetched, not committed (published/fetch.sh).",
+    published_note = "Only four strain x locus combinations were deposited classified - BY4741 FKS1-HS1 and FKS1-HS2, R1158 FKS2-HS1 and FKS2-HS2, which are the ones the authors' own driver.ipynb classifies - so 18 of the 30 samplesheets have a published counterpart. Each is compared with its own strain, hotspot and compound. Paper residue = codon index in the reading frame + Pos_start - 1 (639, 1353, 659, 1372); all 2,377 placements re-check the published wild-type residue against the reference codon, with 0 mismatches.",
+    unit_of = function(s) sub("^X35_", "", s),
+    # Stop variants only deplete where the mutated paralog is the only one being expressed. In BY4741 both
+    # paralogs are wild type, so an FKS1 nonsense variant is tolerated (fks1 null is viable in a FKS2+
+    # background), and in R1158 without doxycycline the other paralog is still on. The drug arms are
+    # positive selection for resistance, not selection for function. comparison/recipes.tsv already
+    # records stop_rescale_safe: NO in the drug arms.
+    qc_exempt = function(s) grepl("^BY4741_", s) | grepl("_none$", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one reference per locus and hotspot: 300 nt of native CDS, the mutagenised window, 300 nt of native CDS, taken from sacCer3",
+                "301-327 (FKS1-HS1, 9 codons), 301-324 (FKS1-HS2, FKS2-HS1, FKS2-HS2, 8 codons each)",
+                "custom: codon_libraries/X35_<locus>_<HS>_codons.csv, NNK at every position of the window",
+                "false_doubles (primary) and none", "10 (default)", "shotgun"),
+      source = c("built 23 Nov 2026 from the UCSC sacCer3 REST API and verified against the authors' own layout.csv anchors and wt_seq.csv cores (ref/X35_FKS_refs/README.md, ten checks per window); the authors' notebook constants disagree with the genome at six sites and were not used",
+                 "the authors' own Pos_start and window length; 300 is divisible by 3, so the construct is in frame and the flanks, being native CDS, must not be scored",
+                 "wt_seq.csv declares codon_mode NNK for all five hotspots and the oligo notebook inserts a literal NNK at exactly one codon per oligo",
+                 "a single-codon NNK library, so the false-doubles estimator is in its valid regime; no unmutated template library was sequenced",
+                 "", "")),
+    deviations = c("The authors divide each variant's log2 fold change by that condition's number of mitotic generations (2.3 to 6.9, config/project_files/nbgen.csv) and centre it on the median of the silent variants with the wild-type sequence itself excluded, because the wild-type oligo is over-represented by design. deepmutscan rescales on each run's own synonymous and stop variants. Spearman is therefore the fair statistic.",
+                   "NNK reaches a synonymous codon only where the wild-type amino acid has a second codon ending in G or T, so the silent class is sparse, and the authors say so for hotspot 2 in particular. Expect agreement in rank with an offset in scale there.",
+                   "Every sequenced pool is the NNK singles mixed with ortholog hotspot haplotypes at Hamming distance 2-7 in the same window (pool_type single_ortho on all 125 layout rows). Those are genuine multi-codon variants in the same amplicon; the pipeline scores single-codon variants and leaves them aside, while the authors' 2024 DiMSum run had to admit them explicitly.",
+                   "The mutagenised window is 24-33 nt, by far the smallest target in the set, so per-position depth is very high and the run QC is driven by the anchors rather than by coverage."),
+    not_compared = c("R1158 FKS1-HS1 and FKS1-HS2 (10 samplesheets) and BY4741 FKS2-HS1 and FKS2-HS2 (2): run, but the authors deposited no classified score table for those strain x locus combinations",
+                     "FKS1-HS3: single-end reads only, not run")),
+
   X9_PjDHFR = list(
     title = "PjDHFR deep mutational scan (Rouleau et al. 2024)",
     citation = "Rouleau FD et al. Deep mutational scanning of Pneumocystis jirovecii dihydrofolate reductase reveals allosteric mechanisms of resistance. PLOS Genetics 20(4), e1011252 (2024).",
