@@ -59,6 +59,7 @@ STUDIES <- list(
                  "a codon-level library with one variant per clone, so the false-doubles estimator is valid here (project note on its three regimes); no wild-type-only library exists, so the wildtype arm is not possible",
                  "", "")),
     deviations = c("The authors convert log2 fold change into a selection coefficient per generation and keep variants above a read threshold (t15); deepmutscan rescales each run on its own synonymous and stop variants. Spearman is therefore the fair statistic.",
+                   "DiMSum's error model is off for this study (make_params.py rule 8): with three replicates it needs 90 variants present above --min_counts in all six libraries, and the IC90 arm has 82. The pipeline's own fitness estimator, which this report uses, is unaffected.",
                    "The DMSO arm is a control for the drug arms rather than a strong selection, so its anchors are weak; the run QC flags that where it happens."),
     not_compared = character(0)),
 

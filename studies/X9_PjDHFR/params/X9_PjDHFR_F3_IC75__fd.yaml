@@ -8,3 +8,4 @@ fitness: true
 min_counts: 10
 dimsum: true
 mutscan: true
+dimsum_error_model: false

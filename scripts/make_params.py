@@ -32,6 +32,9 @@ SHARED RULES (13 Dec 2026, pipeline pin in pipeline.lock.yaml):
                                                                   wildtype row
     The fd arm is never generated for SNV-only or POPCode libraries (inert or mis-specified there).
     The first arm listed is the primary one.
+ 8. (15 Dec 2026) A study whose libraries cannot feed DiMSum's error model sets
+    `dimsum_error_model: false` for every one of its sheets, with the measured reason in sheet_rules().
+    This changes neither the pipeline's own fitness estimator nor mutscan.
 """
 import csv, io, json, os, re, sys
 
@@ -102,7 +105,13 @@ def sheet_rules(study):
     if study == "X9_PjDHFR":
         # stub line 13: F1 = 28-243, F2 = 244-459, F3 = 460-642 (one run per fragment, one reference)
         t = {"F1": "28-243", "F2": "244-459", "F3": "460-642"}
-        return {s: {"reading_frame": t[re.search(r"_(F\d)_", s).group(1)]} for s in sheets}
+        # rule 8: DiMSum's error model is off for this study. It needs 30 variants per replicate
+        # (90 for X9's three) that pass --min_counts in every library; the IC90 smoke run had 82,
+        # because the harshest selection arm wipes most variants out, and the run died in RUN_DIMSUM
+        # (15 Dec 2026). The pipeline's own fitness estimator and mutscan are unaffected; DiMSum then
+        # uses count-based errors. Set for every sheet of the study so the nine runs stay comparable.
+        return {s: {"reading_frame": t[re.search(r"_(F\d)_", s).group(1)], "dimsum_error_model": "false"}
+                for s in sheets}
     if study == "X39_RAD51D":
         # ref/X39_RAD51D_refs/X39_RAD51D_tile_frames.tsv + the per-tile NNN codon libraries built from it
         t = {r["tile"]: r for r in tsv(os.path.join(sd, "ref/X39_RAD51D_refs/X39_RAD51D_tile_frames.tsv"))}
