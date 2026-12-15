@@ -86,10 +86,14 @@ STUDIES <- list(
     doi = "10.1038/s41588-024-01800-z",
     data = "ENA PRJEB75229 (paired-end 2x151 NextSeq 500)",
     assay = "SGE of VHL in HAP1 cells, where VHL loss is selected against; cells sampled at day 6, 13 and 20; the edited genomic amplicon is sequenced.",
-    roles = "input = day 6, output = day 13 or day 20 (separate runs), two replicate libraries; wildtype = the region's negative-control library (unedited template).",
-    published = "MaveDB urn:mavedb:00000675-a-1 (CC BY 4.0): 'Complete VHL SGE data', function score = day 20 vs day 6.",
-    published_note = "SNV-level scores averaged per amino-acid change. Only day 6 vs day 20 runs are compared (the published score); day 13 runs are reported but not compared. Runs of the same amplicon from different transfection dates are averaged.",
-    unit_of = function(s) ifelse(grepl("_D6_vs_D20$", s), sub("_.*$", "", s), NA),
+    roles = "input = day 6, output = day 13 or day 20 (separate runs), two replicate libraries; wildtype = the region's negative-control library (unedited template). Three conditions, read from the ENA sample titles and the authors' 230415_VHL_all_no_plots.Rmd ('rLD ... enriched with DAB', 'rL4 ... without DAB', 'rLH ... + HIF1A KO') and the BioSample descriptions: the 2021 r1/r2 libraries are the initial experiments without DAB; rL43/44 (2022-05-11) and x1b rL43/44 (2022-08-22) are the DAB-treated published arm; rL4H1/H2 (2022-08-22) are HAP1-HIF1A-KO cells.",
+    published = "MaveDB urn:mavedb:00000675-a-1 (CC BY 4.0): 'Complete VHL SGE data'. Function score = log2(day 20 / day 6), synonymous median 0, for DAB-treated cells (column score), without DAB (score_no_DAB) and in HIF1A-KO cells (score_HAP1-HIF1A-KO; VHL loss is not selected against there, so this condition is a negative control).",
+    published_note = "SNV-level scores averaged per amino-acid change. Each day 6 vs day 20 run is compared with the published score of its own condition; day 13 runs are reported but not compared. Runs of the same amplicon and condition from different dates are averaged.",
+    unit_of = function(s) {
+      amp <- sub("_.*$", "", s); date <- sub("^[^_]+_([0-9]+)_.*$", "\\1", s)
+      cond <- ifelse(grepl("^2021", date), "noDAB:", ifelse(date == "20220822" & amp %in% c("VHLx2", "VHLx3a"), "HIF1AKO:", ""))
+      ifelse(grepl("_D6_vs_D20$", s), paste0(cond, amp), NA)
+    },
     params = data.frame(
       parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
       value = c("one amplicon per region with the donor's PAM/HDR edits (D20_VHL_<amplicon>.fa)", "per amplicon (D20_VHL_amplicons.json)",
@@ -98,7 +102,9 @@ STUDIES <- list(
                  "SNV-level SGE library by design", "a genuine unedited-template library exists per region; false_doubles is inert on SNV libraries",
                  "the authors keep variants with pre-selection frequency >= 1e-5 instead", "")),
     deviations = c("The authors rescale every region to a global synonymous-nonsense span using stops at p.54-194 only; deepmutscan anchors each run on its own stops.",
-                   "Published scores are D20/D6 from DAB-treated cells; D13 runs are not compared."),
+                   "The fixed HDR edits were missing from the 23 Nov references; they were measured from the reads and patched in before these runs (studies/D20_VHL/ref/observed_fixed_edits.tsv, NOTES.md).",
+                   "VHLx1a2 and VHLx1c2 (the DAB-arm libraries for exon 1's 5' half) are not run: their fixed edits are carried by only 25-47% of edited reads (mixed donor pools). The DAB comparison therefore covers x1b, x2, x3a and x3b only.",
+                   "VHL codons 1-53 lie upstream of the internal start codon M54, so variants there are expected to be near-neutral; low agreement in x1c/x1b's 5' part is expected."),
     not_compared = c("D6 vs D13 runs (the published score is D20/D6)")),
 
   X47_BRCA1 = list(

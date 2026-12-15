@@ -90,6 +90,9 @@ for study in sys.argv[1:]:
             units = [(a["amplicon"], fasta(os.path.join(sd, "ref/D20_VHL_refs/D20_VHL_%s.fa" % a["amplicon"])),
                       a["reading_frame"], 3 * (a["res_start"] - 1) + 1) for a in am if a.get("coding")]
             table = os.path.join(sd, "published/mavedb_00000675-a-1_scores.csv"); reps = (None, None)
+            # three published conditions (MaveDB methodText): score = DAB-treated HAP1 (the main score),
+            # score_no_DAB, score_HAP1-HIF1A-KO; one unit per (condition, amplicon)
+            CONDS = (("", "score"), ("noDAB:", "score_no_DAB"), ("HIF1AKO:", "score_HAP1-HIF1A-KO"))
         rows, drop = [], {"not_snv_or_noncoding": 0, "outside_frames": 0, "mismatch": 0}
         for r in mavedb(table):
             m = re.match(r"^(?:[\w.]+:)?c\.(\d+)([ACGT])>([ACGT])$", r["hgvs_nt"] or "")
@@ -103,8 +106,10 @@ for study in sys.argv[1:]:
                     res = snv_to_aa(ref, a, ap, rb, ab)
                     if res == "mismatch": drop["mismatch"] += 1; hit = True; continue
                     pos, wt, mu = res
-                    rows.append((name, pos, wt, mu, r["hgvs_nt"], r["score"],
-                                 r.get(reps[0], "NA") if reps[0] else "NA", r.get(reps[1], "NA") if reps[1] else "NA"))
+                    for pre, col in (CONDS if study == "D20_VHL" else (("", "score"),)):
+                        if r.get(col, "NA") in ("NA", ""): continue
+                        rows.append((pre + name, pos, wt, mu, r["hgvs_nt"], r[col],
+                                     r.get(reps[0], "NA") if reps[0] else "NA", r.get(reps[1], "NA") if reps[1] else "NA"))
                     hit = True
             if not hit: drop["outside_frames"] += 1
         write(study, rows, drop)

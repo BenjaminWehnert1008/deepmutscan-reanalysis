@@ -22,3 +22,14 @@
 - VHLx1b has a minor donor pool (65/70 and 64/71/78/79/80 at 14-22% of SNV reads); the majority set
   (72 C, 87 A) is patched and the minority reads are lost.
 - VHLx3a_20210722 output replicate 1 has 0.19 M read pairs against ~2.5 M for the others (ENA data).
+
+## 2026-12-15: compare each run with the published score of its own condition
+
+- Per-date probes showed the low-agreement sheets have correct references but **no nonsense depletion**
+  between D6 and D20. ENA sample titles + the authors' code explain it: the 2021 r1/r2 libraries are the
+  initial experiments **without DAB**, and VHLx2/VHLx3a rL4H1/H2 (2022-08-22) are **HAP1-HIF1A-KO** cells,
+  where VHL loss is not selected against. The published table has a column per condition (score,
+  score_no_DAB, score_HAP1-HIF1A-KO); `map_published.py` now emits one unit per condition and
+  `report_config.R` assigns each sheet to its condition. Decided from the sample metadata, not from the
+  correlations.
+- The DAB (main) comparison covers x1b (20220822), x2, x3a, x3b (20220511); x1a2/x1c2 stay held back.
