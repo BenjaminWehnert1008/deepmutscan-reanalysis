@@ -214,6 +214,25 @@ def sheet_rules(study):
                        "mutagenesis_type": "custom",
                        "custom_codon_library": "./ref/F06_CARD11_refs/codon_libraries/" + lib}
         return out
+    if study == "D19_BRCA2":
+        # One run per sequenced region. Reference, reading frame and codon library per region from
+        # ref/D19_BRCA2_refs/per_region/ (split from the single PPE-patched multi-FASTA) and
+        # ref/D19-per_region_fasta_and_reading_frame.tsv. The frame is read from each FASTA header, which
+        # is authoritative: the per_region README still carries a "DO NOT RUN" note for E26 from before
+        # that region was rebuilt, while the file itself is the full 231 nt amplicon with all three of its
+        # PAM-protection edits applied (header state=PPE_PATCHED, frame 33-179, 49 codons), matching the
+        # TSV and its 49-position codon library. The references DO carry their fixed edits: every region's
+        # file differs from the unpatched reference at exactly the PPE positions the TSV names.
+        out = {}
+        for sh in sheets:
+            m = re.match(r"^D19_(E\d+[NC]?)(?:NEW|_NEW|_Cas9)", sh)
+            if not m: sys.exit("D19: cannot read region from " + sh)
+            reg = m.group(1)
+            f = "ref/D19_BRCA2_refs/per_region/D19_BRCA2_%s.fa" % reg
+            h = io.open(os.path.join(sd, f)).readline()
+            out[sh] = {"fasta": "./" + f, "reading_frame": re.search(r"reading_frame=(\d+-\d+)", h).group(1),
+                       "custom_codon_library": "./ref/D19_BRCA2_refs/codon_libraries/D19_BRCA2_%s_codons.csv" % reg}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}

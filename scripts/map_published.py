@@ -28,6 +28,9 @@ COMP = str.maketrans("ACGT", "TGCA")
 def fasta(p):
     return "".join(l.strip() for l in io.open(p) if not l.startswith(">")).upper()
 
+def tsv(p):
+    return list(csv.DictReader(io.open(p, encoding="utf-8"), delimiter="\t"))
+
 def mavedb(p):
     return list(csv.DictReader(io.open(p, encoding="utf-8")))
 
@@ -220,6 +223,47 @@ for study in sys.argv[1:]:
                     if sh == list(refs)[0]: drop["no_score"] += 1
                     continue
                 rows.append((unit, pos, wt, mut, r["hgvs_pro"], r["score"], "NA", "NA"))
+        write(study, rows, drop)
+    elif study == "D19_BRCA2":
+        # MaveDB urn:mavedb:00001225-a-1 (CC0), published/fetch.sh. hgvs_nt holds ENST00000380152.8 `c.`
+        # coordinates, one row per nucleotide variant, with no protein annotation - so each coding SNV is
+        # translated here against the region's own reference.
+        # A variant's region is the one whose CDS_range_ENST00000380152 contains its c. position
+        # (ref/D19-per_region_fasta_and_reading_frame.tsv); the amplicon position is then
+        # reading_frame_start + (c.pos - c.start), the reading frame beginning exactly at c.start.
+        # Unit = one samplesheet. Several samplesheets target the same region (different guides, and the
+        # library-to-D14 and D5-to-D14 comparisons), and each is compared with that region's scores.
+        # Intronic rows (c.####+n / -n) carry no codon and are dropped; so are the few SNVs at a
+        # PAM-protection position, where the published reference base is the genome base and ours is the
+        # edit the reads carry - those variants cannot be called in this data at all.
+        regs = tsv(os.path.join(sd, "ref/D19-per_region_fasta_and_reading_frame.tsv"))
+        reg = {}
+        for r in regs:
+            a, b2 = [int(x) for x in r["CDS_range_ENST00000380152"].replace("c.", "").split("-")]
+            f = os.path.join(sd, "ref/D19_BRCA2_refs/per_region/D19_BRCA2_%s.fa" % r["region"])
+            rf = int(re.search(r"reading_frame=(\d+)-", io.open(f).readline()).group(1))
+            reg[r["region"]] = (a, b2, fasta(f), rf)
+        sheets = sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))
+        by_region = {}
+        for sh in sheets:
+            k = re.match(r"^D19_(E\d+[NC]?)(?:NEW|_NEW|_Cas9)", sh).group(1)
+            by_region.setdefault(k, []).append(re.sub(r"^D19_", "", sh))
+        path = os.path.join(sd, "published", "urn_mavedb_00001225-a-1.csv")
+        if not os.path.exists(path): sys.exit("run studies/D19_BRCA2/published/fetch.sh first")
+        rows, drop = [], {"intronic_or_not_snv": 0, "outside_every_region": 0, "pam_protection_site": 0, "no_score": 0}
+        for r in mavedb(path):
+            m = re.search(r"c\.(\d+)([ACGT])>([ACGT])$", r["hgvs_nt"] or "")
+            if not m: drop["intronic_or_not_snv"] += 1; continue
+            cpos, rb, ab = int(m.group(1)), m.group(2), m.group(3)
+            hit = [(k, v) for k, v in reg.items() if v[0] <= cpos <= v[1]]
+            if not hit: drop["outside_every_region"] += 1; continue
+            k, (a, b2, ref, rf) = hit[0]
+            res = snv_to_aa(ref, rf, rf + (cpos - a), rb, ab)
+            if res == "mismatch": drop["pam_protection_site"] += 1; continue
+            if r["score"] in ("", "NA"): drop["no_score"] += 1; continue
+            pos, wt, mut = res
+            for unit in by_region.get(k, []):
+                rows.append((unit, pos, wt, mut, "c.%d%s>%s" % (cpos, rb, ab), r["score"], "NA", "NA"))
         write(study, rows, drop)
     elif study == "X52_MET":
         # The authors' unfiltered Rosace scores, published/fetch.sh (MIT). One row per variant per drug:

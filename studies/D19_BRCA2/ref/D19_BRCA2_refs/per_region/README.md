@@ -41,7 +41,16 @@ Full per-region metadata (amplicon coordinates in GRCh37 and GRCh38, primer and 
 - Three independently known BRCA2 residues land where they should: **W2626** (E17 pipeline codon 24),
   **D2723** (E18C codon 5), **G2748** (E18C codon 30).
 
-## E26 is excluded, and the fault is the publisher's
+## E26 was excluded, and was then rebuilt — this section is superseded
+
+**Superseded 15 Dec 2026.** `D19_BRCA2_E26.fa` is now the full 231 nt amplicon
+(`state=PPE_PATCHED applied=32971109C>G;32971151A>G;32971154C>A`, `reading_frame=33-179`, 49 codons),
+matching `ref/D19-per_region_fasta_and_reading_frame.tsv` and its 49-position codon library, and the
+header records the fix (`FIXED_23Nov2026_TableS1_target_cell_was_truncated_67nt_of_167`). **E26 is run
+like the other thirteen regions.** The table above still shows the old struck-through row; the FASTA
+headers and the TSV are authoritative. What follows is the original finding, kept for the record.
+
+## E26 was excluded, and the fault is the publisher's
 
 Table S1 states a 167 bp target region for exon 26 but its sequence cell holds only **67 nt**. Both
 the earlier reference set and this one inherit that truncation, so `D19_BRCA2_E26.fa` covers 19

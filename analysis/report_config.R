@@ -38,6 +38,29 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  D19_BRCA2 = list(
+    title = "BRCA2 exons 15-26 saturation genome editing (Huang et al. 2025)",
+    citation = "Huang H, Hu C, et al.; Couch FJ. Functional evaluation and clinical classification of BRCA2 variants. Nature 638(8050), 528-537 (2025).",
+    doi = "10.1038/s41586-024-08388-8",
+    data = "GEO GSE270424 / SRA PRJNA1126616 (144 paired-end runs)",
+    assay = "Saturation genome editing of BRCA2 exons 15-26 in HAP1 cells, where loss of BRCA2 function is selected against; each region is an edited genomic amplicon, read as the library against day 14 or day 5 against day 14.",
+    roles = "input = the plasmid library or day 5, output = day 14; several samplesheets per region (different guides and both comparisons).",
+    published = "MaveDB urn:mavedb:00001225-a-1 (CC0): the paper's own scores, nucleotide-level, on silent +0.15 / nonsense -0.85. The same study was deposited again as 00001279-a-1 on a different scale; 00001225 is the published one - classified against our references it gives synonymous +0.149 and nonsense -0.849, against 00001279's +0.226 and -1.252.",
+    published_note = "SNV-level scores, averaged per amino-acid change by the report. The published table carries c. coordinates and no protein annotation, so each coding SNV is translated against its region's own reference; the amplicon position is the reading-frame start plus (c.pos - c.start), each frame beginning exactly at its region's first coding base.",
+    unit_of = function(s) sub("^D19_", "", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one PPE-patched amplicon per region (14 regions)", "per region, from each reference's FASTA header",
+                "custom: the region's designed SNV codon library", "none", "10 (default)", "shotgun"),
+      source = c("ref/D19_BRCA2_refs/per_region/, split from the single PPE-patched multi-FASTA; each file differs from the unpatched reference at exactly the PAM-protection positions the per-region TSV names",
+                 "verified 23 Nov 2026: every frame divisible by 3, no internal stop in any region, codon count equal to the stated residue count, and the only missing residues across 2480-3186 are the five exon-junction codons",
+                 "an SNV-only SGE library", "false_doubles is inert on SNV libraries and no wild-type-only library exists", "", "")),
+    deviations = c("The published score is the authors' VarCall model output on silent +0.15 / nonsense -0.85; deepmutscan rescales each run on its own synonymous and stop variants, so the two scales are affine-related and Spearman is the statistic to read.",
+                   "Fifteen published SNVs sit on a PAM-protection position of exon 18C or exon 21, where the published reference base is the genome base and ours is the edit the reads carry; those variants cannot be called in this data and are left out.",
+                   "Intronic variants (689 of the deposited rows) carry no codon and are not compared.",
+                   "Exon 26's reference was rebuilt on 23 Nov 2026 after the publisher's supplementary cell was found truncated; the per-region README still carries the older do-not-run note, while the file itself is the full 231 nt amplicon with all three edits applied."),
+    not_compared = c("intronic variants")),
+
   X33_PALB2_main = list(
     title = "PALB2 site-saturation functional screens (Nature Communications 2025)",
     citation = "Site-saturation functional screens identify PALB2 missense variants. Nature Communications (2025).",
