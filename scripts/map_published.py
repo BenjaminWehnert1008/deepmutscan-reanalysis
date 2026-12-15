@@ -173,6 +173,54 @@ for study in sys.argv[1:]:
                 rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
                              r["median_CoS"], "NA", "NA"))
         write(study, rows, drop)
+    elif study in ("X33_PALB2_main", "X33_PALB2_exon10"):
+        # MaveDB CC0 score sets of doi 10.1038/s41467-025-67252-z: 00001278-a-1 for the six main
+        # site-saturation libraries and 00001278-b-1 for the exon-10 SGE. hgvs_pro positions are PALB2
+        # residues of the 1,186-aa protein.
+        # Unit = one samplesheet (one library / one treatment). The pipeline's codon 1 in each amplicon
+        # is the residue named in that reference's own FASTA header (PALB2_residues=...), and every
+        # published wild-type residue is re-checked against the reference codon.
+        # The published table aggregates all synonymous variants of a library into one `p.=` row with no
+        # position (stub note 6), so synonymous variants cannot be compared one by one here; those rows
+        # are counted as no_position.
+        if study == "X33_PALB2_exon10":
+            table = os.path.join(sd, "published", "urn_mavedb_00001278-b-1.csv")
+            refs = {s: (fasta(os.path.join(sd, "ref/X33_PALB2/sge/X33_PALB2_exon10_SGE_asbuilt.fa")), 42, 999)
+                    for s in sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))}
+        else:
+            table = os.path.join(sd, "published", "urn_mavedb_00001278-a-1.csv")
+            refs = {}
+            for sh in sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv")):
+                lib = re.sub(r"^X33_PALB2_", "", sh).replace("-library-", "-").replace("-library", "")
+                path = os.path.join(sd, "ref/X33_PALB2/main_screens/X33_PALB2_%s.fa" % lib)
+                h = io.open(path).readline()
+                rf = int(re.search(r"reading_frame=(\d+)-", h).group(1))
+                first = int(re.search(r"PALB2_residues=(\d+)-", h).group(1))
+                refs[sh] = (fasta(path), rf, first - 1)
+        if not os.path.exists(table): sys.exit("run %s/published/fetch.sh first" % study)
+        rows, drop = [], {"no_position": 0, "outside_amplicon": 0, "no_score": 0, "other": 0}
+        pub = mavedb(table)
+        for sh, (ref, rf, off) in refs.items():
+            unit = re.sub(r"^X33_PALB2_", "", sh)
+            for r in pub:
+                m = re.match(r"^p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2})$", r["hgvs_pro"] or "")
+                if not m:
+                    if sh == list(refs)[0]:
+                        drop["no_position" if (r["hgvs_pro"] or "").strip() in ("p.=", "", "NA") else "other"] += 1
+                    continue
+                wt, res, mut = AA3[m.group(1)], int(m.group(2)), AA3[m.group(3)]
+                pos = res - off
+                if pos < 1 or rf + 2 + 3 * (pos - 1) > len(ref):
+                    if sh == list(refs)[0]: drop["outside_amplicon"] += 1
+                    continue
+                cod = ref[rf - 1 + 3 * (pos - 1):rf + 2 + 3 * (pos - 1)]
+                if CODE[cod] != wt:
+                    sys.exit("%s %s residue %d: reference %s, published %s" % (study, sh, res, CODE[cod], wt))
+                if r["score"] in ("", "NA"):
+                    if sh == list(refs)[0]: drop["no_score"] += 1
+                    continue
+                rows.append((unit, pos, wt, mut, r["hgvs_pro"], r["score"], "NA", "NA"))
+        write(study, rows, drop)
     elif study == "X52_MET":
         # The authors' unfiltered Rosace scores, published/fetch.sh (MIT). One row per variant per drug:
         # `key` is the drug (DMSO, Crizo, Camp, Tepo, Savo, Glu, NVP, Mere, Cabo, Gle, A458, Tiv),

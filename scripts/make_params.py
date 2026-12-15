@@ -164,6 +164,22 @@ def sheet_rules(study):
         # One reference and one frame for every sheet: the 1,190 nt construct, frame 122-982 (287 codons
         # = MET 1059-1345), from the stub. The 24 sheets are two backgrounds x twelve drugs.
         return {s: {} for s in sheets}
+    if study in ("X33_PALB2_main", "X33_PALB2_exon10"):
+        # Main screens: one amplicon per library, reference and frame from each FASTA header
+        # (ref/X33_PALB2/main_screens/, built 23 Nov 2026 from the spliced NM_024675.4 CDS and verified
+        # against 3,090 published reference bases and 359 published wild-type residues).
+        # Exon 10 is a single SGE amplicon with one frame, taken from the stub.
+        if study == "X33_PALB2_exon10":
+            return {s: {} for s in sheets}
+        out = {}
+        for sh in sheets:
+            lib = re.sub(r"^X33_PALB2_", "", sh).replace("-library-", "-").replace("-library", "")
+            f = "ref/X33_PALB2/main_screens/X33_PALB2_%s.fa" % lib
+            path = os.path.join(sd, f)
+            if not os.path.exists(path): sys.exit("X33: no reference %s for %s" % (f, sh))
+            h = io.open(path).readline()
+            out[sh] = {"fasta": "./" + f, "reading_frame": re.search(r"reading_frame=(\d+-\d+)", h).group(1)}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}
