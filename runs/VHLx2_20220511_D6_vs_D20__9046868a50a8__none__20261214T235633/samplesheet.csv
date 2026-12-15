@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+VHLx2_20220511_D6_vs_D20,input,1,${READS}/ERR12951154_1.fastq.gz,${READS}/ERR12951154_2.fastq.gz
+VHLx2_20220511_D6_vs_D20,output,1,${READS}/ERR12951153_1.fastq.gz,${READS}/ERR12951153_2.fastq.gz
+VHLx2_20220511_D6_vs_D20,input,2,${READS}/ERR12951159_1.fastq.gz,${READS}/ERR12951159_2.fastq.gz
+VHLx2_20220511_D6_vs_D20,output,2,${READS}/ERR12951158_1.fastq.gz,${READS}/ERR12951158_2.fastq.gz
+VHLx2_20220511_D6_vs_D20,wildtype,1,${READS}/ERR12951151_1.fastq.gz,${READS}/ERR12951151_2.fastq.gz

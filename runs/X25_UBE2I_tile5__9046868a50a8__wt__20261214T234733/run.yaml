@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "X25_UBE2I_tile5__9046868a50a8__wt__20261214T234733"
+status: succeeded
+exit_code: "0"
+study: "X25_UBE2I_SUMO1"
+samplesheet: "X25_UBE2I_tile5.csv"
+params_file: "X25_UBE2I_tile5__wt.yaml"
+arm: "wt"
+inputs_commit: "90930ed58dd42b8b6a6a3da89cd39b35f0ad3333"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "7774c1e9-5498-4b6f-99da-0f710169fa63"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/X25_UBE2I_tile5__9046868a50a8__wt__20261214T234733/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/X25_UBE2I_tile5__9046868a50a8__wt__20261214T234733 -resume"
+submitted: "2026-12-14T23:47:33Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-14T23:47:35Z"
+job_ended: "2026-12-14T23:49:12Z"
+slurm_job_id: "15814"
+host: "nightingale"
+slurm_accounting: "00:01:37|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 58138233
+zenodo: null   # filled in when the outputs are archived

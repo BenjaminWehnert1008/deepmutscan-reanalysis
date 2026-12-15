@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+X25_UBE2I_tile3,input,1,${READS}/SRR5680713_1.fastq.gz,${READS}/SRR5680713_2.fastq.gz
+X25_UBE2I_tile3,input,2,${READS}/SRR5680706_1.fastq.gz,${READS}/SRR5680706_2.fastq.gz
+X25_UBE2I_tile3,output,1,${READS}/SRR5680707_1.fastq.gz,${READS}/SRR5680707_2.fastq.gz
+X25_UBE2I_tile3,output,2,${READS}/SRR5680708_1.fastq.gz,${READS}/SRR5680708_2.fastq.gz
+X25_UBE2I_tile3,wildtype,1,${READS}/SRR5680709_1.fastq.gz,${READS}/SRR5680709_2.fastq.gz

@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "X9_PjDHFR_F3_DMSO__9046868a50a8__fd__20261215T081103"
+status: succeeded
+exit_code: "0"
+study: "X9_PjDHFR"
+samplesheet: "X9_PjDHFR_F3_DMSO.csv"
+params_file: "X9_PjDHFR_F3_DMSO__fd.yaml"
+arm: "fd"
+inputs_commit: "53c1678451d4f32ef3c31597549c4cfffcf70577"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "e7784642-36df-404d-946f-47220a45249b"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/X9_PjDHFR_F3_DMSO__9046868a50a8__fd__20261215T081103/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/X9_PjDHFR_F3_DMSO__9046868a50a8__fd__20261215T081103 -resume"
+submitted: "2026-12-15T08:11:03Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-15T08:11:07Z"
+job_ended: "2026-12-15T08:12:38Z"
+slurm_job_id: "15890"
+host: "nightingale"
+slurm_accounting: "00:01:31|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 46530715
+zenodo: null   # filled in when the outputs are archived

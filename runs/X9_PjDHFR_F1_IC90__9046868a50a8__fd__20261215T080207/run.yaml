@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "X9_PjDHFR_F1_IC90__9046868a50a8__fd__20261215T080207"
+status: failed
+exit_code: "1"
+study: "X9_PjDHFR"
+samplesheet: "X9_PjDHFR_F1_IC90.csv"
+params_file: "X9_PjDHFR_F1_IC90__fd.yaml"
+arm: "fd"
+inputs_commit: "796d4b4f9beccfb87cb3b0741c973ceeb196a736"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "fc759548-c595-4aaa-877e-38571adba78e"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/X9_PjDHFR_F1_IC90__9046868a50a8__fd__20261215T080207/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/X9_PjDHFR_F1_IC90__9046868a50a8__fd__20261215T080207 -resume"
+submitted: "2026-12-15T08:02:07Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-15T08:02:09Z"
+job_ended: "2026-12-15T08:03:14Z"
+slurm_job_id: "15877"
+host: "nightingale"
+slurm_accounting: "00:01:06|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 27218803
+zenodo: null   # filled in when the outputs are archived

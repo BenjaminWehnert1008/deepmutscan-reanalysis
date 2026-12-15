@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+D07_GCK_tile10,input,1,${READS}/SRR23715409_1.fastq.gz,${READS}/SRR23715409_2.fastq.gz
+D07_GCK_tile10,output,1,${READS}/SRR23715417_1.fastq.gz,${READS}/SRR23715417_2.fastq.gz
+D07_GCK_tile10,input,2,${READS}/SRR23715395_1.fastq.gz,${READS}/SRR23715395_2.fastq.gz
+D07_GCK_tile10,output,2,${READS}/SRR23715414_1.fastq.gz,${READS}/SRR23715414_2.fastq.gz
+D07_GCK_tile10,wildtype,1,${READS}/SRR23715376_1.fastq.gz,${READS}/SRR23715376_2.fastq.gz
