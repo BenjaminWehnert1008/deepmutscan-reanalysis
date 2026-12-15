@@ -529,5 +529,89 @@ for study in sys.argv[1:]:
                 rows.append((unit, pos, wt, r["alt_aa"],
                              "%s%s%s" % (wt, r["aa_pos"], r["alt_aa"]), "%.4f" % float(r["s"]), "NA", "NA"))
         write(study, rows, drop)
+    elif study == "F06_CARD11":
+        # Cell Press supplementary tables, fetched by published/fetch.sh and never committed: "Table S1"
+        # (mmc2) is the IBRUTINIB arm and "Table S2" (mmc3) the DMSO arm - the project's own normalisation
+        # note corrects the dossier, which had them the other way round. Our `_ibrutinib` samplesheets are
+        # compared with S1 and the `_growth` sheets with S2.
+        # Two column headers are swapped in the workbooks: "aa change" holds the protein HGVS (p.Gly4Arg,
+        # or p.= for a synonymous codon replacement) and "aa_pos" holds the c. HGVS of the bases changed.
+        # The residue is read from "ref aa" ("Gly4"), which is present on the synonymous rows too.
+        # `log2_score` is the continuous score (the mean over replicates of the log2 of the wild-type-
+        # normalised, min-max-scaled fold change); the column called `score` is a categorical verdict
+        # ("likely functional", "not definitive", ...) and is not comparable.
+        # Position: pos = residue - (first residue of that region's reading frame) + 1, from
+        # ref/F06_CARD11_refs/F06_CARD11_params.tsv (aa_in_frame). Each wild-type residue is checked
+        # against the as-edited reference by translation, not by base: the reference carries that region's
+        # PAM-protection edits, so its codon bases can differ from the published "ref codon" while the
+        # amino acid must agree.
+        # Regions 4.1 and 4.2 are in the tables but are not run (their amplicon could not be closed), and
+        # region 3.5 has no samplesheet; sheets 31a and 31b are two libraries of region 3.1 and both get
+        # that region's scores.
+        import openpyxl
+        t = {r["region"]: r for r in tsv(os.path.join(sd, "ref/F06_CARD11_refs/F06_CARD11_params.tsv"))}
+        tabs = {}
+        for cond, f in (("ibrutinib", "F06-TableS1_mmc2.xlsx"), ("growth", "F06-TableS2_mmc3.xlsx")):
+            path = os.path.join(sd, "published", f)
+            if not os.path.exists(path):
+                sys.exit("run studies/F06_CARD11/published/fetch.sh first")
+            ws = openpyxl.load_workbook(path, read_only=True).worksheets[0]
+            it = ws.iter_rows(values_only=True)
+            next(it)
+            hdr = [str(h).strip() if h is not None else h for h in next(it)]
+            ix = {h: i for i, h in enumerate(hdr)}
+            by_reg = {}
+            for r in it:
+                if r[ix["gene"]] != "CARD11":
+                    continue
+                by_reg.setdefault(str(r[ix["region"]]), []).append(r)
+            tabs[cond] = (ix, by_reg)
+        sheets = sorted(f[:-4] for f in os.listdir(os.path.join(sd, "samplesheets")) if f.endswith(".csv"))
+        rows, drop = [], {"no_score": 0, "outside_frame": 0, "region_not_run": 0, "non_coding": 0}
+        for sh in sheets:
+            m = re.match(r"^F06_CARD11_(\d)(\d)[ab]?_(ibrutinib|growth)$", sh)
+            if not m:
+                sys.exit("F06: cannot read region and condition from " + sh)
+            reg, cond = "%s.%s" % (m.group(1), m.group(2)), m.group(3)
+            if reg not in t:
+                drop["region_not_run"] += 1
+                continue
+            ref = fasta(os.path.join(sd, "ref/F06_CARD11_refs", t[reg]["fasta"]))
+            rf = int(t[reg]["reading_frame"].split("-")[0])
+            res0 = int(t[reg]["aa_in_frame"].split("-")[0])
+            n_cod = (int(t[reg]["reading_frame"].split("-")[1]) - rf + 1) // 3
+            ix, by_reg = tabs[cond]
+            for r in by_reg.get(reg, []):
+                if not r[ix["ref aa"]]:
+                    # 70 rows are intronic single-nucleotide variants (aa_pos "c.8-7C>A (p.=)", no
+                    # residue, variant_SeqID_AA "NA"); the pipeline scores codons only.
+                    drop["non_coding"] += 1
+                    continue
+                mm = re.match(r"^([A-Z][a-z]{2})(\d+)$", str(r[ix["ref aa"]]).strip())
+                if not mm:
+                    sys.exit("F06 %s: cannot read residue from %r" % (sh, r[ix["ref aa"]]))
+                wt, res = AA3[mm.group(1)], int(mm.group(2))
+                chg = str(r[ix["aa change"]]).strip()
+                if chg == "p.=":
+                    mut = wt
+                else:
+                    cm = re.match(r"^p\.[A-Z][a-z]{2}\d+([A-Z][a-z]{2})$", chg)
+                    if not cm:
+                        sys.exit("F06 %s: cannot read %r" % (sh, chg))
+                    mut = AA3[cm.group(1)]
+                pos = res - res0 + 1
+                if pos < 1 or pos > n_cod:
+                    drop["outside_frame"] += 1
+                    continue
+                cod = ref[rf - 1 + 3 * (pos - 1):rf + 2 + 3 * (pos - 1)]
+                if CODE[cod] != wt:
+                    sys.exit("F06 %s residue %d: reference %s, published %s" % (sh, res, CODE[cod], wt))
+                v = r[ix["log2_score"]]
+                if v in (None, "", "NA"):
+                    drop["no_score"] += 1
+                    continue
+                rows.append((sh.replace("F06_CARD11_", ""), pos, wt, mut,
+                             "p.%s%d%s" % (wt, res, mut), "%.4f" % float(v), "NA", "NA"))
+        write(study, rows, drop)
     else:
         sys.exit("no mapping rule for " + study)

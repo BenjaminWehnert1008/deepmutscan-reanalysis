@@ -19,3 +19,22 @@
   Expect no stop-to-synonymous gap in region 3.1 or in the ibrutinib arm, so those runs will be exempt
   from the stop-based run QC and read on synonymous-centred fitness.
 - Decided before any correlation of these runs was looked at.
+
+## 2026-12-15: published mapping
+
+- `published/fetch.sh` copies the two Cell Press workbooks (Table S1 mmc2 = ibrutinib, Table S2 mmc3 =
+  DMSO, our `growth` sheets) from the shared project files. **They are not redistributable, so neither
+  they nor `comparison/published_mapped/F06_CARD11.tsv` are committed**, and they are not fetchable from
+  a cloud session either — **the F06 report has to be rendered where those files are, not on the Mac**
+  (or with `F06_TABLES_DIR` pointing at a local copy).
+- Two headers are swapped in both workbooks: **`aa change` holds the protein HGVS** (`p.Gly4Arg`, or
+  `p.=`) and **`aa_pos` holds the c. HGVS**. The residue is taken from `ref aa` (`Gly4`), which is filled
+  in on the synonymous rows too. `log2_score` is the continuous score; the column named `score` is a
+  categorical verdict and is not comparable.
+- `pos = residue − (that region's first in-frame residue) + 1`, from `F06_CARD11_params.tsv`
+  (`aa_in_frame`). Each wild-type residue is checked by **translating** the as-edited reference, not by
+  comparing bases: the reference carries that region's PAM edits, so the bases can differ from the
+  published `ref codon` while the amino acid must agree.
+- **5,363 rows mapped, 0 wild-type mismatches.** Dropped: 96 intronic SNV rows (`aa_pos` like
+  `c.8-7C>A (p.=)`, no residue), 303 rows with an empty `log2_score`, 12 rows at residue 120 — one codon
+  before region 5.1's reading frame starts — and the four 4.1/4.2 sheets, which are not run.

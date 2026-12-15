@@ -242,6 +242,38 @@ STUDIES <- list(
                    "KKA2_S2_Ami132_L2 (SRA spots_with_mates 0) and KKA2_S2_Kan18_L2 (2,995 spots) are defective in the archive; those two sheets effectively have one replicate."),
     not_compared = character(0)),
 
+  F06_CARD11 = list(
+    title = "CARD11 exons 3-5 saturation genome editing (Meitlis et al. 2020)",
+    citation = "Meitlis I, Allenspach EJ, Bauman BM, et al.; Snow AL, James RG. Multiplexed functional assessment of genetic variants in CARD11. American Journal of Human Genetics 107(6), 1029-1043 (2020).",
+    doi = "10.1016/j.ajhg.2020.10.015",
+    data = "GEO GSE152129 / SRA PRJNA638386 (paired-end; nine regions x two arms, several transfections per region)",
+    assay = "Saturation genome editing of CARD11 exons 3-5 (the CARD, LATCH and N-terminal coiled-coil domains, residues 4-146) in Jurkat cells: each region is edited with one gRNA and a saturating donor pool, then read out in two arms - unselected outgrowth, which depletes loss-of-function variants, and ibrutinib selection, which enriches gain-of-function variants.",
+    roles = "input = the region's day-2 library, output = the arm's endpoint; three transfections per region serve as replicates. No wild-type-only library exists, so the wildtype arm is not possible.",
+    published = "The paper's supplementary tables: Table S1 (mmc2) is the ibrutinib arm and Table S2 (mmc3) the DMSO arm, column log2_score. Cell Press supplementary files are not redistributable, so they are fetched by published/fetch.sh from the project's own download and never committed.",
+    published_note = "Each samplesheet is compared with its own region and arm; sheets 31a and 31b are two libraries of region 3.1 and both are compared with that region. Two column headers are swapped in the workbooks - 'aa change' holds the protein HGVS and 'aa_pos' the c. HGVS - and 'score' is a categorical verdict, so log2_score is the comparable column. pos = residue - (that region's first in-frame residue) + 1; every wild-type residue is checked by translating the as-edited reference, which carries the region's PAM edits, so its bases may differ from the published 'ref codon' while the amino acid must agree. 5,363 placements, 0 mismatches. Dropped: 96 intronic single-nucleotide rows (no residue), 303 rows with no log2_score, and 12 rows at residue 120, one codon before region 5.1's reading frame begins.",
+    unit_of = function(s) sub("^F06_CARD11_", "", s),
+    # The ibrutinib arm is positive selection for gain of function, so its stop variants are not depleted,
+    # and region 3.1 has no stop-to-synonymous gap in either arm (measured, PUBLISHED_SCORE_NORMALISATION.md;
+    # comparison/recipes.tsv records stop_rescale_safe: NO for region 3.1 and the whole ibrutinib arm).
+    qc_exempt = function(s) grepl("_ibrutinib$", s) | grepl("^31[ab]_", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("one as-edited reference per region, each carrying that region's own 2-3 synonymous PAM-protection edits (ref/F06_CARD11_refs/F06_CARD11_params.tsv)",
+                "per region, from the same table (e.g. 32-121 for region 3.1, 31-144 for region 5.1)",
+                "custom: one codon library per region, the donor pool's own targeted codons",
+                "none", "10 (default)", "shotgun"),
+      source = c("built from the authors' donor table and checked by translation (translation_check PASS for every region run); the same requirement the VHL study taught us, where a reference without its fixed edits pushes every real variant into the multi-codon class",
+                 "the region's verified frame in that table",
+                 "the targeted codons of that region's donor pool",
+                 "false_doubles would need an HDR pre-filter that does not exist, and there is no wild-type-only library",
+                 "", "")),
+    deviations = c("The authors score with a per-region, per-replicate wild-type normaliser and report log2 of the min-max-scaled fold change; deepmutscan rescales on each run's own synonymous and stop variants. Spearman per region is the fair statistic, and in the ibrutinib arm and region 3.1 the published scores are re-centred on their own synonymous median rather than rescaled on stops.",
+                   "Codons 74 and 120 cannot be scored by construction and the authors say so (their oligo table labels those slots 74/intron and 120/intron); 142 of the 144 targeted codons are scorable.",
+                   "39 of the 105 libraries these samplesheets reference span several SRA runs and must be concatenated before the pipeline sees them (samplesheets/F06_CARD11/F06_fastq_concatenation.tsv); the cluster kit's stage_reads.sh does not do this on its own."),
+    not_compared = c("regions 4.1 and 4.2 (4 samplesheets): not run, because their amplicon could not be closed from the donor table and their PAM edits are unidentified",
+                     "region 3.5: published, but no samplesheet exists for it",
+                     "the RNA-abundance arm (day-2 cDNA vs gDNA): not a fitness read-out")),
+
   X35_FKS1 = list(
     title = "Fks1 / Fks2 echinocandin-resistance hotspots (Durand et al. 2026)",
     citation = "Durand R, Torbey AG, Giguere M, Pageau A, Dube AK, Lague P, Landry CR. Mutational landscape and molecular bases of echinocandin resistance in Saccharomyces cerevisiae. GENETICS 233(1), iyag055 (2026).",
