@@ -49,3 +49,56 @@ doi 10.1093/nar/gku511. Reads: SRA study SRP042113 / BioProject PRJNA196551.
 - Two runs to watch in the QC: SRR1292930 (KKA2_S2_Ami132_L2, spots_with_mates 0 in SRA run-info) and
   SRR1292908 (KKA2_S2_Kan18_L2, 2,995 spots, effectively empty).
 - Decided before any correlation of these runs was looked at.
+
+## 2026-12-15: Blocked at FITNESS_ESTIMATION, and skipped for this round
+
+Benjamin's call, 15 Dec 2026: skip X32 for this round and record why. The pipeline fix belongs upstream
+in nf-core/deepmutscan and is not part of this re-analysis repository.
+
+Smoke run `X32_APH3II_Kan_1to1__9046868a50a8__none__20261215T081840` (34 s, status failed). Verbatim from
+`FITNESS_ESTIMATION`'s `.command.err`:
+
+```
+Found 2 input files.
+Found 2 output files.
+Error in pick_synonymous_wt_from_range(wt_fasta = "X32_APH3II_ORF.uppercase.fasta",  :
+  No fully-synonymous variants found relative to WT translation.
+Execution halted
+```
+
+Nextflow: `Process NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:FITNESS_ESTIMATION
+(X32_APH3II_Kan_1to1) terminated with an error exit status (1)`.
+
+**Why it cannot be satisfied here.** The step requires a fully-synonymous variant as its wild-type proxy.
+The designed library has exactly one codon per amino acid per position (263 positions, the wild-type codon
+plus 19 codons each encoding a different amino acid), so a different-codon-same-amino-acid variant does
+not exist by construction. The synonymous calls that do appear are sequencing error: 7.9-10.3% of
+variant-carrying reads, with a median count of 3 in the input libraries and 1 in the outputs, so none
+survive `min_counts: 10`. Stop-containing calls are 0.76-1.35% of variant reads, from the same source.
+This will block any one-codon-per-amino-acid library, not only this study.
+
+**Everything before fitness succeeded**: PREPARE_REFERENCE, DMSANALYSIS_REFERENCE_TABLES, 4x RAW_DATA_QC,
+4x MERGE_ALIGN_COUNT, 4x DMSANALYSIS_PROCESS_VARIANT_COUNTS, 4x VISUALIZATION_LIBRARY_QC. RUN_DIMSUM is
+downstream of FITNESS_ESTIMATION and never started. No fitness table was written, so no amino-acid
+variants were scored.
+
+**Measured on the full data (no subsampling), four libraries of that samplesheet:**
+
+| library | pairs | merged | variant reads (% merged) | single-codon | in-library (reads) | median count |
+|---|---:|---:|---:|---:|---:|---:|
+| input_1 | 809,486 | 361,604 (44.7%) | 46,379 (12.8%) | 92.9% | 69.0% | 3 |
+| input_2 | 848,583 | 374,856 (44.2%) | 46,677 (12.5%) | 93.3% | 72.1% | 3 |
+| output_1 | 349,723 | 180,319 (51.6%) | 28,507 (15.8%) | 94.1% | 75.4% | 1 |
+| output_2 | 246,494 | 121,809 (49.4%) | 17,873 (14.7%) | 95.1% | 79.1% | 1 |
+
+- Merge rate 44.2-51.6%, as predicted for a tagmented concatemer: the dominant non-merge reason is
+  "alignment score too low, or score drop too high" (415,962 of 447,882 failures in input_1), i.e. pairs
+  that do not overlap, not quality. Merged fragments average 201.8 nt (SD 54.7).
+- **All 263 designed positions are covered in every library.** The signal is not concentrated at the
+  reference ends: single-codon reads in the terminal windows (codons 1-20 and 245-265) carry 8.7-10.6% of
+  the signal against 77.7-91.3% in the middle, close to their share of the ORF length (output_1 is the one
+  exception at 22.3%). No SacI-junction soft-clip warnings appeared in any task log.
+- Maximum coverage is 16.5-18.3% of merged reads, so a single fragment rarely spans the whole 795 nt ORF -
+  expected for 150 nt reads.
+
+So the data are healthy and the study is countable; only the scoring step is blocked.
