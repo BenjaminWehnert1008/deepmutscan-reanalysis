@@ -160,6 +160,10 @@ def sheet_rules(study):
             if key not in refs: sys.exit("X18: no reference %s for %s" % (key, sh))
             out[sh] = {"fasta": "./ref/X18_PYL1_refs/%s.fa" % key, "reading_frame": refs[key]}
         return out
+    if study == "X52_MET":
+        # One reference and one frame for every sheet: the 1,190 nt construct, frame 122-982 (287 codons
+        # = MET 1059-1345), from the stub. The 24 sheets are two backgrounds x twelve drugs.
+        return {s: {} for s in sheets}
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}

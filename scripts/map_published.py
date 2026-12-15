@@ -173,6 +173,34 @@ for study in sys.argv[1:]:
                 rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
                              r["median_CoS"], "NA", "NA"))
         write(study, rows, drop)
+    elif study == "X52_MET":
+        # The authors' unfiltered Rosace scores, published/fetch.sh (MIT). One row per variant per drug:
+        # `key` is the drug (DMSO, Crizo, Camp, Tepo, Savo, Glu, NVP, Mere, Cabo, Gle, A458, Tiv),
+        # `position` runs 1-287 and is the pipeline's codon index directly - the authors add 1058 to it
+        # to get the MET residue (Data/Met_Inhibitor_V1.Rmd:182) and the pipeline's frame 122-982 starts
+        # at MET 1059. Verified here: all 3,246 synonymous rows' `mutation` equals the reference residue
+        # at that codon, 0 mismatches. `type` nonsense is written as mutation X.
+        #
+        # The two tables are joined to the samplesheets by the authors' own labels - met_scores to the
+        # MET_* libraries and ex14_scores to the Ex14_* libraries, the same names they used on the SRA
+        # samples. Which construct each label denotes is documented inconsistently in their repositories
+        # (Data/MET_inhibitor_DMS_replicates_corr.R:14-15 marks ex14 as "+Ex14" and met as "-Ex14", while
+        # the other repository's README crosses its own file names), but that ambiguity is about naming
+        # the construct, not about which table belongs to which library. See NOTES.md.
+        rows, drop = [], {"no_score": 0}
+        ref = fasta(os.path.join(sd, "ref/X52_MET_refs/X52_MET_construct.fa"))
+        for bg, f in (("MET", "met_scores_unfiltered.tsv"), ("Ex14", "ex14_scores_unfiltered.tsv")):
+            path = os.path.join(sd, "published", f)
+            if not os.path.exists(path): sys.exit("run studies/X52_MET/published/fetch.sh first")
+            for r in csv.DictReader(io.open(path, encoding="utf-8"), delimiter="\t"):
+                pos = int(r["position"]); wt = CODE[ref[121 + 3 * (pos - 1):124 + 3 * (pos - 1)]]
+                mut = "*" if r["mutation"] == "X" else r["mutation"]
+                if r["type"] == "synonymous":
+                    if mut != wt: sys.exit("X52 %s codon %d: reference %s, published synonymous %s" % (bg, pos, wt, mut))
+                if r["mean"] in ("", "NA"): drop["no_score"] += 1; continue
+                rows.append(("%s_%s" % (bg, r["key"]), pos, wt, mut, "%s%d%s" % (wt, pos + 1058, mut),
+                             r["mean"], "NA", "NA"))
+        write(study, rows, drop)
     elif study == "X18_PYL1":
         # MaveDB score sets (CC BY 4.0), published/fetch.sh: twelve GluePCA (binding) conditions of the
         # main (+)-ABA dose series and two abundancePCA (stability) conditions. hgvs_pro positions are

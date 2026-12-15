@@ -38,6 +38,30 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  X52_MET = list(
+    title = "MET kinase domain inhibitor resistance (Estevam et al.)",
+    citation = "Estevam GO, Linossi EM, Rao J, Macdonald CB, Ravikumar A, Chrispens KM, Capra JA, Coyote-Maestas W, Pimentel H, Collisson EA, Jura N, Fraser JS. Mapping kinase domain resistance mechanisms for the MET receptor tyrosine kinase via deep mutational scanning. bioRxiv 2024.07.16.603579.",
+    doi = "10.1101/2024.07.16.603579",
+    data = "SRA PRJNA1134928 (paired-end; two MET backgrounds x twelve conditions x three replicates, T0 and T3)",
+    assay = "Growth selection of Ba/F3 cells expressing a MET intracellular-domain variant library under eleven clinical MET inhibitors and DMSO; variants are scored by their change in frequency between day 0 and day 3 of selection.",
+    roles = "input = T0 of that background, output = T3 under that drug, three replicates; no wild-type-only library.",
+    published = "The authors' own unfiltered Rosace scores from github.com/fraser-lab/MET_kinase_Inhibitor_DMS (MIT): met_scores_unfiltered.tsv and ex14_scores_unfiltered.tsv, one row per variant per drug with mean, sd and p-values.",
+    published_note = "Each samplesheet is compared with its own background and drug. The published position runs 1-287 and is the pipeline's codon index directly: the authors add 1058 to it to get the MET residue and the pipeline's reading frame 122-982 begins at MET 1059. Checked by translation - all 3,246 synonymous rows name the reference residue at their codon.",
+    unit_of = function(s) sub("^X52_", "", sub("_T0_vs_T3", "", s)),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type / custom_codon_library", "error_correction", "min_counts", "sequencing"),
+      value = c("the 1,190 nt construct around the kinase domain (X52_MET_construct.fa)",
+                "122-982, i.e. 287 codons = MET 1059-1345",
+                "custom: X52_MET_codons.csv, 287 positions", "false_doubles (primary) and none", "10 (default)", "shotgun"),
+      source = c("built 23 Nov 2026 from the authors' construct (stub, MINED block)",
+                 "the kinase-domain window the library covers; confirmed independently by the authors' own pos + 1058",
+                 "the library's designed codons (provenance caveat in the stub)",
+                 "measured informative on this reference (stub, 23 Nov 2026); no wild-type-only library exists, so the wildtype arm is not possible",
+                 "", "")),
+    deviations = c("The authors score with Rosace (a Bayesian model over the timepoint series) and normalise each drug to DMSO; deepmutscan computes a T0-to-T3 fitness per condition and rescales on that run's own synonymous and stop variants. Spearman is therefore the fair statistic, and the DMSO arm is the one where the two definitions are closest.",
+                   "Which construct the authors' MET_ and Ex14_ labels denote is documented inconsistently in their own repositories; the join here follows their labels on both sides, which that ambiguity does not affect (NOTES.md)."),
+    not_compared = character(0)),
+
   X18_PYL1 = list(
     title = "PYL1 (+)-ABA dose-response and abundance (Lehner lab)",
     citation = "The genetic architecture of an allosteric hormone receptor. Nature Communications (2026). Score sets MaveDB urn:mavedb:00001287 to 00001300; data also at Zenodo 10.5281/ZENODO.18473908.",
