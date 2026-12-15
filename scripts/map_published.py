@@ -173,6 +173,60 @@ for study in sys.argv[1:]:
                 rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
                              r["median_CoS"], "NA", "NA"))
         write(study, rows, drop)
+    elif study == "X18_PYL1":
+        # MaveDB score sets (CC BY 4.0), published/fetch.sh: twelve GluePCA (binding) conditions of the
+        # main (+)-ABA dose series and two abundancePCA (stability) conditions. hgvs_pro positions are
+        # PYL1 residues of the authors' own target sequence (221 aa, MANSESSSS...).
+        # Unit = assay x concentration, so a unit's blocks are averaged by the report. The pipeline's
+        # codon 1 in a block's frame is the residue below: every block's translated frame was located in
+        # that target protein and each match is unique (blocks cover residues 33-78, 79-124, 125-170,
+        # 171-209; GluePCA block 5 covers 118-149 and overlaps blocks 2 and 3).
+        OFF = {"block1": 32, "block2": 78, "block3": 124, "block4": 170, "block5": 117}
+        GLUE = {"0.000uM": "00001287-a-1", "0.009uM": "00001298-a-1", "0.032uM": "00001293-a-1",
+                "0.111uM": "00001288-a-1", "0.389uM": "00001294-a-1", "1.360uM": "00001289-a-1",
+                "4.760uM": "00001295-a-1", "16.660uM": "00001290-a-1", "58.309uM": "00001296-a-1",
+                "204.082uM": "00001291-a-1", "714.286uM": "00001297-a-1", "2500uM": "00001292-a-1"}
+        APCA = {"0uM": "00001299-a-1", "250uM": "00001300-a-1"}
+        refs = {}
+        for bl, off in OFF.items():
+            f = os.path.join(sd, "ref/X18_PYL1_refs/X18_PYL1_GluePCA_%s.fa" % bl)
+            h = io.open(f).readline(); rf = re.search(r"reading_frame=(\d+)-(\d+)", h)
+            refs[bl] = (fasta(f), int(rf.group(1)), off)
+        # A unit is one samplesheet: assay x block x concentration. It is NOT pooled over blocks,
+        # because two blocks give the same residue different codon indices and a (pos, wt, mut) key could
+        # then collide between blocks within one unit.
+        # GluePCA block 5 has its own, finer dose series; only its 0 pM and 2500 uM points are also
+        # conditions of the deposited main series, so only those two are compared (NOTES.md).
+        BLOCKS = {"GluePCA": ["block1", "block2", "block3", "block4"],
+                  "abundancePCA": ["block1", "block2", "block3", "block4"]}
+        B5 = {"0.000uM": "0pM", "2500uM": "2500uM"}
+        rows, drop = [], {"no_protein": 0, "no_score": 0, "outside_every_block": 0}
+        for arm, table in (("GluePCA", GLUE), ("abundancePCA", APCA)):
+            for conc, urn in sorted(table.items()):
+                path = os.path.join(sd, "published", "urn_mavedb_%s.csv" % urn)
+                if not os.path.exists(path): sys.exit("run studies/X18_PYL1/published/fetch.sh first")
+                targets = [(bl, "%s_%s_%s" % (arm, bl, conc)) for bl in BLOCKS[arm]]
+                if arm == "GluePCA" and conc in B5:
+                    targets.append(("block5", "GluePCA_block5_%s" % B5[conc]))
+                for r in csv.DictReader(io.open(path, encoding="utf-8")):
+                    m = re.match(r"^p\.([A-Z][a-z]{2})(\d+)([A-Z][a-z]{2}|=)$", r["hgvs_pro"] or "")
+                    if not m: drop["no_protein"] += 1; continue
+                    wt, res = AA3[m.group(1)], int(m.group(2))
+                    mut = wt if m.group(3) == "=" else AA3[m.group(3)]
+                    if r["score"] in ("", "NA"): drop["no_score"] += 1; continue
+                    hit = False
+                    for bl, unit in targets:
+                        ref, rf, off = refs[bl]
+                        pos = res - off
+                        if pos < 1 or rf + 2 + 3 * (pos - 1) > len(ref): continue
+                        cod = ref[rf - 1 + 3 * (pos - 1):rf + 2 + 3 * (pos - 1)]
+                        if CODE[cod] != wt:
+                            sys.exit("X18 %s residue %d: reference %s, published %s" % (bl, res, CODE[cod], wt))
+                        rows.append((unit, pos, wt, mut, "p.%s%d%s" % (wt, res, mut), r["score"], "NA", "NA"))
+                        hit = True
+                    if not hit: drop["outside_every_block"] += 1
+        out = rows
+        write(study, out, drop)
     elif study == "X17_blaVIM2":
         # published/X17_SF2A_fitness_scores.tsv, part 2A of eLife 56707 Supplementary file 2 (CC BY 4.0;
         # published/fetch.sh re-derives it). One row per amino-acid change, `position` = VIM-2 residue

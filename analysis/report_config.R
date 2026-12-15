@@ -38,6 +38,36 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  X18_PYL1 = list(
+    title = "PYL1 (+)-ABA dose-response and abundance (Lehner lab)",
+    citation = "The genetic architecture of an allosteric hormone receptor. Nature Communications (2026). Score sets MaveDB urn:mavedb:00001287 to 00001300; data also at Zenodo 10.5281/ZENODO.18473908.",
+    doi = "10.1038/s41467-026-70341-2",
+    data = "ENA PRJEB87631 (paired-end; GluePCA five blocks x a 12-point (+)-ABA dose series, abundancePCA four blocks x two conditions)",
+    assay = "Glueable protein-fragment complementation in yeast: PYL1 variants are scored for (+)-ABA-dependent interaction with ABI1 at twelve hormone concentrations, and separately for abundance by abundancePCA at 0 and 250 uM. The ORF is mutagenised and sequenced as blocks of 39-46 codons.",
+    roles = "input = the block's pre-selection library, output = that condition's selected library, three replicates for abundancePCA and one per concentration for GluePCA.",
+    published = "MaveDB score sets 00001287-a-1 to 00001298-a-1 (the twelve GluePCA conditions) and 00001299/00001300-a-1 (abundancePCA 0 and 250 uM), all CC BY 4.0.",
+    published_note = "Protein-level scores joined per samplesheet: assay x block x concentration. The pipeline's codon 1 in a block frame is PYL1 residue 33 (block1), 79 (block2), 125 (block3), 171 (block4) or 118 (GluePCA block5); every block's translated frame was located uniquely in the authors' own 221-aa target sequence, and each published wild-type residue is re-checked against the reference codon.",
+    unit_of = function(s) {
+      u <- sub("^X18_PYL1_", "", s)
+      ok <- grepl("^GluePCA_block[1-4]_", u) | grepl("^abundancePCA_block[1-4]_", u) |
+        u %in% c("GluePCA_block5_0pM", "GluePCA_block5_2500uM")
+      ifelse(ok, u, NA_character_)
+    },
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("one reference per assay and block, built from the authors' deposited plasmids (nine files)",
+                "from each reference's FASTA header: 151-288 (blocks 1-3), 151-267 (block 4), 151-246 (GluePCA block 5)",
+                "nnk", "false_doubles (primary) and none", "10 (default)", "shotgun"),
+      source = c("github.com/lehner-lab/ABA_receptor data/GluePCA_plasmids: pMS167 (GluePCA, 7,730 bp) and pMS252 recoded (abundancePCA, 7,367 bp); each block reference is the reverse complement of a plasmid slice with ~150 nt of real construct flank, verified by translation against the block peptides",
+                 "the mutagenised block plus flank; every frame is divisible by 3 and translates to the recorded block peptide",
+                 "tiled NNK over 39-46 positions per block (the authors' design); a per-position library from their Table S1D would be tighter",
+                 "a codon-level library with one variant per clone, so the false-doubles estimator is valid",
+                 "", "")),
+    deviations = c("The authors fit a dose-response curve per variant across the twelve concentrations; this comparison takes each concentration on its own, which is the like-for-like test of the pipeline's per-condition fitness.",
+                   "GluePCA block 5 has its own, finer dose series and overlaps blocks 2 and 3; only its 0 pM and 2500 uM points are conditions of the deposited main series, so the other nineteen block-5 runs are reported but not compared.",
+                   "The abundancePCA plasmid pMS252 is recoded, which is why its own sequence is used and never the native PYL1 CDS."),
+    not_compared = c("GluePCA block 5 at every concentration except 0 pM and 2500 uM")),
+
   X17_blaVIM2 = list(
     title = "VIM-2 metallo-beta-lactamase (Chen et al. 2020)",
     citation = "Chen JZ, Fowler DM, Tokuriki N. Comprehensive exploration of the translocation, stability and substrate recognition requirements in VIM-2 metallo-beta-lactamase. eLife 9, e56707 (2020).",

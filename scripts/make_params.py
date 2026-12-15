@@ -143,6 +143,23 @@ def sheet_rules(study):
         t = {"G1": "1-117", "G2": "118-234", "G3": "235-351", "G4": "352-468", "G5": "469-585",
              "G6": "586-702", "G7": "703-804"}
         return {s: {"reading_frame": t[re.search(r"_(G\d)_", s).group(1)]} for s in sheets}
+    if study == "X18_PYL1":
+        # Nine block references built 23 Nov 2026 from the authors' own deposited plasmids
+        # (ref/X18_PYL1_refs/README.md); each FASTA header carries its reading frame. The samplesheets
+        # name the assay as GluePCA or abundancePCA and the reference files as GluePCA or aPCA.
+        import glob
+        refs = {}
+        for f in sorted(glob.glob(os.path.join(sd, "ref/X18_PYL1_refs/*.fa"))):
+            h = io.open(f).readline()
+            refs[os.path.basename(f)[:-3]] = re.search(r"reading_frame=(\d+-\d+)", h).group(1)
+        out = {}
+        for sh in sheets:
+            m = re.match(r"^X18_PYL1_(GluePCA|abundancePCA)_(block\d)_", sh)
+            if not m: sys.exit("X18: cannot read arm/block from " + sh)
+            key = "X18_PYL1_%s_%s" % ("GluePCA" if m.group(1) == "GluePCA" else "aPCA", m.group(2))
+            if key not in refs: sys.exit("X18: no reference %s for %s" % (key, sh))
+            out[sh] = {"fasta": "./ref/X18_PYL1_refs/%s.fa" % key, "reading_frame": refs[key]}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}
