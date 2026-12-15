@@ -152,5 +152,26 @@ for study in sys.argv[1:]:
                         rows.append((cell + ":" + name, pos, wt, mu, "hg38:%d%s>%s" % (gp, r["Ref"], r["Alt"]), sc, s1, s2))
                 if not hit: drop["outside_frames"] += 1
         write(study, rows, drop)
+    elif study == "X9_PjDHFR":
+        # The authors' long-form per-codon tables, one per condition (fetch.sh). `position` is the paper
+        # residue (ORF M = 1); the pipeline's codon 1 of a fragment is residue 2 / 74 / 146, so
+        # pos = position - offset. Unit = fragment x condition, matching one samplesheet each.
+        ref = fasta(os.path.join(sd, "ref/X9-ref_pAG416-GPD-PjDHFR.fa"))
+        off = {"F1": 1, "F2": 73, "F3": 145}; frame = {"F1": 28, "F2": 244, "F3": 460}
+        rows, drop = [], {"outside_fragment": 0, "no_score": 0}
+        for cond, f in (("DMSO", "total_DMSO_longform_CoS_t15.csv"), ("IC75", "total_MTX4_longform_CoS_t15.csv"),
+                        ("IC90", "total_MTX20_longform_CoS_t15.csv")):
+            path = os.path.join(sd, "published", f)
+            if not os.path.exists(path): sys.exit("run studies/X9_PjDHFR/published/fetch.sh first")
+            for r in csv.DictReader(io.open(path, encoding="utf-8")):
+                fr = r["fragment"]; pos = int(r["position"]) - off[fr]
+                if pos < 1 or 3 * pos > (643 if fr == "F3" else 460 if fr == "F2" else 244) - frame[fr] + 2:
+                    drop["outside_fragment"] += 1; continue
+                if r["median_CoS"] in ("", "NA"): drop["no_score"] += 1; continue
+                wt = CODE[ref[frame[fr] - 1 + 3 * (pos - 1):frame[fr] + 2 + 3 * (pos - 1)]]
+                if wt != r["aa_WT"]: sys.exit("X9 %s residue %s: reference %s, published %s" % (fr, r["position"], wt, r["aa_WT"]))
+                rows.append(("%s_%s" % (fr, cond), pos, wt, r["aa_mut"], "%s%s%s" % (r["aa_WT"], r["position"], r["aa_mut"]),
+                             r["median_CoS"], "NA", "NA"))
+        write(study, rows, drop)
     else:
         sys.exit("no mapping rule for " + study)

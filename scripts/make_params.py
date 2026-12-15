@@ -99,6 +99,19 @@ def sheet_rules(study):
             out[s] = {"fasta": "./ref/X47_BRCA1_refs/" + t[a]["fasta"], "reading_frame": t[a]["reading_frame"],
                       "custom_codon_library": "./ref/X47_BRCA1_refs/codon_libraries/X47_BRCA1_%s_codons.csv" % a}
         return out
+    if study == "X9_PjDHFR":
+        # stub line 13: F1 = 28-243, F2 = 244-459, F3 = 460-642 (one run per fragment, one reference)
+        t = {"F1": "28-243", "F2": "244-459", "F3": "460-642"}
+        return {s: {"reading_frame": t[re.search(r"_(F\d)_", s).group(1)]} for s in sheets}
+    if study == "X39_RAD51D":
+        # ref/X39_RAD51D_refs/X39_RAD51D_tile_frames.tsv + the per-tile NNN codon libraries built from it
+        t = {r["tile"]: r for r in tsv(os.path.join(sd, "ref/X39_RAD51D_refs/X39_RAD51D_tile_frames.tsv"))}
+        out = {}
+        for s in sheets:
+            k = "tile%02d" % int(re.search(r"_tile(\d+)$", s).group(1))
+            out[s] = {"reading_frame": t[k]["reading_frame_in_CDS_fasta"], "mutagenesis_type": "custom",
+                      "custom_codon_library": "./ref/X39_RAD51D_refs/codon_libraries/X39_RAD51D_codons_NNN_%s.csv" % k}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}
@@ -149,6 +162,9 @@ for study in sys.argv[1:]:
                 elif k == "mutscan" and len(reps) < 2 and v.lower() == "true":
                     lines.append("mutscan: false   # rule 5: one replicate in this sheet")
                 else:
+                    lines.append("%s: %s" % (k, v))
+            for k, v in ov.items():   # overrides the stub does not carry at all (e.g. a built codon library)
+                if k != "reading_frame" and k not in dict(keys):
                     lines.append("%s: %s" % (k, v))
             io.open(os.path.join(sd, "params", "%s__%s.yaml" % (sheet, arm)), "w").write("\n".join(lines) + "\n")
             n += 1

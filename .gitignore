@@ -13,3 +13,4 @@ __pycache__/
 .DS_Store
 # joins that contain third-party scores without a redistribution licence
 comparison/private/
+studies/X9_PjDHFR/published/total_*.csv

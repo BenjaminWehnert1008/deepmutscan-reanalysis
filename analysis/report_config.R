@@ -38,6 +38,30 @@ STUDIES <- list(
                    "Published day-11 scores were computed from day 5 vs day 11 like ours, but with a +1 pseudocount on frequencies; deepmutscan uses its own output pseudocount (1 count) for dropouts."),
     not_compared = character(0)),
 
+  X9_PjDHFR = list(
+    title = "PjDHFR deep mutational scan (Rouleau et al. 2024)",
+    citation = "Rouleau FD et al. Deep mutational scanning of Pneumocystis jirovecii dihydrofolate reductase reveals allosteric mechanisms of resistance. PLOS Genetics 20(4), e1011252 (2024).",
+    doi = "10.1371/journal.pgen.1011252",
+    data = "SRA PRJNA1013557 (paired-end; three fragments x three conditions x three replicates)",
+    assay = "Growth competition in yeast expressing a codon-optimised P. jirovecii DHFR from pAG416-GPD, in DMSO and under methotrexate at IC75 (4 ug/mL) and IC90 (20 ug/mL). The NNK library is sequenced as three fragments of the ORF; a variant's score is its change in frequency between time zero and the end of the competition.",
+    roles = "input = the fragment's T0 library, output = that condition's endpoint, three replicates; no wild-type-only library.",
+    published = "The authors' long-form per-codon tables (Longform_dataframes/total_{DMSO,MTX4,MTX20}_longform_CoS_t15.csv, github.com/Landrylab/Rouleau_et_al_2024 at cd3d70b): median selection coefficient over the three replicates. MTX4 = IC75 and MTX20 = IC90 (Read_processing_analysis/Read_processing_PjDHFR-DMS.py:268). The repository states no licence, so the tables are fetched, not committed (published/fetch.sh).",
+    published_note = "Codon-level scores averaged per amino-acid change. Each samplesheet is compared with its own fragment and condition. The published position is the ORF residue; the pipeline's codon 1 is residue 2 (F1), 74 (F2) or 146 (F3).",
+    unit_of = function(s) sub("^X9_PjDHFR_", "", s),
+    params = data.frame(
+      parameter = c("fasta", "reading_frame", "mutagenesis_type", "error_correction", "min_counts", "sequencing"),
+      value = c("pAG416-GPD-PjDHFR, 669 nt (24 nt + the 621 nt ORF + 24 nt)",
+                "F1 28-243, F2 244-459, F3 460-642 (one run per fragment)", "nnk",
+                "false_doubles (primary) and none", "10 (default)", "shotgun"),
+      source = c("reference built and verified 23 Nov 2026 by translation against UniProt A0EPZ9 (whole ORF = 206 aa, starts MDWQKS, ends WIRDI*)",
+                 "the three fragments of the paper's Fig. 1; verified: each translates without an internal stop and the paper's F199 lands on F3 codon 54, a Phe",
+                 "Rouleau 2024 Methods: NNK oligo mutagenesis, one codon per oligo",
+                 "a codon-level library with one variant per clone, so the false-doubles estimator is valid here (project note on its three regimes); no wild-type-only library exists, so the wildtype arm is not possible",
+                 "", "")),
+    deviations = c("The authors convert log2 fold change into a selection coefficient per generation and keep variants above a read threshold (t15); deepmutscan rescales each run on its own synonymous and stop variants. Spearman is therefore the fair statistic.",
+                   "The DMSO arm is a control for the drug arms rather than a strong selection, so its anchors are weak; the run QC flags that where it happens."),
+    not_compared = character(0)),
+
   D07_GCK = list(
     title = "GCK abundance (Gersing et al. 2024)",
     citation = "Gersing S et al. Characterizing glucokinase variant mechanisms using a multiplexed abundance assay. Genome Biology 25 (2024).",
