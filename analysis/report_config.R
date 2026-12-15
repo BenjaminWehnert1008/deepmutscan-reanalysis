@@ -133,7 +133,7 @@ STUDIES <- list(
     title = "MET kinase domain inhibitor resistance (Estevam et al.)",
     citation = "Estevam GO, Linossi EM, Rao J, Macdonald CB, Ravikumar A, Chrispens KM, Capra JA, Coyote-Maestas W, Pimentel H, Collisson EA, Jura N, Fraser JS. Mapping kinase domain resistance mechanisms for the MET receptor tyrosine kinase via deep mutational scanning. bioRxiv 2024.07.16.603579.",
     doi = "10.1101/2024.07.16.603579",
-    data = "SRA PRJNA1134928 (paired-end; two MET backgrounds x twelve conditions x three replicates, T0 and T3)",
+    data = "SRA PRJNA1136906 / SRP520508 (paired-end NovaSeq 6000; two MET backgrounds x twelve conditions x three replicates, T0 and T3)",
     assay = "Growth selection of Ba/F3 cells expressing a MET intracellular-domain variant library under eleven clinical MET inhibitors and DMSO; variants are scored by their change in frequency between day 0 and day 3 of selection.",
     roles = "input = T0 of that background, output = T3 under that drug, three replicates; no wild-type-only library.",
     published = "The authors' own unfiltered Rosace scores from github.com/fraser-lab/MET_kinase_Inhibitor_DMS (MIT): met_scores_unfiltered.tsv and ex14_scores_unfiltered.tsv, one row per variant per drug with mean, sd and p-values.",
@@ -150,7 +150,7 @@ STUDIES <- list(
                  "measured informative on this reference (stub, 23 Nov 2026); no wild-type-only library exists, so the wildtype arm is not possible",
                  "", "")),
     deviations = c("The authors score with Rosace (a Bayesian model over the timepoint series) and normalise each drug to DMSO; deepmutscan computes a T0-to-T3 fitness per condition and rescales on that run's own synonymous and stop variants. Spearman is therefore the fair statistic, and the DMSO arm is the one where the two definitions are closest.",
-                   "Which construct the authors' MET_ and Ex14_ labels denote is documented inconsistently in their own repositories; the join here follows their labels on both sides, which that ambiguity does not affect (NOTES.md)."),
+                   "Which construct the authors' MET_ and Ex14_ labels denote is documented inconsistently in their own repositories, but the deposit settles it: every run's experiment title names it, 'full-length MET kinase' on the MET_ runs and 'exon 14-skipped MET kinase' on the Ex14_ runs (checked 15 Dec 2026 on SRR29860896, SRR29860903, SRR29861112, SRR29860923, SRR29861099). The join follows their labels on both sides, as before."),
     not_compared = character(0)),
 
   X18_PYL1 = list(
