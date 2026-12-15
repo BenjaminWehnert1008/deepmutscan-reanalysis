@@ -134,6 +134,24 @@ per_sheet <- comp_all_sheets %>% group_by(sheet, arm) %>% summarise(n = n(), spe
 comp_unit <- mk_comp(fit_unit) %>% group_by(unit, pos, wt_aa, mut_aa, class, arm) %>%
   summarise(fitness = mean(fitness), pub = first(pub), pub_scaled = first(pub_scaled), .groups = "drop")
 per_unit <- stat_tab(comp_unit, unit, arm)
+# The same separation test, applied to the PUBLISHED scores of each unit: AUC of synonymous > nonsense on
+# the published values. It answers a question the pipeline's own QC cannot - whether the condition the
+# authors measured carries signal at all - and it uses the same statistic and the same 0.8 threshold as the
+# run QC above, so the two columns are read the same way. A unit below it has no reproducible structure in
+# the published table, so neither a high nor a low correlation there means anything, and it is left out of
+# the pooled figure. (Added 15 Dec 2026 after X17: at ampicillin 2 ug/mL, the permissive condition, the
+# published AUC is 0.64-0.79 in four of the seven groups - the same four runs the study's qc_exempt names -
+# while every 128 ug/mL unit is above 0.94. The authors' own amp-2 scores also rank-correlate with their own
+# amp-16 and amp-128 scores at only 0.06-0.53, so that condition is weakly selective on their side too.)
+pub_unit <- pub %>% group_by(unit) %>%
+  summarise(pub_n_syn = sum(class == "synonymous"), pub_n_stop = sum(class == "nonsense"),
+            pub_auc = if (sum(class == "synonymous") >= 3 && sum(class == "nonsense") >= 3)
+              auc(pub[class == "synonymous"], pub[class == "nonsense"]) else NA_real_, .groups = "drop") %>%
+  mutate(pub_informative = is.na(pub_auc) | pub_auc >= 0.8)
+per_unit <- per_unit %>% left_join(pub_unit %>% select(unit, pub_auc, pub_informative), by = "unit")
+INFORM <- if (ANCH) pub_unit$unit[pub_unit$pub_informative] else pub_unit$unit
+pooled_informative <- stat_tab(comp %>% filter(unit %in% INFORM), arm)
+n_flat <- length(setdiff(unique(comp$unit), INFORM))
 # Arms are compared on the variants both of them scored: an arm that drops variants (or whole runs) can
 # otherwise look better only because what it dropped was the hard part.
 common <- comp %>% group_by(unit, pos, wt_aa, mut_aa) %>% filter(n_distinct(arm) == length(ARMS)) %>% ungroup()
@@ -144,6 +162,7 @@ write_tsv(per_unit, file.path("comparison/tables", S, "agreement_per_unit.tsv"))
 write_tsv(per_sheet, file.path("comparison/tables", S, "agreement_per_sheet.tsv"))
 write_tsv(qc, file.path("comparison/tables", S, "run_qc.tsv"))
 write_tsv(pooled_common, file.path("comparison/tables", S, "agreement_pooled_shared_variants.tsv"))
+write_tsv(pooled_informative, file.path("comparison/tables", S, "agreement_pooled_informative_units.tsv"))
 write_tsv(use %>% select(sheet, arm, run_id), file.path("comparison/tables", S, "runs_used.tsv"))
 P <- function(a) pooled$spearman[pooled$arm == a]
 ```
@@ -157,7 +176,7 @@ P <- function(a) pooled$spearman[pooled$arm == a]
 **Result.** `r nrow(use)` runs (`r length(unique(use$sheet))` samplesheets x `r paste(ARM_LABEL[ARMS], collapse = " / ")`) finished.
 Against the published scores, deepmutscan's `r ARM_LABEL[PRIMARY]` arm agrees at **Spearman `r f2(P(PRIMARY))`**
 over `r pooled$n[pooled$arm == PRIMARY]` amino-acid variants (missense only: `r f2(pooled$spearman_missense[pooled$arm == PRIMARY])`)`r if (length(ARMS) > 1) paste0("; without error correction it is **", f2(P("none")), "**") else ""`.
-`r ne <- sum(qc$qc_state == "exempt"); if (ne) paste0(ne, " of ", nrow(qc), " runs are exempt from the run QC (a condition that selects for nothing cannot deplete stop variants, section 3); they are in the per-unit table and not in this number. ") else ""``r nf <- sum(qc$qc_state == "fail"); if (nf) paste0(nf, " of ", nrow(qc), " runs fail the run QC (nonsense not separated from synonymous, section 3) and are left out; with them included the ", ARM_LABEL[PRIMARY], " arm agrees at ", f2(pooled_all$spearman[pooled_all$arm == PRIMARY]), ". ") else ""``r if (any(is.finite(comp$pub_r1) & is.finite(comp$pub_r2))) paste0("For scale: the published replicates agree with each other at Spearman ", f2(sp(comp$pub_r1[comp$arm == PRIMARY], comp$pub_r2[comp$arm == PRIMARY])), " on the same variants.") else ""`
+`r if (n_flat) paste0("In ", n_flat, " of ", length(unique(comp$unit)), " comparison units the PUBLISHED scores themselves do not separate nonsense from synonymous variants (AUC under 0.8, section 4), so there is nothing there to reproduce; over the remaining units the ", ARM_LABEL[PRIMARY], " arm agrees at **", f2(pooled_informative$spearman[pooled_informative$arm == PRIMARY]), "** over ", pooled_informative$n[pooled_informative$arm == PRIMARY], " variants. ") else ""``r ne <- sum(qc$qc_state == "exempt"); if (ne) paste0(ne, " of ", nrow(qc), " runs are exempt from the run QC (a condition that selects for nothing cannot deplete stop variants, section 3); they are in the per-unit table and not in this number. ") else ""``r nf <- sum(qc$qc_state == "fail"); if (nf) paste0(nf, " of ", nrow(qc), " runs fail the run QC (nonsense not separated from synonymous, section 3) and are left out; with them included the ", ARM_LABEL[PRIMARY], " arm agrees at ", f2(pooled_all$spearman[pooled_all$arm == PRIMARY]), ". ") else ""``r if (any(is.finite(comp$pub_r1) & is.finite(comp$pub_r2))) paste0("For scale: the published replicates agree with each other at Spearman ", f2(sp(comp$pub_r1[comp$arm == PRIMARY], comp$pub_r2[comp$arm == PRIMARY])), " on the same variants.") else ""`
 </div>
 
 ## 1. Study and data
@@ -253,13 +272,18 @@ kt(per_sheet %>% mutate(arm = ARM_LABEL[arm], across(c(spearman, auc_syn_stop), 
 
 **Per comparison unit** (`r if (length(unique(comp_unit$unit)) > 1) "one row per amplicon or region; includes runs exempt from the QC" else "a single unit, same as pooled"`):
 
+`r if (ANCH && n_flat) paste0("The last column applies the run QC's own separation test to the PUBLISHED scores of that unit. Where it is bold (under 0.8), the published table itself does not separate nonsense from synonymous variants in that condition, so neither a high nor a low correlation there means anything; those ", n_flat, " units are left out of the pooled figure quoted at the top.") else ""`
+
 ```{r unittab}
 if (length(unique(comp_unit$unit)) > 1) {
   w <- per_unit %>% select(unit, arm, n, spearman, spearman_missense) %>%
-    pivot_wider(names_from = arm, values_from = c(n, spearman, spearman_missense))
-  cols <- c("unit", paste0("n_", PRIMARY), paste0("spearman_", ARMS), paste0("spearman_missense_", ARMS))
+    pivot_wider(names_from = arm, values_from = c(n, spearman, spearman_missense)) %>%
+    left_join(pub_unit %>% transmute(unit, pub = ifelse(is.na(pub_auc), "-",
+      ifelse(pub_informative, f2(pub_auc), paste0("<b>", f2(pub_auc), "</b>")))), by = "unit")
+  cols <- c("unit", paste0("n_", PRIMARY), paste0("spearman_", ARMS), paste0("spearman_missense_", ARMS), "pub")
   w <- w[, intersect(cols, names(w))] %>% mutate(across(starts_with("spearman"), f2))
-  kt(w, col.names = c("Unit", "Variants", paste0("Spearman, ", ARM_LABEL[ARMS]), paste0("Missense only, ", ARM_LABEL[ARMS])))
+  kt(w, col.names = c("Unit", "Variants", paste0("Spearman, ", ARM_LABEL[ARMS]), paste0("Missense only, ", ARM_LABEL[ARMS]),
+                      if (ANCH) "Published AUC syn > nonsense (bold = under 0.8)" else NULL))
 }
 ```
 
