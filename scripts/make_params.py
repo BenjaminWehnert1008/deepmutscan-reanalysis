@@ -180,6 +180,40 @@ def sheet_rules(study):
             h = io.open(path).readline()
             out[sh] = {"fasta": "./" + f, "reading_frame": re.search(r"reading_frame=(\d+-\d+)", h).group(1)}
         return out
+    if study == "X35_FKS1":
+        # ref/X35_FKS_refs/README.md table: one reference per locus x hotspot window, each 300 nt of
+        # native CDS + the mutagenised window + 300 nt, so every frame starts at 301. The per-window
+        # codon library (NNK at each position of the window) is wired in here, which was the open item
+        # recorded for this study. FKS1-HS3 cannot be run (README) and has no samplesheet.
+        W = {"FKS1_HS1": "301-327", "FKS1_HS2": "301-324", "FKS2_HS1": "301-324", "FKS2_HS2": "301-324",
+             "FKS1_HS3": "301-333"}
+        out = {}
+        for sh in sheets:
+            m = re.search(r"_(FKS[12]_HS\d)_", sh)
+            if not m: sys.exit("X35: cannot read locus/window from " + sh)
+            w = m.group(1)
+            out[sh] = {"fasta": "./ref/X35_FKS_refs/X35_%s_sacCer3.fa" % w, "reading_frame": W[w],
+                       "mutagenesis_type": "custom",
+                       "custom_codon_library": "./ref/X35_FKS_refs/codon_libraries/X35_%s_codons.csv" % w}
+        return out
+    if study == "F06_CARD11":
+        # ref/F06_CARD11_refs/F06_CARD11_params.tsv: one as-edited reference per SGE region, carrying
+        # that region's own PAM-protection edits, with its verified reading frame. Sheets 31a and 31b are
+        # two libraries of region 3.1. Regions 4.1 and 4.2 are NOT run: their amplicon could not be closed
+        # from the donor table and their references are still PROVISIONAL (README, "What is still open").
+        t = {r["region"]: r for r in tsv(os.path.join(sd, "ref/F06_CARD11_refs/F06_CARD11_params.tsv"))}
+        out = {}
+        for sh in sheets:
+            code = re.search(r"^F06_CARD11_(\d+)[ab]?_", sh).group(1)
+            reg = "%s.%s" % (code[0], code[1])
+            if reg.startswith("4."):
+                continue
+            r = t[reg]
+            lib = "F06_CARD11_region%s_codons.csv" % reg.replace(".", "_")
+            out[sh] = {"fasta": "./ref/F06_CARD11_refs/" + r["fasta"], "reading_frame": r["reading_frame"],
+                       "mutagenesis_type": "custom",
+                       "custom_codon_library": "./ref/F06_CARD11_refs/codon_libraries/" + lib}
+        return out
     if study == "D07_GCK":
         # stub: one reference (whole yeast-optimised ORF + attB), reading_frame 16-1410, for every tile
         return {s: {} for s in sheets}
