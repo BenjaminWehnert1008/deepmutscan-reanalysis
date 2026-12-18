@@ -8,11 +8,12 @@ re-done on the 1.1.0 release.
 | --- | --- |
 | [`STUDY_STATUS.md`](STUDY_STATUS.md) | **Start here.** All 85 screened studies, with gene names and paper links: which ran, which are ready, which cannot run and why, and the correlation with the published scores with and without error correction |
 | `study_status.tsv` | The same as a table |
-| `reports/<study>.html` | One HTML report per analysed study (current pipeline): agreement with the published scores, scatter plots, QC, with vs without error correction. Download and open in a browser |
+| `reports/<study>.html` | One HTML report per study run on the current pipeline (D07 GCK, D17 BRCA1, D20 VHL, X9 PjDHFR, X17 blaVIM-2, X25 UBE2I): agreement with the published scores per condition, scatter plots, run QC, with vs without error correction. Download and open in a browser. D09 amiE and X3 MSH2 are covered by `figures/` and the preliminary reports |
+| `figures/studies/<study>/` | The scatter plot of each report as PDF |
 | `reports/preliminary_2026-11-24_with_heatmaps/` | First comparison reports (24 Nov 2026, earlier pipeline version, commit not recorded) for D07 GCK, D09 amiE, D17 BRCA1, X3 MSH2, X25 UBE2I. These hold the **fitness heatmaps** (ours vs published) and the deepmutscan pipeline reports. Numbers here are superseded by `STUDY_STATUS.md` |
 | `reports/N01_RBM20_localisation/` | RBM20 (Fenzl 2026, FACS localisation): heatmaps, clinical ROC curves, correlation per domain |
 | `figures/` | Cross-study figures for the paper (X3 MSH2 and D09 amiE so far): fig1 fitness correlation, fig2 fitness error correlation, fig3 effect of error correction, fig4 sequencing error spectrum |
-| `tables/` | The numbers behind every figure, and per-study agreement tables |
+| `tables/` | The numbers behind every figure; `tables/<study>/` holds each report's agreement, QC and runs-used tables |
 
 ## How to read the correlations
 
