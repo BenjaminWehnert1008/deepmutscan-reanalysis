@@ -1,0 +1,7 @@
+sample,type,replicate,file1,file2
+X9_PjDHFR_F2_IC90,input,1,${READS}/SRR25930210_1.fastq.gz,${READS}/SRR25930210_2.fastq.gz
+X9_PjDHFR_F2_IC90,input,2,${READS}/SRR25930206_1.fastq.gz,${READS}/SRR25930206_2.fastq.gz
+X9_PjDHFR_F2_IC90,input,3,${READS}/SRR25930201_1.fastq.gz,${READS}/SRR25930201_2.fastq.gz
+X9_PjDHFR_F2_IC90,output,1,${READS}/SRR25930211_1.fastq.gz,${READS}/SRR25930211_2.fastq.gz
+X9_PjDHFR_F2_IC90,output,2,${READS}/SRR25930207_1.fastq.gz,${READS}/SRR25930207_2.fastq.gz
+X9_PjDHFR_F2_IC90,output,3,${READS}/SRR25930202_1.fastq.gz,${READS}/SRR25930202_2.fastq.gz
