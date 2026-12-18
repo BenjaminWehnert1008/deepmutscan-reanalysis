@@ -59,6 +59,18 @@ place_syn <- function(x) {
   }
   x
 }
+# Bases changed within the mutated codon, counted against the library's own wild type (the per-base
+# consensus, as above). The pipeline's nt_ham counts against the --fasta reference instead, so any fixed
+# difference between reference and library (an SGE fixed edit, a construct base that differs from the
+# deposited ORF) is added to every variant: D17 reads +1 and D07, X9, X17 +2 throughout, which put almost
+# every variant in the "2-3 nt" panel of section 5. (Fixed 18 Dec 2026.)
+codon_nt <- function(x) {
+  nts <- sub(",.*$", "", x$nt_seq); L <- nchar(nts[1]); ok <- nchar(nts) == L
+  m <- do.call(rbind, strsplit(nts[ok], "")); wt_nt <- apply(m, 2, function(v) names(which.max(table(v))))
+  out <- rep(NA_integer_, nrow(x))
+  out[ok] <- apply(m, 1, function(v) { d <- which(v != wt_nt); if (length(d) && length(unique((d - 1) %/% 3)) == 1) length(d) else NA_integer_ })
+  out
+}
 fit <- bind_rows(lapply(seq_len(nrow(use)), function(i) {
   f <- list.files(file.path(use$dir[i], "tables"), "^fitness_estimation\\.tsv\\.gz$", recursive = TRUE, full.names = TRUE)
   if (!length(f)) return(NULL)
@@ -67,7 +79,7 @@ fit <- bind_rows(lapply(seq_len(nrow(use)), function(i) {
   inp <- grep("^input[0-9]+$", names(x), value = TRUE); r <- grep("^rescaled_fitness_rep[0-9]+$", names(x), value = TRUE)
   raw <- grep("^raw_fitness_rep[0-9]+$", names(x), value = TRUE)
   tibble(sheet = use$sheet[i], arm = use$arm[i], wt_aa = x$wt_aa, pos = x$pos, mut_aa = x$mut_aa,
-         nt_ham = suppressWarnings(as.integer(x$nt_ham)),
+         nt_ham = codon_nt(x),
          fitness = as.numeric(x$`mean fitness`), fitness_sd = as.numeric(x$`fitness sd`),
          raw = rowMeans(sapply(raw, function(k) suppressWarnings(as.numeric(x[[k]]))), na.rm = TRUE),
          rep1 = if (length(r) >= 1) as.numeric(x[[r[1]]]) else NA_real_, rep2 = if (length(r) >= 2) as.numeric(x[[r[2]]]) else NA_real_,
@@ -343,11 +355,13 @@ ggplot(cd, aes(score, colour = class)) + geom_density(linewidth = 0.6, adjust = 
 
 ## 5. Effect of error correction
 
+A 1-nt variant differs from the wild-type codon at a single base, so one sequencing error can create it and error correction should move it most; a 2-3-nt variant needs two or three errors in the same codon, so it is almost free of sequencing error and should stay on the diagonal. Bases are counted against the library's own wild type.
+
 ```{r ec, fig.height = 4}
 if (length(ARMS) > 1) {
   e <- fit %>% filter(arm %in% c(PRIMARY, "none")) %>% select(sheet, pos, wt_aa, mut_aa, class, nt_ham, arm, fitness) %>%
     pivot_wider(names_from = arm, values_from = fitness, values_fn = mean) %>% filter(is.finite(.data[[PRIMARY]]), is.finite(none)) %>%
-    mutate(change = ifelse(nt_ham == 1, "1-nt codon changes", "2-3-nt codon changes"), class = factor(class, levels = names(CLASS_COL)))
+    filter(!is.na(nt_ham)) %>% mutate(change = ifelse(nt_ham == 1, "1-nt codon changes", "2-3-nt codon changes"), class = factor(class, levels = names(CLASS_COL)))
   ggplot(e, aes(none, .data[[PRIMARY]], colour = class)) + geom_abline(colour = INK$rule) +
     geom_point(size = 0.5, alpha = 0.4) + facet_wrap(~change) + scale_colour_manual(values = CLASS_COL) +
     (if (ANCH) coord_cartesian(xlim = c(-2.5, 1.5), ylim = c(-2.5, 1.5)) else coord_cartesian()) +
