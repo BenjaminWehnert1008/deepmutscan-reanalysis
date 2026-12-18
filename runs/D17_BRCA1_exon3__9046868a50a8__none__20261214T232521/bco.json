@@ -1,0 +1,3265 @@
+{
+    "object_id": "urn:uuid:288dd466-e718-4f99-869a-73058451da7e",
+    "spec_version": "https://w3id.org/ieee/ieee-2791-schema/2791object.json",
+    "etag": "e6c923b66dd08b88a41e2db487b96be077dd9d3ab0fcc6ef24cbf72f6e69623f",
+    "provenance_domain": {
+        "name": "nf-core/deepmutscan",
+        "version": "1.1.0dev",
+        "review": [
+            
+        ],
+        "created": "2026-12-15T00:25:32.740887581+01:00",
+        "modified": "2026-12-15T00:25:32.740887581+01:00",
+        "contributors": [
+            {
+                "name": "Benjamin Wehnert",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "wehnertbenjamin@gmail.com",
+                "contribution": [
+                    "authoredBy",
+                    "curatedBy"
+                ],
+                "orcid": "0009-0001-8012-6003"
+            },
+            {
+                "name": "Maximilian R. Stammnitz",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "maximilian.stammnitz@crg.eu",
+                "contribution": [
+                    "authoredBy",
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-1704-9199"
+            },
+            {
+                "name": "Fei Sang",
+                "affiliation": "Wellcome Sanger Institute, Hinxton, United Kingdom",
+                "email": "fs18@sanger.ac.uk",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-8746-5868"
+            },
+            {
+                "name": "J\u00falia Mir-Pedrol",
+                "affiliation": "Centre for Genomic Regulation (CRG), Barcelona, Spain",
+                "email": "julia.mir@crg.eu",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0001-6104-9260"
+            },
+            {
+                "name": "Matthias H\u00f6rtenhuber",
+                "affiliation": "SciLifeLab, Uppsala University, Uppsala, Sweden",
+                "email": "matthias.hortenhuber@scilifelab.uu.se",
+                "contribution": [
+                    "curatedBy"
+                ],
+                "orcid": "0000-0002-5599-5565"
+            }
+        ],
+        "license": ""
+    },
+    "usability_domain": [
+        
+    ],
+    "extension_domain": [
+        {
+            "extension_schema": "https://w3id.org/biocompute/extension_domain/1.1.0/scm/scm_extension.json",
+            "scm_extension": {
+                "scm_repository": "https://github.com/nf-core/deepmutscan",
+                "scm_type": "git",
+                "scm_commit": "9046868a50a8d3c4889bc6c1e641867d736eba68",
+                "scm_path": "main.nf",
+                "scm_preview": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/main.nf"
+            }
+        }
+    ],
+    "description_domain": {
+        "keywords": [
+            
+        ],
+        "xref": [
+            
+        ],
+        "platform": [
+            "Nextflow"
+        ],
+        "pipeline_steps": [
+            {
+                "step_number": 1,
+                "name": "7f2d1221b950dd46585ee6f179688b5c",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:PREPARE_REFERENCE (ref)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/D17_BRCA1x3_edited.fa"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "4cae98e07d5ffe4a52819739ba70c412",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D17_BRCA1_exon3_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "1802debaf8c84bfc622fd54ceab2771c",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D17_BRCA1_exon3_input_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "ffad13555c9e3bb9a48b83b6ef400f97",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D17_BRCA1_exon3_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "c205ae3e7e8e59a6adcd602283d10493",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D17_BRCA1_exon3_output_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 1,
+                "name": "e65b537834915fcae228e5371bdfe83f",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:RAW_DATA_QC (D17_BRCA1_exon3_wildtype_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_2.fastq.gz"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe.fastq_check.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_falco_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_falco_summary.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe.max_base_qual.tsv"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "e046861600c7b73e2615b2195ba3ee4b",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_REFERENCE_TABLES (reference tables)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/codon_libraries/D17_BRCA1x3_codons.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "9e4eebc8881b575ce99041a7e0fa723e",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D17_BRCA1_exon3_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/9e/4eebc8881b575ce99041a7e0fa723e/D17_BRCA1_exon3_input_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/9e/4eebc8881b575ce99041a7e0fa723e/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/9e/4eebc8881b575ce99041a7e0fa723e/D17_BRCA1_exon3_input_1_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "b61ca87993fd9e5b224ec61045aac768",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D17_BRCA1_exon3_input_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/1ca87993fd9e5b224ec61045aac768/D17_BRCA1_exon3_input_2_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/1ca87993fd9e5b224ec61045aac768/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/1ca87993fd9e5b224ec61045aac768/D17_BRCA1_exon3_input_2_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "293fa5ad8d9f47559e3d16814b009f3d",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D17_BRCA1_exon3_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/29/3fa5ad8d9f47559e3d16814b009f3d/D17_BRCA1_exon3_output_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/29/3fa5ad8d9f47559e3d16814b009f3d/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/29/3fa5ad8d9f47559e3d16814b009f3d/D17_BRCA1_exon3_output_1_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "c8c10cc3b598861a8ce8b8432854a885",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D17_BRCA1_exon3_output_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c8/c10cc3b598861a8ce8b8432854a885/D17_BRCA1_exon3_output_2_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c8/c10cc3b598861a8ce8b8432854a885/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c8/c10cc3b598861a8ce8b8432854a885/D17_BRCA1_exon3_output_2_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 2,
+                "name": "b94831fee68f8531fa42d238b9a04a46",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MERGE_ALIGN_COUNT (D17_BRCA1_exon3_wildtype_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_1.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_2.fastq.gz"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/bwamem3"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b9/4831fee68f8531fa42d238b9a04a46/D17_BRCA1_exon3_wildtype_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b9/4831fee68f8531fa42d238b9a04a46/variant_counts_columns.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b9/4831fee68f8531fa42d238b9a04a46/D17_BRCA1_exon3_wildtype_1_pe.vsearch_mergepairs.log"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "5974d716499b27d5379ba2574a2857ca",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D17_BRCA1_exon3_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/9e/4eebc8881b575ce99041a7e0fa723e/D17_BRCA1_exon3_input_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "fbe95e3ddb9b8e9b8acec18fb2a1b5b5",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D17_BRCA1_exon3_input_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/1ca87993fd9e5b224ec61045aac768/D17_BRCA1_exon3_input_2_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "498fda0b3f62c23e8f3c216e59946949",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D17_BRCA1_exon3_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/29/3fa5ad8d9f47559e3d16814b009f3d/D17_BRCA1_exon3_output_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "555a522acd0382a87edb1fb084cac9fd",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D17_BRCA1_exon3_output_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c8/c10cc3b598861a8ce8b8432854a885/D17_BRCA1_exon3_output_2_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 3,
+                "name": "35899012d477fdcb50337f71da29e193",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:DMSANALYSIS_PROCESS_VARIANT_COUNTS (D17_BRCA1_exon3_wildtype_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b9/4831fee68f8531fa42d238b9a04a46/D17_BRCA1_exon3_wildtype_1_pe.variant_counts.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/annotated_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "180e48fc09a78a8114b672dab2db00a3",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:FITNESS_ESTIMATION (D17_BRCA1_exon3)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/inputs/samplesheet.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_input_1_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_input_2_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_output_1_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_output_2_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_wildtype_1_pe_fitness_input.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/counts_merged.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/experimentalDesign.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/synonymous_wt.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_count_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_fitness_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "03c5ce2986a1ada4b82d0b45b197dda6",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D17_BRCA1_exon3_input_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "92270dd59f6861240fb24c6e16626741",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D17_BRCA1_exon3_input_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "b664bdbbf1ab988988ee525ba5590aad",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D17_BRCA1_exon3_output_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "4fce53dc39fb530e3f5b10354df68a44",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D17_BRCA1_exon3_output_2_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 4,
+                "name": "a12969495c66f79c358e4cc8e8600976",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_LIBRARY_QC (D17_BRCA1_exon3_wildtype_1_pe)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/library_completed_variantCounts.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/SeqDepth.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "2f9056d9f5ae0b4bab30f5b9d5019ca1",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:RUN_DIMSUM (D17_BRCA1_exon3)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/counts_merged.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/synonymous_wt.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/experimentalDesign.tsv"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/report.Rmd"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/Dumpling.png"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_fitness_intermediate.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_fitness_replicates.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_indel_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_sessionInfo.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_variant_data_merge.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_variant_data_merge.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_workspace.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_doubles.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_singles.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_singles_MaveDB.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_synonymous.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_wildtype.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/Dumpling.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__cutadapt_report_pair1.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__cutadapt_report_pair2.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__vsearch_report_paircounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/report.Rmd"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/report_settings.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/errormodel.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/mutation_stats_dicts.RData"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/normalisationmodel.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 5,
+                "name": "eceeb64c9b5fa16f008f726a1496dab7",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:CALCULATE_FITNESS:RUN_MUTSCAN (D17_BRCA1_exon3)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/counts_merged.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/synonymous_wt.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/experimentalDesign.tsv"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/fitness_estimation_mutscan_edgeR.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/fitness_estimation_mutscan_limma.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_counts_corr.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_edgeR_volcano.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_limma_volcano.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/versions.yml"
+                    }
+                ]
+            },
+            {
+                "step_number": 6,
+                "name": "c636c3f9908cb1998f0ea8b8203fa910",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:MULTIQC (deepmutscan)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/tmp/75/8f2ed988568cec7af54fe13bdc2e42/methods_description_mqc.yaml"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/tmp/6c/2bc1fdd84223baf4b562067c721ded/workflow_summary_mqc.yaml"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_fastqc_data.txt"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/multiqc_config.yml"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_data"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_plots"
+                    }
+                ]
+            },
+            {
+                "step_number": 7,
+                "name": "5cb9af70febe5ea0901939f04aacb558",
+                "description": "NFCORE_DEEPMUTSCAN:DEEPMUTSCAN:VISUALIZATION_SUMMARY_REPORT (D17_BRCA1_exon3)",
+                "input_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/7f/2d1221b950dd46585ee6f179688b5c/D17_BRCA1x3_edited.uppercase.fasta"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_filtered_by_library.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_count_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_fitness_correlation.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation.tsv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/59/74d716499b27d5379ba2574a2857ca/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/35/899012d477fdcb50337f71da29e193/variantCounts_for_heatmaps.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_counts_corr.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_edgeR_volcano.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_limma_volcano.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/counts_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/counts_per_cov_heatmap.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/logdiff_plot.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/logdiff_varying_bases.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_counts.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_counts_per_cov.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/rolling_coverage.pdf"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/03/c5ce2986a1ada4b82d0b45b197dda6/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/92/270dd59f6861240fb24c6e16626741/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/b6/64bdbbf1ab988988ee525ba5590aad/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/4f/ce53dc39fb530e3f5b10354df68a44/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/a1/2969495c66f79c358e4cc8e8600976/seqdepth_curve.csv"
+                    },
+                    {
+                        "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/summary_report/summary_report_template.html"
+                    },
+                    {
+                        "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/variant_effect_inspection_tool/3Dmol-min.js"
+                    }
+                ],
+                "output_list": [
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/5c/b9af70febe5ea0901939f04aacb558/deepmutscan_report.html"
+                    },
+                    {
+                        "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/5c/b9af70febe5ea0901939f04aacb558/versions.yml"
+                    }
+                ]
+            }
+        ]
+    },
+    "execution_domain": {
+        "script": [
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/main.nf"
+                }
+            }
+        ],
+        "script_driver": "nextflow",
+        "software_prerequisites": [
+            {
+                "name": "Nextflow",
+                "version": "26.10.7",
+                "uri": {
+                    "uri": "https://github.com/nextflow-io/nextflow/releases/tag/v26.10.7"
+                }
+            }
+        ],
+        "external_data_endpoints": [
+            
+        ],
+        "environment_variables": {
+            
+        }
+    },
+    "parametric_domain": [
+        {
+            "param": "reading_frame",
+            "value": "97-147",
+            "step": ""
+        },
+        {
+            "param": "error_correction",
+            "value": "none",
+            "step": ""
+        },
+        {
+            "param": "fasta",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/D17_BRCA1x3_edited.fa",
+            "step": "1"
+        },
+        {
+            "param": "mutagenesis_type",
+            "value": "custom",
+            "step": ""
+        },
+        {
+            "param": "custom_codon_library",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/codon_libraries/D17_BRCA1x3_codons.csv",
+            "step": "2"
+        },
+        {
+            "param": "fitness",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "min_counts",
+            "value": "10",
+            "step": ""
+        },
+        {
+            "param": "dimsum",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "mutscan",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "input",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/inputs/samplesheet.csv",
+            "step": "4"
+        },
+        {
+            "param": "outdir",
+            "value": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521",
+            "step": "6,7"
+        },
+        {
+            "param": "base_qual",
+            "value": "40",
+            "step": ""
+        },
+        {
+            "param": "min_flank",
+            "value": "2",
+            "step": ""
+        },
+        {
+            "param": "save_bam",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "sequencing",
+            "value": "shotgun",
+            "step": ""
+        },
+        {
+            "param": "flank_5prime",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "flank_3prime",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_method",
+            "value": "eb",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_prior",
+            "value": "trinucleotide_context",
+            "step": ""
+        },
+        {
+            "param": "false_doubles_pooling",
+            "value": "all",
+            "step": ""
+        },
+        {
+            "param": "max_FDdist",
+            "value": "40",
+            "step": ""
+        },
+        {
+            "param": "min_FDdist",
+            "value": "13",
+            "step": ""
+        },
+        {
+            "param": "subtract_genuine_doubles",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "skip_error_signatures",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_candidates",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_max_cosine",
+            "value": "0.5",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_bootstraps",
+            "value": "200",
+            "step": ""
+        },
+        {
+            "param": "error_signatures_genuine_doubles",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "sliding_window_size",
+            "value": "10",
+            "step": ""
+        },
+        {
+            "param": "aimed_cov",
+            "value": "100",
+            "step": ""
+        },
+        {
+            "param": "run_seqdepth",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "output_pseudocount",
+            "value": "1",
+            "step": ""
+        },
+        {
+            "param": "dimsum_error_model",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "pdb",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_config",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_title",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "multiqc_logo",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "max_multiqc_email_size",
+            "value": "25.MB",
+            "step": ""
+        },
+        {
+            "param": "multiqc_methods_description",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "publish_dir_mode",
+            "value": "copy",
+            "step": ""
+        },
+        {
+            "param": "email",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "email_on_fail",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "plaintext_email",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "monochrome_logs",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "help",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "help_full",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "show_hidden",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "version",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "pipelines_testdata_base_path",
+            "value": "https://raw.githubusercontent.com/nf-core/test-datasets/",
+            "step": ""
+        },
+        {
+            "param": "trace_report_suffix",
+            "value": "2026-12-15_00-25-28",
+            "step": ""
+        },
+        {
+            "param": "co2_location",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_name",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_description",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "custom_config_version",
+            "value": "master",
+            "step": ""
+        },
+        {
+            "param": "custom_config_base",
+            "value": "https://raw.githubusercontent.com/nf-core/configs/master",
+            "step": ""
+        },
+        {
+            "param": "config_profile_contact",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "config_profile_url",
+            "value": "null",
+            "step": ""
+        },
+        {
+            "param": "validate_params",
+            "value": "true",
+            "step": ""
+        },
+        {
+            "param": "helpFull",
+            "value": "false",
+            "step": ""
+        },
+        {
+            "param": "showHidden",
+            "value": "false",
+            "step": ""
+        }
+    ],
+    "io_domain": {
+        "input_subdomain": [
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/D17_BRCA1x3_edited.fa"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/studies/D17_BRCA1/ref/D17_BRCA1_refs/codon_libraries/D17_BRCA1x3_codons.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525829_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525830_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525831_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525833_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_1.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/reads/D17_BRCA1/SRR7525834_2.fastq.gz"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/pipeline_info/nf_core_deepmutscan_software_mqc_versions.yml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/runs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/inputs/samplesheet.csv"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/tmp/6c/2bc1fdd84223baf4b562067c721ded/workflow_summary_mqc.yaml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "file:///tmp/b.wehnert/nf_work/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/tmp/75/8f2ed988568cec7af54fe13bdc2e42/methods_description_mqc.yaml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/Dumpling.png"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/dimsum/report.Rmd"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/multiqc_config.yml"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/summary_report/summary_report_template.html"
+                }
+            },
+            {
+                "uri": {
+                    "uri": "https://github.com/nf-core/deepmutscan/tree/9046868a50a8d3c4889bc6c1e641867d736eba68/assets/variant_effect_inspection_tool/3Dmol-min.js"
+                }
+            }
+        ],
+        "output_subdomain": [
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/5c/b9af70febe5ea0901939f04aacb558/deepmutscan_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/deepmutscan_report.html"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_fitness_intermediate.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_fitness_intermediate.RData"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_fitness_replicates.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_fitness_replicates.RData"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_indel_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_indel_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_nobarcode_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_rejected_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_sessionInfo.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_sessionInfo.RData"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_variant_data_merge.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_variant_data_merge.RData"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_variant_data_merge.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_variant_data_merge.tsv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/dimsum_results_workspace.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/dimsum_results_workspace.RData"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_doubles.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/fitness_doubles.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_singles.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/fitness_singles.txt"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_singles_MaveDB.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/fitness_singles_MaveDB.csv"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_synonymous.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/fitness_synonymous.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/fitness_wildtype.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/fitness_wildtype.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/report.html"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/Dumpling.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/Dumpling.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__cutadapt_report_pair1.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__cutadapt_report_pair1.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__cutadapt_report_pair2.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__cutadapt_report_pair2.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_aa.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_count_hist_input_nt.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_all.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__diagnostics_report_scatterplotmatrix_singles_doubles.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__fastqc_report_pair1_fastqc.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__fastqc_report_pair2_fastqc.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_aamutationcounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_aamutationpercentages.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_nucmutationcounts.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__merge_report_nucmutationpercentages.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__vsearch_report_mergedlength.png"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum__vsearch_report_paircounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum__vsearch_report_paircounts.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_inputcounts.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicate_deviation_scatter.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_density_norm.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_fitness_replicates_scatter_norm.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_leaveoneout_qqplot.png"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.pdf"
+                }
+            },
+            {
+                "mediatype": "image/png",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/dimsum_stage_fitness_report_1_errormodel_repspec.png"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/report.Rmd",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/report.Rmd"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/reports/report_settings.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/reports/report_settings.RData"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/errormodel.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/tmp/errormodel.txt"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/mutation_stats_dicts.RData",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/tmp/mutation_stats_dicts.RData"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/2f/9056d9f5ae0b4bab30f5b9d5019ca1/dimsum_results/tmp/normalisationmodel.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/dimsum_results/tmp/normalisationmodel.txt"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_input_1_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/single_rep_counts/D17_BRCA1_exon3_input_1_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_input_2_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/single_rep_counts/D17_BRCA1_exon3_input_2_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_output_1_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/single_rep_counts/D17_BRCA1_exon3_output_1_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_output_2_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/single_rep_counts/D17_BRCA1_exon3_output_2_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/D17_BRCA1_exon3_wildtype_1_pe_fitness_input.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/DiMSum_results/single_rep_counts/D17_BRCA1_exon3_wildtype_1_pe_fitness_input.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/counts_merged.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/counts_merged.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/default_results/fitness_estimation.tsv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_count_correlation.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/default_results/fitness_estimation_count_correlation.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/fitness_estimation_fitness_correlation.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/default_results/fitness_estimation_fitness_correlation.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/fitness_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/default_results/fitness_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/experimentalDesign.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/experimentalDesign.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/ec/eeb64c9b5fa16f008f726a1496dab7/fitness_estimation_mutscan_edgeR.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/mutscan_results/fitness_estimation_mutscan_edgeR.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/ec/eeb64c9b5fa16f008f726a1496dab7/fitness_estimation_mutscan_limma.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/mutscan_results/fitness_estimation_mutscan_limma.tsv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_counts_corr.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/mutscan_results/mutscan_counts_corr.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_edgeR_volcano.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/mutscan_results/mutscan_edgeR_volcano.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/ec/eeb64c9b5fa16f008f726a1496dab7/mutscan_limma_volcano.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/mutscan_results/mutscan_limma_volcano.pdf"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/18/0e48fc09a78a8114b672dab2db00a3/synonymous_wt.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/fitness/synonymous_wt.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/e0/46861600c7b73e2615b2195ba3ee4b/aa_seq.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/aa_seq.txt"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/7f/2d1221b950dd46585ee6f179688b5c/bwamem3",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/bwamem3"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/9e/4eebc8881b575ce99041a7e0fa723e/D17_BRCA1_exon3_input_1_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/merged_reads/D17_BRCA1_exon3_input_1_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/b6/1ca87993fd9e5b224ec61045aac768/D17_BRCA1_exon3_input_2_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/merged_reads/D17_BRCA1_exon3_input_2_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/29/3fa5ad8d9f47559e3d16814b009f3d/D17_BRCA1_exon3_output_1_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/merged_reads/D17_BRCA1_exon3_output_1_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/c8/c10cc3b598861a8ce8b8432854a885/D17_BRCA1_exon3_output_2_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/merged_reads/D17_BRCA1_exon3_output_2_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/b9/4831fee68f8531fa42d238b9a04a46/D17_BRCA1_exon3_wildtype_1_pe.vsearch_mergepairs.log",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/merged_reads/D17_BRCA1_exon3_wildtype_1_pe.vsearch_mergepairs.log"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/e0/46861600c7b73e2615b2195ba3ee4b/possible_mutations.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/possible_mutations.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/59/74d716499b27d5379ba2574a2857ca/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_1_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/59/74d716499b27d5379ba2574a2857ca/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_1_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/59/74d716499b27d5379ba2574a2857ca/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_1_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/59/74d716499b27d5379ba2574a2857ca/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_1_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_2_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_2_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_2_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/fb/e95e3ddb9b8e9b8acec18fb2a1b5b5/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_input_2_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/49/8fda0b3f62c23e8f3c216e59946949/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_1_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/49/8fda0b3f62c23e8f3c216e59946949/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_1_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_1_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/49/8fda0b3f62c23e8f3c216e59946949/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_1_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/55/5a522acd0382a87edb1fb084cac9fd/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_2_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/55/5a522acd0382a87edb1fb084cac9fd/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_2_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_2_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/55/5a522acd0382a87edb1fb084cac9fd/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_output_2_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/35/899012d477fdcb50337f71da29e193/annotated_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_wildtype_1_pe/annotated_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/35/899012d477fdcb50337f71da29e193/library_completed_variantCounts.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_wildtype_1_pe/library_completed_variantCounts.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/35/899012d477fdcb50337f71da29e193/variantCounts_filtered_by_library.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_wildtype_1_pe/variantCounts_filtered_by_library.csv"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/35/899012d477fdcb50337f71da29e193/variantCounts_for_heatmaps.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/processed_variant_counts/D17_BRCA1_exon3_wildtype_1_pe/variantCounts_for_heatmaps.csv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/9e/4eebc8881b575ce99041a7e0fa723e/D17_BRCA1_exon3_input_1_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_input_1_pe/D17_BRCA1_exon3_input_1_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/9e/4eebc8881b575ce99041a7e0fa723e/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_input_1_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/b6/1ca87993fd9e5b224ec61045aac768/D17_BRCA1_exon3_input_2_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_input_2_pe/D17_BRCA1_exon3_input_2_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/b6/1ca87993fd9e5b224ec61045aac768/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_input_2_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/29/3fa5ad8d9f47559e3d16814b009f3d/D17_BRCA1_exon3_output_1_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_output_1_pe/D17_BRCA1_exon3_output_1_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/29/3fa5ad8d9f47559e3d16814b009f3d/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_output_1_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/c8/c10cc3b598861a8ce8b8432854a885/D17_BRCA1_exon3_output_2_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_output_2_pe/D17_BRCA1_exon3_output_2_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/c8/c10cc3b598861a8ce8b8432854a885/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_output_2_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/b9/4831fee68f8531fa42d238b9a04a46/D17_BRCA1_exon3_wildtype_1_pe.variant_counts.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_wildtype_1_pe/D17_BRCA1_exon3_wildtype_1_pe.variant_counts.tsv"
+                }
+            },
+            {
+                "mediatype": "text/tab-separated-values",
+                "uri": {
+                    "filename": "work/b9/4831fee68f8531fa42d238b9a04a46/variant_counts_columns.tsv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/intermediate_files/variant_counts/D17_BRCA1_exon3_wildtype_1_pe/variant_counts_columns.tsv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/03/c5ce2986a1ada4b82d0b45b197dda6/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_1_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/92/270dd59f6861240fb24c6e16626741/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_input_2_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/b6/64bdbbf1ab988988ee525ba5590aad/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_1_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/4f/ce53dc39fb530e3f5b10354df68a44/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_output_2_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/SeqDepth.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/SeqDepth.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/counts_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/counts_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/counts_per_cov_heatmap.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/counts_per_cov_heatmap.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/logdiff_plot.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/logdiff_plot.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/logdiff_varying_bases.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/logdiff_varying_bases.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/rolling_counts.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/rolling_counts.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/rolling_counts_per_cov.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/rolling_counts_per_cov.pdf"
+                }
+            },
+            {
+                "mediatype": "application/pdf",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/rolling_coverage.pdf",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/rolling_coverage.pdf"
+                }
+            },
+            {
+                "mediatype": "text/csv",
+                "uri": {
+                    "filename": "work/a1/2969495c66f79c358e4cc8e8600976/seqdepth_curve.csv",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/library_QC/D17_BRCA1_exon3_wildtype_1_pe/seqdepth_curve.csv"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_data",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/multiqc/multiqc_data"
+                }
+            },
+            {
+                "mediatype": "",
+                "uri": {
+                    "filename": "work/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_plots",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/multiqc/multiqc_plots"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/c6/36c3f9908cb1998f0ea8b8203fa910/multiqc_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/multiqc/multiqc_report.html"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/4c/ae98e07d5ffe4a52819739ba70c412/D17_BRCA1_exon3_input_1_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_1_pe_2_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/18/02debaf8c84bfc622fd54ceab2771c/D17_BRCA1_exon3_input_2_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_input_2_pe_2_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/ff/ad13555c9e3bb9a48b83b6ef400f97/D17_BRCA1_exon3_output_1_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_1_pe_2_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/c2/05ae3e7e8e59a6adcd602283d10493/D17_BRCA1_exon3_output_2_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_output_2_pe_2_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_1_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_1_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_1_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_1_fastqc_data.txt"
+                }
+            },
+            {
+                "mediatype": "text/html",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_falco_report.html",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_2_falco_report.html"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_falco_summary.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_2_falco_summary.txt"
+                }
+            },
+            {
+                "mediatype": "text/plain",
+                "uri": {
+                    "filename": "work/e6/5b537834915fcae228e5371bdfe83f/D17_BRCA1_exon3_wildtype_1_pe_2_fastqc_data.txt",
+                    "uri": "file:///home/b.wehnert/deepmutscan_repro/state/outputs/D17_BRCA1_exon3__9046868a50a8__none__20261214T232521/raw_data_qc/D17_BRCA1_exon3_wildtype_1_pe_2_fastqc_data.txt"
+                }
+            }
+        ]
+    },
+    "error_domain": {
+        "empirical_error": {
+            
+        },
+        "algorithmic_error": {
+            
+        }
+    }
+}
