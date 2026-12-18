@@ -15,4 +15,4 @@ Things that must be closed before the paper's runs. Each names where it was foun
 - [ ] **Author list** in `CITATION.cff` and `.zenodo.json`.
 - [ ] **D09 in figure 1.** The Figshare scores (no licence stated) are fetch-only; `analysis/error_correction_figures.R` does not join them yet.
 - [ ] **Fitness-error figure (2) reading.** It plots the pipeline's replicate SD against the distance from the published trend; confirm that is the "fitness error correlation" the supervisor means.
-- [ ] **Corrected-to-zero counts.** 56 % (D09) and 44 % (X3) of 1-nt sense codons have a corrected count of 0 in input or output (`comparison/tables/error_correction_zero_counts.tsv`); check whether false_doubles over-corrects at these depths.
+- [ ] **Corrected-to-zero counts.** 56 % (D09) and 44 % (X3) of 1-nt sense codons have a corrected count of 0 in input or output (`results/tables/error_correction_zero_counts.tsv`); check whether false_doubles over-corrects at these depths.

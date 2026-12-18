@@ -199,14 +199,14 @@ disagree <- unit_signal %>% filter(pub_informative, in_pooled, n >= MIN_N, !is.n
 # otherwise look better only because what it dropped was the hard part.
 common <- comp %>% group_by(unit, pos, wt_aa, mut_aa) %>% filter(n_distinct(arm) == length(ARMS)) %>% ungroup()
 pooled_common <- stat_tab(common, arm)
-dir.create(file.path("comparison/tables", S), recursive = TRUE, showWarnings = FALSE)
-write_tsv(pooled, file.path("comparison/tables", S, "agreement_pooled.tsv"))
-write_tsv(per_unit, file.path("comparison/tables", S, "agreement_per_unit.tsv"))
-write_tsv(per_sheet, file.path("comparison/tables", S, "agreement_per_sheet.tsv"))
-write_tsv(qc, file.path("comparison/tables", S, "run_qc.tsv"))
-write_tsv(pooled_common, file.path("comparison/tables", S, "agreement_pooled_shared_variants.tsv"))
-write_tsv(unit_signal, file.path("comparison/tables", S, "unit_signal.tsv"))
-write_tsv(use %>% select(sheet, arm, run_id), file.path("comparison/tables", S, "runs_used.tsv"))
+dir.create(file.path("results/tables", S), recursive = TRUE, showWarnings = FALSE)
+write_tsv(pooled, file.path("results/tables", S, "agreement_pooled.tsv"))
+write_tsv(per_unit, file.path("results/tables", S, "agreement_per_unit.tsv"))
+write_tsv(per_sheet, file.path("results/tables", S, "agreement_per_sheet.tsv"))
+write_tsv(qc, file.path("results/tables", S, "run_qc.tsv"))
+write_tsv(pooled_common, file.path("results/tables", S, "agreement_pooled_shared_variants.tsv"))
+write_tsv(unit_signal, file.path("results/tables", S, "unit_signal.tsv"))
+write_tsv(use %>% select(sheet, arm, run_id), file.path("results/tables", S, "runs_used.tsv"))
 P <- function(a) pooled$spearman[pooled$arm == a]
 ```
 
@@ -292,8 +292,8 @@ p <- ggplot(d, aes(pub_scaled, fitness)) +
   (if (ANCH) coord_cartesian(xlim = c(-2, 1), ylim = c(-2.2, 1.2)) else coord_cartesian()) +
   labs(x = if (ANCH) "Published score (synonymous 0, nonsense -1)" else cfg$published_axis,
        y = if (ANCH) "deepmutscan fitness" else "deepmutscan fitness (centred, not rescaled)") + theme_thesis(9)
-dir.create(file.path("figures/studies", S), recursive = TRUE, showWarnings = FALSE)
-ggsave(file.path("figures/studies", S, "agreement_scatter.pdf"), p, width = 17, height = 8.5, units = "cm")
+dir.create(file.path("results/figures/studies", S), recursive = TRUE, showWarnings = FALSE)
+ggsave(file.path("results/figures/studies", S, "agreement_scatter.pdf"), p, width = 17, height = 8.5, units = "cm")
 p
 ```
 
