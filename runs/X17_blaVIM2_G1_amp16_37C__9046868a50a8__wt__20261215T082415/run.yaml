@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "X17_blaVIM2_G1_amp16_37C__9046868a50a8__wt__20261215T082415"
+status: succeeded
+exit_code: "0"
+study: "X17_blaVIM2"
+samplesheet: "X17_blaVIM2_G1_amp16_37C.csv"
+params_file: "X17_blaVIM2_G1_amp16_37C__wt.yaml"
+arm: "wt"
+inputs_commit: "6b3ad183bcd650baa9342380f6561383ed172fd5"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "afce5c50-b76a-4ce2-9509-c44c2f3760ba"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/X17_blaVIM2_G1_amp16_37C__9046868a50a8__wt__20261215T082415/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/X17_blaVIM2_G1_amp16_37C__9046868a50a8__wt__20261215T082415 -resume"
+submitted: "2026-12-15T08:24:15Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-15T08:24:17Z"
+job_ended: "2026-12-15T08:25:37Z"
+slurm_job_id: "15899"
+host: "nightingale"
+slurm_accounting: "00:01:21|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 106281266
+zenodo: null   # filled in when the outputs are archived
