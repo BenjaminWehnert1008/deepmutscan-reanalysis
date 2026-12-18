@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+D17_BRCA1_exon17,input,1,${READS}/SRR7525871_1.fastq.gz,${READS}/SRR7525871_2.fastq.gz
+D17_BRCA1_exon17,input,2,${READS}/SRR7525874_1.fastq.gz,${READS}/SRR7525874_2.fastq.gz
+D17_BRCA1_exon17,output,1,${READS}/SRR7525870_1.fastq.gz,${READS}/SRR7525870_2.fastq.gz
+D17_BRCA1_exon17,output,2,${READS}/SRR7525873_1.fastq.gz,${READS}/SRR7525873_2.fastq.gz
+D17_BRCA1_exon17,wildtype,1,${READS}/SRR7525869_1.fastq.gz,${READS}/SRR7525869_2.fastq.gz

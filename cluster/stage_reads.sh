@@ -10,7 +10,7 @@
 set -uo pipefail
 STUDY="$1"
 R=~/deepmutscan_repro/reads; D="$R/$STUDY"; mkdir -p "$D"
-OLD=~/deepmutscan_repro/$STUDY/raw
+OLD=${OLD_RAW:-~/deepmutscan_repro/$STUDY/raw}   # OLD_RAW: a raw folder named differently from the study (X25_UBE2I, X22_OCT1)
 LOG="$D/stage.log"; : > "$LOG"
 printf 'run\tfile\tena_md5\tverified_md5\tfile_source\tmd5_source\n' > "$D/md5.tsv.tmp"
 check() { # run idx url md5 md5src
@@ -20,9 +20,25 @@ check() { # run idx url md5 md5src
   else src=""; fi
   if [[ -n "$src" ]]; then got=$(md5sum "$f" | cut -d' ' -f1); [[ "$got" == "$md5" ]] || { echo "MISMATCH existing $f ($got vs $md5), re-downloading" >> "$LOG"; rm -f "$f"; src=""; }; fi
   if [[ -z "$src" ]]; then
-    for t in 1 2 3 4; do curl -fsSL --retry 3 -o "$f.part" "https://$url" && mv "$f.part" "$f" && break; sleep $((t*10)); done
+    # -C - resumes a .part left by an interrupted transfer instead of restarting it, which matters for the
+    # multi-gigabyte NovaSeq runs: without it every timeout threw away the whole file and re-downloaded it
+    # (X52, 15 Dec 2026, ~800 MB per attempt against an ENA that was timing out mid-transfer). The speed
+    # floor aborts a stalled transfer in a minute so a retry starts instead of hanging for the full timeout,
+    # and the third attempt starts clean in case the .part itself is the problem.
+    for t in 1 2 3 4; do
+      (( t == 3 )) && rm -f "$f.part"
+      curl -fsSL --retry 3 --retry-delay 5 --speed-limit 1024 --speed-time 60 -C - -o "$f.part" "https://$url" \
+        && mv "$f.part" "$f" && break
+      sleep $((t*10))
+    done
     got=$(md5sum "$f" 2>/dev/null | cut -d' ' -f1); src=downloaded_ena
-    [[ "$got" == "$md5" ]] || { echo "FAIL $f md5 $got != $md5" >> "$LOG"; }
+    # An empty got means md5sum found no file at all - the download never finished - which reads very
+    # differently from a checksum that disagrees, so say which it is.
+    if [[ -z "$got" ]]; then
+      echo "INCOMPLETE $f - no finished download$( [[ -s "$f.part" ]] && echo " ($(stat -c %s "$f.part") bytes in $f.part, resumable)")" >> "$LOG"
+    elif [[ "$got" != "$md5" ]]; then
+      echo "FAIL $f md5 $got != $md5 - deleting, the next pass re-downloads it" >> "$LOG"; rm -f "$f"; got=""
+    fi
   fi
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$run" "${run}_${i}.fastq.gz" "$md5" "$got" "$src" "$msrc"
 }

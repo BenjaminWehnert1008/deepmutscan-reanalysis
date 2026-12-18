@@ -1,0 +1,9 @@
+study	amplicon	fasta	pos	ref_before	ref_after	frac_other_input	frac_other_wildtype	decision
+D20_VHL	VHLx1a	ref/D20_VHL_refs/D20_VHL_VHLx1a.fa	140	C	A	0.804	0.0001	missing fixed edit, patched
+D20_VHL	VHLx1b	ref/D20_VHL_refs/D20_VHL_VHLx1b.fa	72	G	C	0.693	0.003	missing fixed edit, patched (majority donor pool)
+D20_VHL	VHLx1b	ref/D20_VHL_refs/D20_VHL_VHLx1b.fa	87	C	A	0.585	0.003	missing fixed edit, patched (majority donor pool)
+D20_VHL	VHLx1c	ref/D20_VHL_refs/D20_VHL_VHLx1c.fa	142	G	C	0.755	0.048	missing fixed edit, patched
+D20_VHL	VHLx2	ref/D20_VHL_refs/D20_VHL_VHLx2.fa	116	G	C	0.970	0.0003	missing fixed edit, patched
+D20_VHL	VHLx3a	ref/D20_VHL_refs/D20_VHL_VHLx3a.fa	111	G	A	0.910	0.372	missing fixed edit, patched
+D20_VHL	VHLx3b	ref/D20_VHL_refs/D20_VHL_VHLx3b.fa	89	C	T	0.857	0.218	missing fixed edit, patched
+D20_VHL	VHLx3b	ref/D20_VHL_refs/D20_VHL_VHLx3b.fa	128	G	A	0.963	0.219	missing fixed edit, patched

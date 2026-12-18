@@ -1,0 +1,6 @@
+sample,type,replicate,file1,file2
+X17_blaVIM2_G3_amp128_37C,input,1,${READS}/SRR11092243_1.fastq.gz,${READS}/SRR11092243_2.fastq.gz
+X17_blaVIM2_G3_amp128_37C,output,1,${READS}/SRR11092318_1.fastq.gz,${READS}/SRR11092318_2.fastq.gz
+X17_blaVIM2_G3_amp128_37C,input,2,${READS}/SRR11092242_1.fastq.gz,${READS}/SRR11092242_2.fastq.gz
+X17_blaVIM2_G3_amp128_37C,output,2,${READS}/SRR11092317_1.fastq.gz,${READS}/SRR11092317_2.fastq.gz
+X17_blaVIM2_G3_amp128_37C,wildtype,1,${READS}/SRR11092330_1.fastq.gz,${READS}/SRR11092330_2.fastq.gz

@@ -1,21 +1,21 @@
 id	folder	group	status	samplesheets	final_params	params_stub_flags	paper_run
-D07	D07_GCK	1	inputs_incomplete	14	0	-	null
-D09	D09_amiE	1	params_ready	24	48	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
-D16	D16_TP53	1	inputs_incomplete	32	0	-	null
-D17	D17_BRCA1	1	inputs_incomplete	13	0	-	null
-D19	D19_BRCA2	1	inputs_incomplete	44	0	-	null
-D20	D20_VHL	1	inputs_incomplete	32	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
-F06	F06_CARD11	1	inputs_incomplete	18	0	-	null
-X17	X17_blaVIM2	1	inputs_incomplete	63	0	-	null
-X18	X18_PYL1	1	inputs_incomplete	77	0	FILL_ME on an active parameter line	null
-X22	X22_SLC22A1	1	inputs_incomplete	3	0	-	null
-X25	X25_UBE2I_SUMO1	1	inputs_incomplete	8	0	FILL_ME on an active parameter line	null
-X32	X32_APH3II	1	inputs_incomplete	32	0	-	null
-X33	X33_PALB2_exon10	1	inputs_incomplete	2	0	-	null
-X33_main	X33_PALB2_main	1	inputs_incomplete	5	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
-X35	X35_FKS1	1	inputs_incomplete	30	0	-	null
-X39	X39_RAD51D	1	inputs_incomplete	6	0	-	null
-X3	X3_MSH2	1	params_ready	21	42	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
-X47	X47_BRCA1	1	inputs_incomplete	51	0	-	null
-X52	X52_MET	1	inputs_incomplete	24	0	-	null
-X9	X9_PjDHFR	1	inputs_incomplete	9	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
+D07	D07_GCK	1	ran	14	0	-	null
+D09	D09_amiE	1	ran	24	48	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
+D16	D16_TP53	1	prepared_not_run	32	0	-	null
+D17	D17_BRCA1	1	ran	13	0	-	null
+D19	D19_BRCA2	1	prepared_not_run	44	0	-	null
+D20	D20_VHL	1	ran	32	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
+F06	F06_CARD11	1	prepared_not_run	18	0	-	null
+X17	X17_blaVIM2	1	ran	63	0	-	null
+X18	X18_PYL1	1	prepared_not_run	77	0	FILL_ME on an active parameter line	null
+X22	X22_SLC22A1	1	blocked	3	0	-	null
+X25	X25_UBE2I_SUMO1	1	ran	8	0	FILL_ME on an active parameter line	null
+X32	X32_APH3II	1	blocked	32	0	-	null
+X33	X33_PALB2_exon10	1	prepared_not_run	2	0	-	null
+X33_main	X33_PALB2_main	1	prepared_not_run	5	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
+X35	X35_FKS1	1	prepared_not_run	30	0	-	null
+X39	X39_RAD51D	1	blocked	6	0	-	null
+X3	X3_MSH2	1	ran	21	42	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null
+X47	X47_BRCA1	1	blocked	51	0	-	null
+X52	X52_MET	1	prepared_not_run	24	0	-	null
+X9	X9_PjDHFR	1	ran	9	0	sets false_doubles_codon_window, renamed to max_FDdist on dev (error at launch)	null

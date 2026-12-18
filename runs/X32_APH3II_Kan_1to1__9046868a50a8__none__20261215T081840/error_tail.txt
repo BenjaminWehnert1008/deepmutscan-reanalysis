@@ -1,0 +1,50 @@
+  1      input1                    1            0                  NA
+  2      input2                    2            0                  NA
+  3     output1                    1            1                   1
+  4     output2                    2            1                   1
+    technical_replicate                 pair1                 pair2
+  1                   1 SRR1292901_1.fastq.gz SRR1292901_2.fastq.gz
+  2                   1 SRR1293147_1.fastq.gz SRR1293147_2.fastq.gz
+  3                   1 SRR1292709_1.fastq.gz SRR1292709_2.fastq.gz
+  4                   1 SRR1292902_1.fastq.gz SRR1292902_2.fastq.gz
+
+Command error:
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-binutils_linux-64.sh:10:40: parameter expansion requires a literal
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-gcc_linux-64.sh:10:44: parameter expansion requires a literal
+  source: /opt/wave/.pixi/envs/default/etc/conda/activate.d/activate-gxx_linux-64.sh:10:44: parameter expansion requires a literal
+  Warning message:
+  package 'ggplot2' was built under R version 4.5.2 
+  Processing variant-count file...
+  Processing variant-count file...
+  Processing variant-count file...
+  Processing variant-count file...
+  Found 2 input files.
+  Found 2 output files.
+    sample_name experiment_replicate selection_id selection_replicate
+  1      input1                    1            0                  NA
+  2      input2                    2            0                  NA
+  3     output1                    1            1                   1
+  4     output2                    2            1                   1
+    technical_replicate                 pair1                 pair2
+  1                   1 SRR1292901_1.fastq.gz SRR1292901_2.fastq.gz
+  2                   1 SRR1293147_1.fastq.gz SRR1293147_2.fastq.gz
+  3                   1 SRR1292709_1.fastq.gz SRR1292709_2.fastq.gz
+  4                   1 SRR1292902_1.fastq.gz SRR1292902_2.fastq.gz
+  Error in pick_synonymous_wt_from_range(wt_fasta = "X32_APH3II_ORF.uppercase.fasta",  : 
+    No fully-synonymous variants found relative to WT translation.
+  Execution halted
+
+Work dir:
+  /tmp/b.wehnert/nf_work/X32_APH3II_Kan_1to1__9046868a50a8__none__20261215T081840/b9/c30cdbd25857858acbbe0b23335d88
+
+Container:
+  /home/b.wehnert/deepmutscan_repro/state/env/singularity/community-cr-prod.seqera.io-docker-registry-v2-blobs-sha256-e2-e2d657c330e5ac4dcc3b40ef513d377367e60c293e01003906877e40f6865d75-data.img
+
+Tip: you can replicate the issue by changing to the process work dir and entering the command `bash .command.run`[0;39m
+[33mWARN - [nf-co2footprint] 🔁 Missing trace value '%cpu' for task 19, using default: 100% for all 1 cores.[0;39m
+[33mWARN - [nf-co2footprint] No CPU model detected. Using default CPU power draw value (11.41 W).
+	🔖 To fix this warning, please refer to https://nextflow-io.github.io/nf-co2footprint/usage/faq/#cpu-model.[0;39m
+[37mINFO - [nf-co2footprint] Execution cancelled -- Finishing pending tasks before exit[0;39m
+[31mERROR - [nf-co2footprint] Pipeline failed. Please refer to troubleshooting docs for common issues: https://nf-co.re/docs/running/troubleshooting[0;39m
+[37mINFO - [nf-co2footprint] -[0;35m[nf-core/deepmutscan][0;31m Pipeline completed with errors[0m-[0;39m
+[37mINFO - [nf-co2footprint] 🌱 The workflow run used 226.01 mWh of electricity, resulting in the release of 108.48 mg of CO₂ equivalents into the atmosphere.[0;39m

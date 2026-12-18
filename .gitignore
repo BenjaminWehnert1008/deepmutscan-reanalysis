@@ -13,3 +13,15 @@ __pycache__/
 .DS_Store
 # joins that contain third-party scores without a redistribution licence
 comparison/private/
+studies/X9_PjDHFR/published/total_*.csv
+studies/X32_APH3II/published/aadiff/
+# Mapped published scores derived from sources this repository may not redistribute:
+# X9 PjDHFR (Landrylab tables carry no licence) and X32 APH(3')-II (NAR gku511, CC BY-NC 3.0).
+# Rebuild with studies/<id>/published/fetch.sh then scripts/map_published.py <id>.
+comparison/published_mapped/X9_PjDHFR.tsv
+comparison/published_mapped/X32_APH3II.tsv
+studies/X17_blaVIM2/published/elife-56707-supp2-v2.xlsx
+studies/X35_FKS1/published/*_refined_classification.csv
+comparison/published_mapped/X35_FKS1.tsv
+studies/F06_CARD11/published/F06-TableS*.xlsx
+comparison/published_mapped/F06_CARD11.tsv

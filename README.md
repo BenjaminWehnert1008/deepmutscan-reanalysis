@@ -13,6 +13,7 @@ published ones.
 | Path | What it holds | Who writes it |
 | --- | --- | --- |
 | `pipeline.lock.yaml` | The one pipeline pin (tag, commit, Nextflow, nf-prov, container digests) | By hand, reviewed |
+| `STUDY_STATUS.md` | All 85 screened studies: ran / runnable / blocked / incompatible, and Spearman vs published with and without error correction (`results/study_status.tsv`) | By hand |
 | `studies.tsv` | One row per study: status, sheet count, final params, the run the paper uses | By hand / scripts |
 | `studies/<study>/` | `study.yaml`, `samplesheets/`, `params/`, `ref/`, `provenance.yaml`, `NOTES.md` | By hand / scripts |
 | `runs/<run ID>/` | One immutable record per executed run, success or failure | `cluster/capture_run.sh` only |

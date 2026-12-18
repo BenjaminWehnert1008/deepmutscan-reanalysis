@@ -1,0 +1,25 @@
+# Written by cluster/capture_run.sh. Do not edit; a correction is a new run.
+run_id: "D07_GCK_tile08__9046868a50a8__wt__20261214T234046"
+status: succeeded
+exit_code: "0"
+study: "D07_GCK"
+samplesheet: "D07_GCK_tile08.csv"
+params_file: "D07_GCK_tile08__wt.yaml"
+arm: "wt"
+inputs_commit: "d9986a99ad2a1c380e5c0743fcc66f2af67192b5"
+pipeline:
+  repo: "nf-core/deepmutscan"
+  requested_revision: "9046868a50a8d3c4889bc6c1e641867d736eba68"
+  resolved_commit: "9046868a50"
+nextflow_version: "26.10.7"
+nextflow_session: "25f8bc6f-9740-456a-89e9-2d14f8fb96f5"
+command: "nextflow run nf-core/deepmutscan -r 9046868a50a8d3c4889bc6c1e641867d736eba68 -profile singularity -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/nightingale.config -c /home/b.wehnert/deepmutscan_repro/deepmutscan-reanalysis/cluster/provenance.config -params-file ${STATE_DIR}/runs/D07_GCK_tile08__9046868a50a8__wt__20261214T234046/inputs/params.yaml -work-dir /tmp/b.wehnert/nf_work/D07_GCK_tile08__9046868a50a8__wt__20261214T234046 -resume"
+submitted: "2026-12-14T23:40:46Z"
+submitted_by: "b.wehnert"
+job_started: "2026-12-14T23:40:49Z"
+job_ended: "2026-12-14T23:42:45Z"
+slurm_job_id: "15790"
+host: "nightingale"
+slurm_accounting: "00:01:56|00:00:00||8"   # Elapsed|TotalCPU|MaxRSS|AllocCPUS, read inside the job: TotalCPU and MaxRSS are not final yet (per-task use is in execution_trace.txt)
+outdir_bytes: 92591912
+zenodo: null   # filled in when the outputs are archived
