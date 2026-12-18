@@ -4,8 +4,8 @@
 #
 #    Rscript analysis/error_correction_figures.R          (from the repository root)
 #
-#  Figures (PDF, house style from analysis/thesis_figures.R) go to figures/, the
-#  numbers behind them to comparison/tables/.
+#  Figures (PDF, house style from analysis/thesis_figures.R) go to results/figures/, the
+#  numbers behind them to results/tables/.
 #
 #  1. fitness_correlation        pipeline vs published fitness, error correction on and off
 #  2. fitness_error_correlation  does the pipeline's replicate SD track its disagreement
@@ -21,7 +21,7 @@
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(readr); library(ggplot2) })
 source("analysis/thesis_figures.R")
 
-dir.create("comparison/tables", showWarnings = FALSE, recursive = TRUE)
+dir.create("results/tables", showWarnings = FALSE, recursive = TRUE)
 ARM_LAB <- c(fd = "false_doubles correction", none = "no correction")
 ARM_COL <- c(fd = PAL_CAT[1], none = PAL_CAT[2])
 
@@ -44,7 +44,7 @@ use <- runs %>% filter(status == "succeeded", arm %in% c("fd", "none", "fd-dimsu
                        study %in% c("D09_amiE", "X3_MSH2")) %>%
   mutate(primary = arm %in% c("fd", "none"), run_arm = arm, arm = sub("-dimsumnoerr$", "", arm)) %>%
   arrange(desc(primary), desc(ended)) %>% group_by(sheet, arm) %>% slice(1) %>% ungroup()
-write_tsv(use %>% select(study, sheet, arm, run_arm, run_id), "comparison/tables/runs_used_error_correction_figures.tsv")
+write_tsv(use %>% select(study, sheet, arm, run_arm, run_id), "results/tables/runs_used_error_correction_figures.tsv")
 message(nrow(use), " runs used")
 
 tbl <- function(dir, pattern) {
@@ -83,7 +83,7 @@ x3 <- fit %>% filter(study == "X3_MSH2", !is.na(fitness)) %>%
   mutate(published = -(lof - neutral_mode))
 stopifnot(all(x3$wt_aa == x3$wt_aa_pub))   # the join landed on the right residues
 write_tsv(x3 %>% select(tile, residue, wt_aa, mut_aa, arm, fitness, fitness_sd, lof, published),
-          "comparison/tables/X3_MSH2_joined_published.tsv")
+          "results/tables/X3_MSH2_joined_published.tsv")
 
 rho <- function(a, b) suppressWarnings(cor(a, b, method = "spearman", use = "complete.obs"))
 boot_ci <- function(a, b, R = 1000) {
@@ -97,8 +97,8 @@ pooled <- x3 %>% group_by(arm) %>%
   summarise(n = n(), rho = rho(fitness, published),
             lo = boot_ci(fitness, published)[1], hi = boot_ci(fitness, published)[2],
             median_tile_rho = median(per_tile$rho[per_tile$arm == first(arm)]), .groups = "drop")
-write_tsv(per_tile, "comparison/tables/X3_MSH2_spearman_per_tile.tsv")
-write_tsv(pooled,   "comparison/tables/X3_MSH2_spearman_pooled.tsv")
+write_tsv(per_tile, "results/tables/X3_MSH2_spearman_per_tile.tsv")
+write_tsv(pooled,   "results/tables/X3_MSH2_spearman_pooled.tsv")
 
 lab1 <- pooled %>% mutate(label = sprintf("Spearman %.2f [%.2f, %.2f]\nmedian per tile %.2f\nn = %d",
                                           rho, lo, hi, median_tile_rho, n))
@@ -117,8 +117,8 @@ p1b <- ggplot(per_tile %>% select(arm, tile, rho) %>% pivot_wider(names_from = a
   scale_fill_manual(values = ARM_COL, labels = ARM_LAB, name = NULL) +
   geom_hline(yintercept = 0, colour = INK$muted, linewidth = 0.3) +
   labs(x = "MSH2 tile", y = "Spearman vs published") + theme_thesis() + theme(legend.position = "top")
-save_pdf(p1a, "figures/fig1a_fitness_correlation_X3_MSH2", width = 16, height = 8)
-save_pdf(p1b, "figures/fig1b_fitness_correlation_per_tile_X3_MSH2", width = 16, height = 7)
+save_pdf(p1a, "results/figures/fig1a_fitness_correlation_X3_MSH2", width = 16, height = 8)
+save_pdf(p1b, "results/figures/fig1b_fitness_correlation_per_tile_X3_MSH2", width = 16, height = 7)
 
 # ---- 1c. D09 amiE vs published (Figshare 10.6084/m9.figshare.3505901.v2) -------------
 # No licence is stated for these files, so they are fetch-only (studies/D09_amiE/published/
@@ -151,7 +151,7 @@ if (all(file.exists(d09_paths))) {
     summarise(n = n(), rho = rho(fitness, published), lo = boot_ci(fitness, published)[1],
               hi = boot_ci(fitness, published)[2], .groups = "drop") %>%
     mutate(substrate = d09_files[substrate])
-  write_tsv(st09, "comparison/tables/D09_amiE_spearman_per_substrate.tsv")
+  write_tsv(st09, "results/tables/D09_amiE_spearman_per_substrate.tsv")
   lab09 <- st09 %>% mutate(label = sprintf("Spearman %.2f [%.2f, %.2f]\nn = %d", rho, lo, hi, n))
   p1c <- ggplot(d09 %>% mutate(substrate = d09_files[substrate]), aes(published, fitness)) +
     geom_point(size = 0.4, alpha = 0.3, colour = INK$secondary, stroke = 0) +
@@ -160,7 +160,7 @@ if (all(file.exists(d09_paths))) {
     facet_grid(arm ~ substrate, labeller = labeller(arm = ARM_LAB)) +
     labs(x = "Published normalised fitness (zeta)", y = "deepmutscan fitness (rescaled, mean of 2 sheets)") +
     theme_thesis()
-  save_pdf(p1c, "figures/fig1c_fitness_correlation_D09_amiE", width = 17, height = 11)
+  save_pdf(p1c, "results/figures/fig1c_fitness_correlation_D09_amiE", width = 17, height = 11)
 } else message("D09 published files not present: run studies/D09_amiE/published/fetch.sh for figure 1c")
 
 # ---- 2. fitness error correlation ------------------------------------------------
@@ -173,7 +173,7 @@ x3r <- x3 %>% filter(!is.na(fitness_sd)) %>% group_by(arm, tile) %>%
 lab2 <- x3r %>% group_by(arm) %>%
   summarise(label = sprintf("Spearman %.2f\nn = %d", rho(fitness_sd, resid), n()), .groups = "drop")
 write_tsv(x3r %>% group_by(arm) %>% summarise(n = n(), rho_sd_vs_absresid = rho(fitness_sd, resid)),
-          "comparison/tables/X3_MSH2_fitness_error_correlation.tsv")
+          "results/tables/X3_MSH2_fitness_error_correlation.tsv")
 p2 <- ggplot(x3r, aes(fitness_sd, resid)) +
   geom_point(size = 0.35, alpha = 0.25, colour = INK$secondary, stroke = 0) +
   geom_smooth(method = "loess", se = FALSE, linewidth = 0.5, colour = PAL_CAT[1], formula = y ~ x) +
@@ -182,7 +182,7 @@ p2 <- ggplot(x3r, aes(fitness_sd, resid)) +
   facet_wrap(~arm, labeller = as_labeller(ARM_LAB)) +
   labs(x = "Fitness SD across 3 replicates (log)", y = "|deviation from published trend| (log)") +
   theme_thesis()
-save_pdf(p2, "figures/fig2_fitness_error_correlation_X3_MSH2", width = 16, height = 8)
+save_pdf(p2, "results/figures/fig2_fitness_error_correlation_X3_MSH2", width = 16, height = 8)
 
 # ---- 3. impact of error correction, codon level, same reads -----------------------
 # Per sheet and replicate: f = counts / coverage in input and output; codon enrichment =
@@ -215,13 +215,13 @@ cod_w <- cod %>%
 shift <- cod_w %>% group_by(study, nt_class, stop) %>%
   summarise(n = n(), median_shift = median(fit_corr - fit_raw),
             frac_changed = mean(abs(fit_corr - fit_raw) > 0.1), .groups = "drop")
-write_tsv(shift, "comparison/tables/error_correction_impact_codon_level.tsv")
+write_tsv(shift, "results/tables/error_correction_impact_codon_level.tsv")
 CAT_LEV <- c("2-3 nt", "1 nt, sense", "1 nt, stop")
 cod_w <- cod_w %>% mutate(cat = factor(case_when(nt_class == "2-3 nt" ~ "2-3 nt",
                                                  stop == "stop" ~ "1 nt, stop", TRUE ~ "1 nt, sense"), CAT_LEV),
                           zero_corr = corr_input == 0 | corr_output == 0)
 write_tsv(cod_w %>% group_by(study, cat) %>% summarise(n = n(), corrected_to_zero = mean(zero_corr), .groups = "drop"),
-          "comparison/tables/error_correction_zero_counts.tsv")
+          "results/tables/error_correction_zero_counts.tsv")
 CAT_COL <- setNames(PAL_3[c(1, 3, 2)], CAT_LEV)   # PAL_3 is all-pairs safe for three series
 p3 <- ggplot(cod_w %>% arrange(cat), aes(fit_raw, fit_corr, colour = cat)) +
   geom_abline(slope = 1, intercept = 0, colour = INK$rule, linewidth = 0.4) +
@@ -233,7 +233,7 @@ p3 <- ggplot(cod_w %>% arrange(cat), aes(fit_raw, fit_corr, colour = cat)) +
        y = "From corrected counts") +
   theme_thesis() + theme(legend.position = "top") +
   guides(colour = guide_legend(override.aes = list(size = 2, alpha = 1)))
-save_pdf(p3, "figures/fig3_error_correction_impact", width = 17, height = 9.5)
+save_pdf(p3, "results/figures/fig3_error_correction_impact", width = 17, height = 9.5)
 
 # ---- 4. error spectrum ------------------------------------------------------------
 # (a) per pool (= samplesheet), mean estimated error rate e per substitution class, from
@@ -247,7 +247,7 @@ rates <- bind_rows(lapply(seq_len(nrow(fd)), function(i) {
 }))
 cls <- rates %>% filter(type %in% CLASSES) %>% group_by(study, sheet, type) %>%
   summarise(rate = mean(e, na.rm = TRUE), .groups = "drop")
-write_tsv(cls, "comparison/tables/error_rate_by_class.tsv")
+write_tsv(cls, "results/tables/error_rate_by_class.tsv")
 p4a <- ggplot(cls, aes(type, rate, colour = type)) +
   geom_point(size = 0.9, alpha = 0.7, position = position_jitter(width = 0.15, seed = 1)) +
   stat_summary(fun = median, fun.min = median, fun.max = median, geom = "crossbar",
@@ -255,7 +255,7 @@ p4a <- ggplot(cls, aes(type, rate, colour = type)) +
   scale_colour_manual(values = setNames(PAL_CAT[1:6], CLASSES), guide = "none") +
   scale_y_log10(labels = scales::label_log()) + facet_wrap(~study) +
   labs(x = NULL, y = "Error rate per base") + theme_thesis()
-save_pdf(p4a, "figures/fig4a_error_rate_by_class", width = 16, height = 7)
+save_pdf(p4a, "results/figures/fig4a_error_rate_by_class", width = 16, height = 7)
 
 spec <- bind_rows(lapply(seq_len(nrow(fd)), function(i) {
   f <- tbl(fd$dir[i], "^error_spectra\\.csv\\.gz$"); if (!length(f)) return(NULL)
@@ -266,7 +266,7 @@ spec96 <- spec %>% group_by(study, channel) %>% summarise(value = mean(fdm_obser
   mutate(type = sub("^.\\[(.>.)\\].$", "\\1", channel),
          context = sub("^(.)\\[.>.\\](.)$", "\\1-\\2", channel)) %>%
   arrange(factor(type, CLASSES), context) %>% mutate(channel = factor(channel, unique(channel)))
-write_tsv(spec96, "comparison/tables/error_spectrum_96.tsv")
+write_tsv(spec96, "results/tables/error_spectrum_96.tsv")
 p4b <- ggplot(spec96, aes(channel, value, fill = type)) + geom_col(width = 0.8) +
   scale_fill_manual(values = setNames(PAL_CAT[1:6], CLASSES), name = NULL) +
   facet_grid(study ~ type, scales = "free_x", space = "free_x") +
@@ -274,5 +274,5 @@ p4b <- ggplot(spec96, aes(channel, value, fill = type)) + geom_col(width = 0.8) 
   labs(x = "Trinucleotide context (5'\u00b73')", y = "False-double spectrum (share)") +
   theme_thesis() + theme(axis.text.x = element_text(angle = 90, vjust = 0.5, size = 4.2),
                          legend.position = "none")
-save_pdf(p4b, "figures/fig4b_error_spectrum_96", width = 24, height = 10)
+save_pdf(p4b, "results/figures/fig4b_error_spectrum_96", width = 24, height = 10)
 message("done")
