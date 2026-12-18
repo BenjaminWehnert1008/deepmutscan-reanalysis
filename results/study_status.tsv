@@ -1,0 +1,87 @@
+id	target	status	detail	correction_method	rho_with_correction	rho_without_correction	rho_all_runs_with_without	n_runs	run_record	group
+X17	blaVIM-2 (E. coli, beta-lactams)	ran	62 units; 2 runs failed (G7_amp128_25C, DiMSum error model)	wt	0.950	0.967	0.843 / 0.863	124/126	runs/20261215T134744	1
+X9	PjDHFR (yeast, methotrexate)	ran	DiMSum error model off for this study	fd	0.960	0.946	0.923 / 0.911	18/18	runs/20261215T081640	1
+D20	VHL (HAP1 SGE)	ran	3 conditions, each vs its own published column; 2 runs failed (DiMSum)	wt	0.890	0.899	0.772 / 0.784	50/52	runs/20261215T000754	1
+X25	UBE2I (yeast complementation)	ran	UBE2I only; SUMO1 held back (no flank)	wt	0.896	0.835	same	10/10	runs/20261215T000754	1
+D17	BRCA1 (HAP1 SGE)	ran		wt	0.883	0.875	same	26/26	runs/20261215T000754	1
+D07	GCK abundance (yeast)	ran		wt	0.882	0.855	same	28/28	runs/20261215T000754	1
+D09	amiE (E. coli)	ran	per substrate ACT/IB/PRO; no pooled figure	fd	0.71 / 0.91 / 0.68	0.94 / 0.95 / 0.89	same	48/48	runs/20261214T002632	1
+X3	MSH2 (HAP1, 6-TG)	ran	pooled over unstitched tiles; median per-tile rho 0.71 in both arms is the fairer figure	fd	0.640	0.460	same	42/42	runs/20261214T012956	1
+X18	PYL1 (yeast)	runnable	inputs, published scores and report config committed; not yet launched	wt				0/154		1
+X52	MET kinase domain (Ba/F3)	runnable	prepared; accession corrected to PRJNA1136906	fd				0/48		1
+X33_main	PALB2 main screens (mES)	runnable	prepared	-				0/5		1
+X33	PALB2 exon 10 (SGE)	runnable	prepared	-				0/2		1
+X35	FKS1/FKS2 (yeast, echinocandin)	runnable	prepared; 18 of 30 sheets have published scores to compare	-				0/60		1
+D19	BRCA2 DBD (HAP1 SGE)	runnable	prepared (MaveDB 00001225-a-1)	-				0/44		1
+D16	TP53 DBD (H1299)	runnable	prepared (MaveDB 00000059-a-1)	-				0/32		1
+F06	CARD11 (TMD8)	runnable	14 of 18 sheets; regions 4.1/4.2 need ~100 nt of GRCh38 chr7	-				0/14		1
+X32	APH(3')-II (E. coli)	blocked	pipeline refuses a library with no synonymous variant (fix belongs upstream); counts are fine	-						1
+X39	RAD51D (U2OS)	blocked	waits on the paper's Supplementary Data 3	-						1
+X47	BRCA1 coding + non-coding (SGE)	blocked	sample roles unclear; HAP1 shows no selection in HDR reads; smoke run only	-						1
+X22	SLC22A1/OCT1 (HEK293T)	blocked	cytotoxicity timepoints unstated, reverse selection	-						1
+D18	BAP1 (HAP1 SGE)	excluded	single-end reads; Benni 23 Nov: out until the pipeline supports it	-						1
+F01	GPR161	incompatible_facs	needs FACS sorted-bin support (pipeline v2)							2a
+F02	KCNJ2 / Kir2.1	incompatible_facs	needs FACS sorted-bin support (pipeline v2)							2a
+X42	MUTYH	incompatible_facs	needs FACS sorted-bin support (pipeline v2)							2a
+X53	GPR68 / OGR1	incompatible_facs	needs FACS sorted-bin support (pipeline v2)							2a
+X4	KRAS 4B	incompatible_multimutant	designed multi-mutant library (deferred)							2b
+N02	KRAS 4B (same reads as X4)	incompatible_multimutant	designed multi-mutant library (deferred)							2b
+D02	GRB2-SH3 + PSD95-PDZ3	incompatible_multimutant	designed multi-mutant library (deferred)							2b
+D03	TARDBP / TDP-43 (PRD)	incompatible_multimutant	designed multi-mutant library (deferred)							2b
+X34	GB1	incompatible_multimutant	designed multi-mutant library (deferred)							2b
+D08	GCK (activity)	parts_missing	the authors' tileseqMave parameter sheet (or an Addgene login for #14316)							3
+D01	aPCA domainome (pooled, many domains)	parts_missing	per-domain nucleotide ORFs (rebuildable) or the Lehner DiMSum config							3
+D15	TP53 (full ORF, ASMv1.0)	parts_missing	Addgene login (#158579 pMT_025 flanks)							3
+D21	RAD51C	parts_missing	the ENA accession the paper promised but never named							3
+D22	BRCA2 (mESC)	parts_missing	the amplicon reference / sequenced construct							3
+F03	FKRP + LARGE1 (SMuRF)	parts_missing	Addgene #205150 / #205151 flanks							3
+F04	ACE2	parts_missing	Addgene #141185 (pCEP4-myc-ACE2) flanks							3
+N01	RBM20	parts_missing	the whole RBM20 bundle: methods, oligo table, construct, FASTQs							3
+N03	RNU4-2	parts_missing	a per-study step, not a file							3
+X1	RBM20 (ICS)	parts_missing	the RBM20 bundle (same as N01)							3
+X5	APP / Abeta42	parts_missing	the 126 nt Abeta42 coding sequence as cloned							3
+X7	ccdB	parts_missing	the index key for SRR17982061							3
+X8	FOS / JUN	parts_missing	a per-study step, not a file							3
+X10	C. albicans ERG11	parts_missing	a per-study step, not a file							3
+X14	IAPP / amylin	parts_missing	the --fasta flanks around the settled 111 nt ORF							3
+X15	BARD1	parts_missing	confirmation that the raw reads exist (no accession anywhere)							3
+X19	YAP1	parts_missing	the reading frame of the 25-codon window							3
+X21	fabZ + lpxC + murA	parts_missing	Supplementary Data 1 and 2 (MOESM4/MOESM5)							3
+X27	MYH7	parts_missing	a per-study step, not a file							3
+X28	PTEN	parts_missing	the sequenced construct for any quadrant							3
+X36	dfrB1	parts_missing	two decisions: which paper is the record, and sign-off on the reconstructed reference							3
+X38	PTPN11 / SHP2 (full length)	parts_missing	tile nucleotide sequences, the oligo-pool variant list and per-tile primers							3
+X40	EGFR L858R kinase domain	parts_missing	the sequenced construct							3
+X44	CALM1 + CALM2 + CALM3 + TPK1	parts_missing	pHYCDest flanks for CALM1 and TPK1, or sign-off on the transplant							3
+X45	NPC1	parts_missing	a per-study step, not a file							3
+X50	FDX1	parts_missing	Addgene login (#158579 pMT_025 flanks) - same one as D15							3
+X56	RAD51D + XRCC2	parts_missing	IGVF portal sign-in for IGVFDS8628CRZA and IGVFDS2228GRCP							3
+X57	anti-fluorescein scFv	parts_missing	a per-study step, not a file							3
+D04	MTHFR	not_usable	scores on MaveDB only; "SRA" does not occur in the full text							4
+D05	HMBS	not_usable	scores on MaveDB only (quoted availability statement)							4
+D06	CBS	not_usable	raw COUNTS on MaveDB, not raw reads							4
+D10	SRC (CD scan)	not_usable	CD scan read-out is barcodes							4
+D11	SRC	not_usable	barcodes only							4
+D24	HRAS	not_usable	no raw reads anywhere; 48 FASTQ pairs would be needed							4
+F05	CXCR4 + CCR5	not_usable	three overlapping ~800 bp fragments read at 2x250: the mates cannot reach each other							4
+X2	RBM20 CRISPR-KO screen	not_usable	a genome-wide pooled CRISPR-KO screen, not a DMS							4
+X6	DDX3X	not_usable	no paired-end reads for the selection experiment							4
+X11	CHEK2	not_usable	nothing deposited: "All relevant data are within the paper and its Supplementary"							4
+X12	LDLR	not_usable	a 25-mer barcode is the only variant identifier in the reads							4
+X13	AIRE	not_usable	scores on MaveDB and in Table S4 only (quoted)							4
+X16	CXCR4 + CCR5 (same as F05)	not_usable	same study as F05: the mates cannot overlap							4
+X23	DIMPLE: VatD, TRPV1, OPRM1	not_usable	no selection experiment for the new arms - baseline plasmid libraries only							4
+X24	CRBN + VHL	not_usable	37 of 38 runs are single-end and file2 is required							4
+X26	EfrCD	not_usable	reads not deposited - but this negative rests on a check that was never completed; one GEO lookup would settle it							4
+X29	HSP82 / Hsp90	not_usable	barcode-only read-out							4
+X30	yeast ubiquitin	not_usable	barcoded							4
+X31	blaTEM-1	not_usable	1.3 M 454 GS-FLX reads, not deposited							4
+X37	TEM-1 (collateral fitness)	not_usable	sequencing counts and fitness values only (quoted)							4
+X41	HIS3	not_usable	no deposited sequencing data of any kind							4
+X43	STK11 / LKB1	not_usable	no deposited raw reads; the preprint has no availability statement at all							4
+X46	SOD1	not_usable	availability statement read: no reads							4
+X48	Tsuboyama mega-scale stability	not_usable	no raw reads deposited (the reads that exist are paired-end NovaSeq; the deposit is Zenodo/GitHub processed data only, with no SRA study record) — a whole assay family (cDNA-display proteolysis) stays out of reach							4
+X49	AtSWEET13	not_usable	no deposited reads							4
+X51	ASMv1.0 methods (TP53 arm)	not_usable	as a dataset it duplicates D15 on the same reads; as PUBLISHED GROUND TRUTH it may be the best thing in the set - see RUN_ORDER							4
+X54	OPRM1	not_usable	no deposited reads							4
+X55	LMNA	not_usable	no deposited reads; two months old, worth re-triaging at journal publication							4
